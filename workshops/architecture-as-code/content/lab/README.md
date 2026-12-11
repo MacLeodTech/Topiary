@@ -17,8 +17,9 @@ You are working in your own student account. Keep all lab work under this `~/lab
 | [Lab 6](lab6.md) | Views: whole system, security view, flow diagram | 15 |
 | [Lab 7](lab7.md) | The pull request gate: a red check, a fix, who owns the workflow | 25 |
 | [Lab 8](lab8.md) | Enforcement in the repo: bind a control to the code, CI names file and line | 25 |
+| [Lab 9](lab9.md) | Drift against the cloud: deploy, change it behind OpenTofu's back, watch the check fail | 25 |
 
-Labs 9-10 (drift against the cloud, the capstone) follow.
+Lab 10 (the capstone) follows.
 
 **The timings are estimates.** Everything in Labs 0-6 runs offline in your terminal and takes seconds.
 
@@ -31,6 +32,8 @@ Labs 9-10 (drift against the cloud, the capstone) follow.
 **Views (Lab 6).** Diagrams are generated from the model, never drawn.
 
 **The gate (Labs 7-8).** The same `./check.sh` runs on every pull request, so a change that breaks a control can't merge, and the failure names the file and line. The workflow is in your own fork, so you can edit it: the controls are the security team's, the gate that runs them is yours.
+
+**Drift (Lab 9).** The model says what is deployed; `DRIFT=1 ./check.sh` asks the cloud and fails when they differ. Only two container groups exist per student, `web` and `api`.
 
 One command ties it together, and CI runs the same one:
 

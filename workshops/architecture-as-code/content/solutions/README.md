@@ -13,4 +13,5 @@ end state of lab N-1. Each `labK/` holds the files as they stand at the END of l
 | lab6 | `views/review.md`, the docify template |
 | lab7 | nothing: lab 7 changes the model on a branch and puts it back |
 | lab8 | the model with a second `SEC-LAYER-01` enforcement entry (the API must not import the UI) |
-| lab9, lab10 | empty placeholders: WP7 (9), WP8 (10) fill them as their labs are written |
+| lab9 | the model with `tags.data-class` added to the `runtime` metadata of `web` and `api` |
+| lab10 | empty placeholder: WP8 fills it as the lab is written |

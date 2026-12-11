@@ -83,3 +83,14 @@ Protocols: `HTTP HTTPS FTP SFTP JDBC WebSocket SocketIO LDAP AMQP TLS mTLS TCP`.
 | `./check.sh 2>&1 \| rg VIOLATION` | Only the violations: control, element, message, `[file:line]` |
 
 The status is named `architecture / check (pull_request)`. The workflow is in your fork, so you can edit it; the controls in `governance/` you can't.
+
+## Drift (Lab 9)
+
+| Command | What it does |
+| --- | --- |
+| `tofu -chdir=infra apply -auto-approve -input=false` | Deploy (or pull the cloud back to the code): `web` and `api`, never a third |
+| `DRIFT=1 ./check.sh` | Also asks the cloud (`plan -refresh-only`) and compares it with each node's `runtime` metadata |
+| `tools/portal.sh web exposure=internal image=dojo/hello:1.0` | Play the portal: change a tag and the image behind OpenTofu's back |
+| `tofu -chdir=infra destroy -auto-approve` | Free your two container groups when you are done |
+
+`runtime` keys are attribute paths of the resource (`container.image`, `ip_address_type`, `tags.exposure`). Plain `./check.sh` and the saved state can't see drift; only the refresh can. A Private IP needs a subnet on real Azure (not here).
