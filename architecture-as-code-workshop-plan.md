@@ -67,7 +67,7 @@ then `./dojo architecture-as-code --dry-run`. (Command is from `docs/authoring.m
 | AC-D5 | **Pin everything**: CLI 1.74.4, schema 1.2, a lockfile with integrity hashes, a sha256-verified tarball in the Dockerfile | Student terminals have no internet and tools are pinned and sha256-verified. The CLI is pre-1.0 in behaviour and changes often |
 | AC-D6 | **Control URLs resolve through a url-map**, never the network | `calm validate` is proven offline with a url-map; `docify` logs loader errors for `calm.finos.org` URLs (output still produced) |
 | AC-D7 | **No answers in labs.** Challenge answers live in `achievements/` | Topiary rule |
-| AC-D8 | **Nothing under `engine/` is edited.** The one shared change (Node in the runner image) is under `modules/runner-pool/` and needs the maintainer's approval before it is made | Topiary rule: ask before editing `engine/`; the runner pool is shared |
+| AC-D8 | **Nothing under `engine/` is edited.** The one shared change (an optional Node stage and build arg in the runner Dockerfile, AC-S1) is under `modules/runner-pool/` and needs the maintainer's approval before it is made | Topiary rule: ask before editing `engine/`; the runner pool is shared |
 
 ## 4. Spikes (do these before writing any lab)
 
@@ -87,15 +87,33 @@ Known:
 
 `calm` is a Node program, not a static binary, so `JOB_TOOLS` cannot carry it as it stands.
 
+**Which CI is this about?** Only the **Forgejo runners inside the lab** (the `runner-pool` module): the CI that students trigger by opening a PR in their Forgejo fork.
+Topiary's own repo CI (`.github/workflows/`, GitHub-hosted `ubuntu-24.04`) is a different system. It already has Node and needs nothing here, beyond running the pack's dry run and unit tests.
+
+**A per-workshop runner image already exists.** `modules/runner-pool/compose.yml` tags the image `topiary/runner-pool:${WORKSHOP_SLUG}`, dojo derives the tag from the build inputs, and each overlay sets its own build args
+(cloud-policy-as-code sets `JOB_TOOLS: "tofu opa conftest"`). So "a special runner image for this workshop" is the normal mechanism, not a new pool, and other workshops' runners do not change.
+A second, separate runner image would mean a second pool and label (jobs run in the supervisor's own container, the `host` label), which is far more work. It is not recommended.
+
 | Option | Pros | Cons |
 |---|---|---|
-| A. Node plus pinned `@finos/calm-cli` in the workshop's terminal Dockerfile, and Node in the runner | Real `calm` in terminal and CI, identical | Runner change in `modules/runner-pool/` (shared: ask). Large layer. Alpine's Node must reach 22.18 |
-| B. Single-file executable of the CLI (Node SEA or a bundler) | Fits `JOB_TOOLS` | Needs musl-compatible Node; unproven; the CLI loads templates and widgets from disk |
-| C. Terminal has real `calm`; CI runs Python equivalents (`jsonschema` over the same patterns and controls, plus our checks) | No runner change | Two implementations can disagree; loses CALM's lint rules unless reimplemented |
+| **A. Per-workshop runner image with Node copied from a digest-pinned `node:*-alpine` stage, plus the pinned CLI installed at build time** | Real `calm` in terminal and CI; same musl libc as the runner (no glibc surprises); `engine/presentation/Dockerfile` already pins `node:26-alpine3.24@sha256:...`, so the pin is reused and `check-pins` keeps it consistent; only this workshop's runner image grows | Needs one small, additive change to the shared `modules/runner-pool/pool/Dockerfile` (a new optional build arg, default empty, no effect on other packs). **Ask the maintainer first** |
+| A2. `apk add nodejs` in the runner | Smallest diff | The version depends on the Alpine release under the pinned runner base, and must reach 22.18 or later: **not checked**. Less reproducible than a digest-pinned stage |
+| B. Single-file executable of the CLI (Node SEA or a bundler) | Fits `JOB_TOOLS` | The CLI loads templates and widgets from disk; unproven; fragile on each upgrade |
+| C. Terminal has real `calm`; CI runs Python equivalents (`jsonschema` over the same patterns and controls, plus our checks) | No runner change at all | Two implementations can disagree; loses CALM's lint rules unless reimplemented |
 | D. CI runs only the Python checks; `calm validate` is a pre-push step | Smallest change | Students can skip it; weak PR-gate story |
 
-**Recommendation: try A first; fall back to C.** Exit criteria: in a runner container with no network, `calm validate -p <pattern> -a <arch> -u <url-map> --strict` exits 0 on the sample and non-zero on a planted violation, and the added image size is recorded.
-Ask the maintainer before touching the runner image.
+**Recommendation: option A.** Mechanism, to confirm in the spike:
+1. The runner Dockerfile gains an optional stage and arg (for example `ARG EXTRA_IMAGE=` with the node pin supplied by this workshop's overlay) that copies the `node` binary and its libraries, plus a prebuilt `/opt/calm` (from `npm ci` against the guide repo's `cli/package-lock.json`, integrity hashes verified), and puts a `calm` wrapper on `PATH`.
+   The default must be a no-op so every other pack's image is byte-for-byte unchanged.
+2. The workshop overlay sets the arg, exactly as cloud-policy-as-code sets `JOB_TOOLS`.
+3. The terminal image installs the same Node and the same locked CLI, so both run identical versions.
+4. Runtime stays offline: the build has internet (like every other pin); students and jobs do not.
+
+Fallback: **option C** if the maintainer refuses any change to the shared Dockerfile.
+
+Exit criteria: in a runner container with no network, `calm validate -p <pattern> -a <arch> -u <url-map> --strict` exits 0 on the sample and non-zero on a planted violation;
+the other packs' runner image hashes are unchanged (dojo's `--dry-run` reports "unchanged"); the added image size and per-validate start-up time are recorded.
+Already tested in the guide repo: validation with networking disabled (Node 26).
 
 ### AC-S2: seeing diagrams without a browser tool
 
@@ -210,7 +228,7 @@ From Topiary: Forgejo (PRs, `.forgejo/workflows`), the runner pool, Dojo Cloud a
 
 ## 11. Open questions for the maintainer
 
-1. May the runner image gain Node 22.18+ (AC-S1 option A)? If not, go straight to option C.
+1. May `modules/runner-pool/pool/Dockerfile` gain one optional, default-off build arg and stage so this workshop's runner image can carry Node and the pinned CLI (AC-S1 option A)? If not, go straight to option C.
 2. Is a separate read-only governance repo acceptable in the Forgejo seed (AC-D3), or should it stay inside the sample repo?
 3. Should the pack vendor the guide's tools at a pinned commit (recommended) or should the tools move into a Topiary module?
 4. Which Dojo Cloud attributes are safe to promise in labs 4 and 9 (AC-S4)?
