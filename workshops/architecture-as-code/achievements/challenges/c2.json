@@ -1,0 +1,30 @@
+{
+  "id": "c2",
+  "title": "Find the Planted Secret",
+  "after": "after Lab 8 (enforcement in the repo)",
+  "space": "the student's own repo `{user}/challenge-c2` (cloned to `~/lab/challenge-c2`); its `main` is theirs alone",
+  "goal": "A credential was committed to `{user}/challenge-c2` and later \"removed\", so the file looks clean but the history still holds it. Find the commit that introduced the secret: its short hash (7 or more characters) and its author go in `answer.txt` on `main`. Then push.",
+  "constraints": "in `{user}/challenge-c2`; `answer.txt` on `main` names the short hash and the author of the commit that added the AWS access key (`{secret}`); the file can be as short as `abc1234 Jane Doe`; do not rewrite history",
+  "verify_text": "forgejo `answer_names_commit`: the service finds the oldest commit on `main` whose diff adds the line `AWS_ACCESS_KEY_ID={secret}` to `deploy/credentials.env` and checks that `answer.txt` on `main` holds its short hash (7+ hex characters) and its author's name. A later commit removed the line, so only the history shows it.",
+  "isolation": "a read-only investigation of a repo seeded for this student alone, with a per-student key and author; the only write is `answer.txt` on their own `main`.",
+  "hints": [
+    "The working tree is clean. Where else does git keep what was once there?",
+    "`git log -p | rg AKIA` shows every commit whose diff mentions an AWS key. `git log -S AKIA --format='%h %an %s'` lists the commits that added or removed one; the oldest of them is the one that introduced it."
+  ],
+  "seed": "`dojo challenge start c2` creates `{user}/challenge-c2` from `seeds/c2.json`: five commits of a small service; the third (by a per-student author) adds `AWS_ACCESS_KEY_ID={secret}` in `deploy/credentials.env`, the fifth blanks the value.",
+  "seed_plan": "c2.json",
+  "verify": [
+    {
+      "verb": "answer_names_commit",
+      "repo": "{user}/challenge-c2",
+      "ref": "main",
+      "path": "answer.txt",
+      "search": {
+        "branch": "main",
+        "path": "deploy/credentials.env",
+        "text": "AWS_ACCESS_KEY_ID={secret}"
+      }
+    }
+  ],
+  "answer": "`dojo challenge start c2`, `cd ~/lab/challenge-c2`, then `git log -S '{secret}' --format='%h %an %s' -- deploy/credentials.env`. It lists two commits (the one that added the key and the one that blanked it); the older, by `{culprit}`, is the answer:  `echo '<hash> <author>' > answer.txt`, `git add answer.txt`, `git commit -m 'Found it'`, `git push origin main`, `dojo check c2`. The author is `{culprit}`."
+}

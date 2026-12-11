@@ -1,0 +1,37 @@
+{
+  "milestones": [
+    {
+      "id": "ac3-fail",
+      "title": "Broken on Purpose",
+      "joke": "Now you can read the error path.",
+      "core": true,
+      "when": "shell: `calm validate` (or `./check.sh`) fails with a nonzero exit",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "calm validate",
+          "./check.sh",
+          "bash"
+        ],
+        "exit": "nonzero",
+        "regex": "(calm validate|check\\.sh)"
+      }
+    },
+    {
+      "id": "ac3-fixed",
+      "title": "Back to Green",
+      "joke": "Put it back the way it was.",
+      "core": true,
+      "when": "shell: `calm validate` (or `./check.sh`) passes again, after a failure",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "calm validate",
+          "./check.sh"
+        ],
+        "exit": 0,
+        "requires": "ac3-fail"
+      }
+    }
+  ]
+}

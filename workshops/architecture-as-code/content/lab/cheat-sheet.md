@@ -94,3 +94,15 @@ The status is named `architecture / check (pull_request)`. The workflow is in yo
 | `tofu -chdir=infra destroy -auto-approve` | Free your two container groups when you are done |
 
 `runtime` keys are attribute paths of the resource (`container.image`, `ip_address_type`, `tags.exposure`). Plain `./check.sh` and the saved state can't see drift; only the refresh can. A Private IP needs a subnet on real Azure (not here).
+
+## The capstone and challenges (Lab 10)
+
+| Command | What it does |
+| --- | --- |
+| `python3 -B tools/paths.py --arch FILE --from A --to B` | List every route from node A to node B (fails on none) |
+| `... --must-pass-type net:waf --must-pass-type net:firewall` | Fail if any route skips a node of that type (repeatable); `--must-pass-id ID` for one node |
+| `network/paths-rule.sh; echo $?` | Your rule: `1` and the route printed when a path skips an inspection, `0` when all are covered |
+| `dojo challenge start c1` .. `c4` | Make your own challenge repo `~/lab/challenge-cN` (c1 after Lab 5, c2 after Lab 8, c3 after Lab 9, c4 after Lab 10) |
+| `dojo check c1` .. `c4`, `dojo check capstone` | Ask the achievements service whether the end state on your `main` is right (free to repeat) |
+
+A rule that finds `0 path(s)` passes silently: check the node ids and the count.

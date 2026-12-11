@@ -1,0 +1,55 @@
+{
+  "milestones": [
+    {
+      "id": "ac9-apply",
+      "title": "Deployed",
+      "joke": "Two container groups, no more.",
+      "core": true,
+      "when": "shell: `tofu apply` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "tofu apply"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "ac9-portal",
+      "title": "Portal Cowboy",
+      "joke": "A change nobody reviewed.",
+      "core": true,
+      "when": "shell: `tools/portal.sh` (exit 0)",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "portal\\.sh"
+      }
+    },
+    {
+      "id": "ac9-drift",
+      "title": "Drift Detected",
+      "joke": "The cloud no longer matches the model.",
+      "core": true,
+      "when": "shell: `DRIFT=1 ./check.sh` fails (nonzero exit)",
+      "match": {
+        "source": "shell",
+        "exit": "nonzero",
+        "regex": "DRIFT=1.*check\\.sh"
+      }
+    },
+    {
+      "id": "ac9-pulled",
+      "title": "Pulled Back",
+      "joke": "Reality matches the model again.",
+      "core": true,
+      "when": "shell: `DRIFT=1 ./check.sh` passes after a failure",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "DRIFT=1.*check\\.sh",
+        "requires": "ac9-drift"
+      }
+    }
+  ]
+}

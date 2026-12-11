@@ -178,6 +178,10 @@ git add check.sh && git commit -m "check.sh always checks the baseline pattern" 
 - You deleted a required component and found the error that names it.
 - `./check.sh` fails if the model leaves the baseline.
 
+## Optional challenge: Fix the skeleton
+
+You generated a skeleton and read why strict mode refuses it. Now finish one: `dojo challenge start c1` makes `~/lab/challenge-c1` with a generated skeleton full of placeholders. Fill every one, validate it strictly, push `main`, then `dojo check c1`.
+
 ## Common mistakes
 
 | You see | Cause / fix |

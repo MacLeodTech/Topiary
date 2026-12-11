@@ -1,0 +1,45 @@
+{
+  "milestones": [
+    {
+      "id": "ac5-generate",
+      "title": "Skeleton Crew",
+      "joke": "A model generated from a pattern.",
+      "core": true,
+      "when": "shell: `calm generate` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "calm generate",
+        "exit": 0
+      }
+    },
+    {
+      "id": "ac5-strict",
+      "title": "Placeholders Fail Strict",
+      "joke": "[[ NAME ]] is not a name.",
+      "core": true,
+      "when": "shell: `calm validate --strict` fails (nonzero exit)",
+      "match": {
+        "source": "shell",
+        "cmd": "calm validate",
+        "exit": "nonzero",
+        "regex": "--strict"
+      }
+    },
+    {
+      "id": "ac5-baseline",
+      "title": "Up to Baseline",
+      "joke": "Your model meets the security team's pattern.",
+      "core": true,
+      "when": "shell: `calm validate -p ... sample-app.pattern.json` or `./check.sh` passes",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "calm validate",
+          "./check.sh"
+        ],
+        "exit": 0,
+        "regex": "(sample-app\\.pattern|check\\.sh)"
+      }
+    }
+  ]
+}

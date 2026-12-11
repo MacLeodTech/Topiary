@@ -1,0 +1,54 @@
+{
+  "milestones": [
+    {
+      "id": "ac0-fork",
+      "title": "Your Own Copy",
+      "joke": "A fork of the team repo, all yours.",
+      "core": true,
+      "when": "forgejo: a fork of the team repo is created under the student's account (`{user}/architecture-as-code`)",
+      "match": {
+        "source": "forgejo",
+        "event": "fork",
+        "repo": "{user}/architecture-as-code"
+      }
+    },
+    {
+      "id": "ac0-clone",
+      "title": "Cloned Around",
+      "joke": "The model is on your machine now.",
+      "core": true,
+      "when": "shell: `git clone` of the fork `<user>/architecture-as-code` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git clone",
+        "exit": 0,
+        "regex": "^git clone\\s.*/architecture-as-code"
+      }
+    },
+    {
+      "id": "ac0-prep",
+      "title": "Rules of the House",
+      "joke": "The security team's rules, cloned read-only.",
+      "core": true,
+      "when": "shell: `dojo prep 0` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "dojo prep",
+        "exit": 0,
+        "regex": "^dojo prep 0\\b"
+      }
+    },
+    {
+      "id": "ac0-check",
+      "title": "First Green",
+      "joke": "./check.sh, green on day one.",
+      "core": true,
+      "when": "shell: `./check.sh` (exit 0)",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "check\\.sh"
+      }
+    }
+  ]
+}

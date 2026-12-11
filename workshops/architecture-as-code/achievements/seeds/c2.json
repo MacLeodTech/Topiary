@@ -1,0 +1,106 @@
+{
+  "builder": "forgejo-repo",
+  "repo": "{user}/challenge-c2",
+  "description": "{user}'s own challenge c2 (Architecture-as-Code): the planted secret",
+  "private": false,
+  "linked": [
+    [
+      "secret",
+      "culprit"
+    ]
+  ],
+  "values": {
+    "secret": [
+      "AKIAUJZDEGXDNCF32EPF",
+      "AKIA3DHODZDOCIS2JHTL",
+      "AKIAGMXGEDN73U55XTPL",
+      "AKIAPFT7V4SEH2KVJ72C",
+      "AKIAEUVW75EFR6EDT4SY",
+      "AKIAWB5WKH7DNSIPZZ7F",
+      "AKIAK4ZRI3R2WYOJFLJO",
+      "AKIAOA7LQSAJ2XUID5ZZ"
+    ],
+    "culprit": [
+      "Mallory Mischief",
+      "Trent Tinkerton",
+      "Eve Sneakwell",
+      "Oscar Override",
+      "Peggy Patchwork",
+      "Victor Vandal",
+      "Sybil Shortcut",
+      "Chuck Cowboy"
+    ]
+  },
+  "commits": [
+    {
+      "author": "Alice Engineer",
+      "days_ago": 30,
+      "message": "Start warehouse-sync",
+      "files": [
+        {
+          "path": "README.md",
+          "from": "c2/README.md"
+        },
+        {
+          "path": "src/app.py",
+          "from": "c2/src/app.py"
+        },
+        {
+          "path": "app.env",
+          "from": "c2/app.env"
+        }
+      ]
+    },
+    {
+      "author": "Bob Operator",
+      "days_ago": 24,
+      "message": "Add the deploy script",
+      "files": [
+        {
+          "path": "deploy.sh",
+          "from": "c2/deploy.sh"
+        },
+        {
+          "path": "DEPLOY.md",
+          "from": "c2/DEPLOY.md"
+        }
+      ]
+    },
+    {
+      "author": "{culprit}",
+      "days_ago": 18,
+      "message": "Add the staging credentials so deploys work",
+      "files": [
+        {
+          "path": "deploy/credentials.env",
+          "from": "c2/credentials.env"
+        }
+      ]
+    },
+    {
+      "author": "Alice Engineer",
+      "days_ago": 12,
+      "message": "Document the sync interval",
+      "files": [
+        {
+          "path": "app.env",
+          "append": "SYNC_TIMEOUT=30"
+        }
+      ]
+    },
+    {
+      "author": "Bob Operator",
+      "days_ago": 6,
+      "message": "Take the credentials out of the deploy file",
+      "files": [
+        {
+          "path": "deploy/credentials.env",
+          "replace": [
+            "AWS_ACCESS_KEY_ID={secret}",
+            "AWS_ACCESS_KEY_ID="
+          ]
+        }
+      ]
+    }
+  ]
+}

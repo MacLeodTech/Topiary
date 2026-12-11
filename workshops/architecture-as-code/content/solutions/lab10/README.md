@@ -1,1 +1,1 @@
-Placeholder: the end state of lab 10 has not been written yet (see ../README.md). dojo prep skips this file.
+End of lab 10: network/paths-rule.sh (the paths-must-traverse rule) and the network model with the bypass closed (relationship a8 leaves the firewall, not the internet). Nothing later uses it, so dojo prep never lays it down. dojo prep skips this file.

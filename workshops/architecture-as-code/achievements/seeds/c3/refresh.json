@@ -1,0 +1,55 @@
+{
+  "format_version": "1.2",
+  "values": {
+    "root_module": {
+      "resources": [
+        {
+          "address": "azurerm_container_group.web",
+          "mode": "managed",
+          "type": "azurerm_container_group",
+          "name": "web",
+          "values": {
+            "container": [
+              {
+                "image": "{web_image}",
+                "name": "web",
+                "cpu": 0.25,
+                "memory": 0.125
+              }
+            ],
+            "ip_address_type": "Public",
+            "tags": {
+              "owner": "{user}",
+              "env": "dev",
+              "exposure": "public",
+              "data-class": "internal"
+            }
+          }
+        },
+        {
+          "address": "azurerm_container_group.api",
+          "mode": "managed",
+          "type": "azurerm_container_group",
+          "name": "api",
+          "values": {
+            "container": [
+              {
+                "image": "{api_image}",
+                "name": "api",
+                "cpu": 0.25,
+                "memory": 0.125
+              }
+            ],
+            "ip_address_type": "Private",
+            "tags": {
+              "owner": "{user}",
+              "env": "dev",
+              "exposure": "internal",
+              "data-class": "confidential"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

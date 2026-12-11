@@ -157,6 +157,10 @@ None. The two `tf-attribute` controls read only `container.image` (`SEC-PIN-01`)
 
 When you finish the workshop, free your two container groups: `tofu -chdir=infra destroy -auto-approve`.
 
+## Optional challenge: Explain the drift
+
+`dojo challenge start c3` makes `~/lab/challenge-c3` with a recorded refresh-only plan in which one container group has drifted. Run the drift check on it, say which node, attribute and deployed value in `answer.txt`, push `main`, then `dojo check c3`.
+
 ## Common mistakes
 
 | You see | Cause / fix |

@@ -1,0 +1,29 @@
+{
+  "milestones": [
+    {
+      "id": "ac6-view",
+      "title": "Seen from Above",
+      "joke": "A diagram generated from a template.",
+      "core": true,
+      "when": "shell: `calm docify` with a template (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "calm docify",
+        "exit": 0,
+        "regex": "-t\\s"
+      }
+    },
+    {
+      "id": "ac6-push",
+      "title": "View Committed",
+      "joke": "The review template is in git.",
+      "core": true,
+      "when": "forgejo: a push to the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "push",
+        "repo": "{user}/architecture-as-code"
+      }
+    }
+  ]
+}

@@ -155,6 +155,10 @@ The check re-runs and goes green. Close the pull request without merging, or mer
 - You added an `enforcement` entry of your own, and the check count went from 6 to 7.
 - The pull request check went red, with the same file and line as your terminal, then green.
 
+## Optional challenge: Find the planted secret
+
+A credential was committed once and "removed" in a later commit. `dojo challenge start c2` makes `~/lab/challenge-c2`; find the commit that introduced it, write its short hash and author in `answer.txt`, push `main`, then `dojo check c2`.
+
 ## Common mistakes
 
 | You see | Cause / fix |

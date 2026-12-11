@@ -7,6 +7,7 @@ when the workshop starts. In Lab 0 you fork it and work in your fork.
 |---|---|
 | `architecture/architecture.json` | The model of the orders platform. You build it in Lab 2 |
 | `reference/` | A finished model of the lab stack itself, to read in Lab 1 |
+| `network/` | The network model of Lab 10 (the capstone): you write the rule and close the bypass |
 | `src/` | A little application (`ui`, `api`, `db`) that the controls inspect in Labs 4 and 8 |
 | `tools/` | The checks: `enforce.py` (controls against the repository and the plan), `drift.py`, `paths.py`, `add_control.py` |
 | `infra/` | OpenTofu for the two deployed parts of the model (`web` and `api`) |

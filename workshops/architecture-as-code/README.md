@@ -29,7 +29,7 @@ cannot render Mermaid previews.
 
 The achievements module is not listed in `MODULES`. It is an operator switch (`[general] achievements` in `dojo.toml`,
 or `ACHIEVEMENTS_ENABLED=1`); `./dojo` adds the module when it is on and the workshop has `achievements/catalog.json`.
-cloud-policy-as-code works the same way. This pack's catalog arrives in AC-WP8.
+cloud-policy-as-code works the same way. This pack's catalog is `achievements/` (33 lab milestones, a capstone and challenges c1 to c4); `ACHIEVEMENTS.md` is generated from it by `modules/achievements/catalog/render_md.py`.
 
 ## Sources and licence
 
