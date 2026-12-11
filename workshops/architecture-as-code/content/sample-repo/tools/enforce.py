@@ -27,12 +27,18 @@ def controls(arch):
                     if cfg.get("enforcement"):
                         yield kind, el["unique-id"], cfg.get("control-id", "?"), cfg["enforcement"]
 
+def _excluded(rel, e):
+    # "dir/**" means everything below dir (Path.match treats ** as a single *, so it misses nested files)
+    if e.endswith("/**"):
+        return rel.startswith(e[:-2])
+    return Path(rel).match(e) or rel == e
+
 def files(repo, patterns, exclude=()):
     seen = set()
     for p in patterns:
         for f in sorted(repo.glob(p)):
             rel = f.relative_to(repo).as_posix()
-            if f.is_file() and rel not in seen and not any(Path(rel).match(e) or rel == e for e in exclude):
+            if f.is_file() and rel not in seen and not any(_excluded(rel, e) for e in exclude):
                 seen.add(rel); yield rel, f
 
 def graph_paths(arch, src, dst):
