@@ -217,7 +217,12 @@ the sample source.
   container groups on `cloud-host` (`CLOUD_HOST_MEM_LIMIT` 3g, not sampled), plus runner queue (`RUNNER_MAX` defaults to 10).
 - Peaks sampled every 20 s: `workshop_terminal` 1.70 GB of 6.44 GB, 444 pids; `workshop_runner_pool` 76 MB of 2 GB.
   Limits kept: `WEB_TERMINAL_MEM_LIMIT=6g`, `WEB_TERMINAL_PIDS_PER_STUDENT=70`, runner pool default 2g.
-- Open: rerun `-n 30` with `cloud-host`/`cloud-api` sampled and logs kept (`--keep`, `--timeout 30`).
+- Second `-n 30` (logs kept): 30/30 bots finished in 24.4 min, 20 skipped `step_aac_lab9_run`. Cause found in the bot log and
+  cloud-api log: `tools/portal.sh` got HTTP 409 ("Another operation on this container group is in progress") because the
+  terminal container was CPU-bound (170%, 8 cores shared by 30 `tofu`/`calm` users) and the cloud finished the create slowly.
+  Fix: `portal.sh` waits and retries on 409 (up to 12 x 5 s). cloud-host peaked at about 250 MB and 700 pids, cloud-api 22 MB.
+- After the fix, `-n 10` fast bots: PASS, 10/10, 0 skipped, 10.5 min. A third `-n 30` was not run (user decision); `-n 30` with
+  the fix is untested.
 
 ## 6. Learning objectives
 

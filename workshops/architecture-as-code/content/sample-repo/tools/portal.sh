@@ -28,6 +28,11 @@ for a in sys.argv[1:]:
     else:
         d.setdefault("tags", {})[k] = v
 json.dump(d, sys.stdout)' "$@" > "$body"
-code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d @"$body" "$url")
+# 409 means the cloud is still finishing the previous operation on this group (slow on a busy class): wait and retry.
+for _ in 1 2 3 4 5 6 7 8 9 10 11 12; do
+  code=$(curl -s -m 30 -o /dev/null -w '%{http_code}' -X PUT -H "Authorization: Bearer $token" -H 'Content-Type: application/json' -d @"$body" "$url")
+  [ "$code" = 409 ] || break
+  sleep 5
+done
 echo "portal edit of ci-$TF_VAR_owner-$which: HTTP $code"
 [ "$code" = 200 ] || [ "$code" = 201 ]
