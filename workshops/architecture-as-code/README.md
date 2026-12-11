@@ -4,7 +4,7 @@ Describe a system as code with CALM (the Common Architecture Language Model), tu
 run on every pull request, and catch drift between the model and the cloud. About 3½ hours: a 30 minute talk, then
 roughly 3 hours of labs. Prerequisites: git-fundamentals and tofu-basics; cloud-policy-as-code is recommended.
 
-Status: the deck, labs 0-10, governance repo, terminal tools, Sensei answers and demo bots are written; class-size limits are still to be measured (AC-WP10). Plan: `architecture-as-code-workshop-plan.md` at the repository root.
+Status: the deck, labs 0-10, governance repo, terminal tools, Sensei answers and demo bots are written; class-size limits are still to be measured (AC-WP10). Plan: `docs/archive/ARCHITECTURE-AS-CODE-PLAN.md` at the repository root.
 
 ## Running it
 

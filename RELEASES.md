@@ -234,6 +234,8 @@ the expert, intermediate and novice personas (`--test 3 --fast`). Tested locally
 their milestones; the 3 bots ran end to end; a 12-student start takes about 5 minutes. Fixed on the way: MTU pinned to 1500 on data
 ports (a bridge dropped oversized frames), the builder's inherited healthcheck, and the management SSH rule in the fw comparison.
 
+**Architecture-as-code workshop (2026-12-11, locally).** New pack `architecture-as-code`: CALM models, a `check.sh` gate (`calm validate` plus `enforce.py`, `DRIFT=1` for drift) shared by the terminal and a Forgejo PR workflow, a separate governance repo, labs 0-10, a talk deck, achievements (c1-c4), Sensei patterns and bots. Runner image gained optional Node + CALM. Tested: dry run, lint, governance tests 16/16, `-n 5` and `-n 10` fast bots with no skips. Not tested: `-n 30` after the lab 9 retry fix, the facilitator `/admin` tabs in a browser, `calm docify` sequence widgets.
+
 ## Earlier
 
 Entries from 2026-10-19 and before (CTF packs, the platform reviews, stable image tags, the first workshops) are in
