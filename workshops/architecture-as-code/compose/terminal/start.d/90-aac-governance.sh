@@ -1,6 +1,6 @@
 #!/bin/sh
 # Creates the security team's governance repo: org `security-team`, public repo `aac-governance`,
-# seeded from /usr/local/share/aac/governance-repo/ (baked into this image), with `main` protected.
+# seeded from /opt/workshop-content/governance-repo/ (the read-only content mount), with `main` protected.
 # The engine's bootstrap.sh gives team `students` write access to every repo in FORGEJO_ORG only, so a
 # separate org that students are not members of is what makes the controls read-only for them.
 # Idempotent (./dojo restart runs it again): "already exists" (409/422) counts as success, content is
@@ -18,7 +18,7 @@ fi
 api="http://git-server:3000/api/v1"
 org="security-team"
 repo="aac-governance"
-src="/usr/local/share/aac/governance-repo"
+src="/opt/workshop-content/governance-repo"
 
 log() { printf '[aac-governance] %s\n' "$1"; }
 
