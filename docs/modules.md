@@ -52,7 +52,7 @@ Controller). It is the only runner module: it turns on Actions in Forgejo and de
 - **Settings**: `RUNNER_MIN_IDLE` 2, `RUNNER_MAX` (default ceil(students/3), 2-12), `RUNNER_IDLE_TIMEOUT` 120 s,
   `RUNNER_JOB_TIMEOUT` 900 s, `RUNNER_LABELS` `host:host`, `RUNNER_POOL_MEM_LIMIT` 2g, `RUNNER_POOL_PIDS` 2048.
 - **A workshop using it** names job tools with `JOB_TOOLS: "bao sops"` (copied from the terminal image just built) and
-  adds `runner_net` to whatever its jobs may call. Jobs use `runs-on: host`.
+  optionally adds Node and the CALM CLI with `NODE_IMAGE` and `CALM_CLI=1` (see the module README), and adds `runner_net` to whatever its jobs may call. Jobs use `runs-on: host`.
 - **Why processes, not containers**: the stack has no container-engine socket anywhere; this keeps it that way.
 - **Host caveat**: Ubuntu 24.04 AppArmor user-namespace restriction, and macOS rootful Podman (`--env mac-podman`).
 

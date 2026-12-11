@@ -62,6 +62,24 @@ identical terminal images and `JOB_TOOLS` reuse the same image ID under their ow
 image or tool list replaces the current pack's tag with a new image. The `image:` family in `compose.yml` is also
 the fallback for raw Compose use outside `dojo`.
 
+### Node and CALM (optional)
+
+Off by default. A workshop whose jobs need Node, or the FINOS CALM CLI (`calm`), sets two more build args:
+
+```yaml
+services:
+  runner-pool:
+    build:
+      args:
+        NODE_IMAGE: docker.io/library/node:26-alpine3.24@sha256:6f08a523443ddedf52941874c203475b0ad503e859ad70cb26ab8be9a517dbd5
+        CALM_CLI: "1"
+```
+
+`NODE_IMAGE` must be a digest-pinned `node:*-alpine3.NN` image whose Alpine release matches the runner base (same musl).
+`node` and `npm` land in `/opt/node`; `CALM_CLI=1` also runs `npm ci --omit=dev --ignore-scripts` against the lockfile in
+`pool/calm/` (see its README) and puts `calm` on `PATH`. The build has internet, jobs do not. Measured on 2026-12-11:
+the image grows from about 105 MB to about 619 MB.
+
 Jobs use `runs-on: host`. The runners serve every repo on the instance, so students can run workflows in their own
 forks.
 

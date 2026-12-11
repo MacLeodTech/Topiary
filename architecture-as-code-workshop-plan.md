@@ -124,6 +124,22 @@ Exit criteria (all must be **run**; AC-WP0):
    (R11) and nothing else.
 7. `sh engine/scripts/check-pins.sh` and `sh .github/scripts/lint-repo.sh` pass.
 
+**Results (2026-12-11, locally, podman; throwaway tags `aac-spike:*`, removed afterwards):**
+- Two Dockerfile bugs found and fixed: `ARG NODE_IMAGE` sat after the first `FROM`, so `FROM ${NODE_IMAGE}` was empty
+  ("no FROM statement found"); moved above the first `FROM`. The Node binary also needs `libatomic` (added next to `libstdc++`).
+- 1 pass: default build ok; `command -v node calm` prints nothing (`sh` exit 127 from the missing `command -v`).
+- 2 pass: `calm --version` prints `1.74.4`.
+- 3 pass (`--network none`): `calm validate -a sample.architecture.json -u controls/url-map.json --strict` exits 0 on the
+  fixture; exits 1 with retention-days set to 30. Not run with `-p` against a matching pattern (the starter baseline
+  pattern does not fit the fixture, exit 1; the fixture has no pattern of its own).
+- 4 pass: `calm generate -p baseline.pattern.json` exit 0 (file written); `calm docify` exit 0 offline, site written.
+- 5: image size 104,827,187 B default, 618,667,335 B with node and calm (+514 MB). `podman run --network none calm validate`
+  wall time 4.48, 4.61, 4.28 s, against 3.54 s for `podman run true` on the same image: about 1 s for calm itself.
+- 6: `./dojo cloud-policy-as-code --dry-run` exits 0 and lists "overlay images: changed, would build", but also the
+  terminal chain, allocator and gateway as changed. The branch changes nothing under `engine/`, so that is stale local build
+  state, not this change; the dry run can't isolate the runner image. Re-check on a freshly built machine.
+- 7 pass: `check-pins.sh` exit 0; `lint-repo.sh` exit 0.
+
 Fallback if criterion 2 or 3 fails and can't be fixed: **option C**. The terminal keeps real `calm`; CI runs a Python
 `jsonschema` check over the same schemas plus `enforce.py`. This is weaker; tell the user before switching.
 
