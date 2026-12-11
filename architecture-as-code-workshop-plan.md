@@ -153,6 +153,14 @@ in the editor's Markdown preview, and a Playwright screenshot shows the diagram 
 machine" recipe). Fallback: pre-rendered SVGs from `calm docify` committed under `content/lab/img/` and shown in the lab
 reader.
 
+**Result (2026-12-11, local, code-server flavour): pass.** `bierner.markdown-mermaid-1.32.1` is in `/opt/code-server-extensions`
+(`code-server --extensions-dir /opt/code-server-extensions --list-extensions` shows it; a bare `--list-extensions` as the
+student shows nothing, because the extensions dir is set by the launcher). Playwright opened `out/views/output.md`
+(from `calm docify` on the lab 2 starting model, Lab 6's `review.md` template) in the `/ide/` editor, ran Markdown: Open
+Preview (Ctrl+Shift+V), and the screenshot shows the rendered flowchart (Customer, Web application firewall, Orders
+platform boundary, Web tier, Orders API) rather than source. The pre-rendered SVG fallback was not needed. Note: `out/`
+is git-ignored, so Quick Open skips it; type the full path or use the Explorer.
+
 ### AC-S3: OpenTofu shapes against real Dojo Cloud
 
 Write `content/sample-repo/infra/` (azurerm `~> 5.6`, same mirror and `tofurc` as tofu-basics) with two
