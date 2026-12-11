@@ -131,7 +131,7 @@ curl -s --netrc -H 'Content-Type: application/json' \
   http://git-server:3000/api/v1/repos/$USER/architecture-as-code/pulls | rg -o '"number":[0-9]+' | head -1
 ```
 
-When the check turns red (about 15 seconds), open its log: the **Actions** tab, or **Details** on the pull request. The same three `VIOLATION` lines appear, with the same `file:line`. A reviewer who never opens your terminal sees exactly where to look.
+When the check turns red (a few seconds), open its log: the **Actions** tab, or **Details** on the pull request. The same three `VIOLATION` lines appear, with the same `file:line`. A reviewer who never opens your terminal sees exactly where to look.
 
 ## 5. Fix it
 

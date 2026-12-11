@@ -1,6 +1,6 @@
 # architecture-as-code: facilitator guide
 
-The technical reference is [`README.md`](README.md). About 3½ hours: a 30 minute talk (25 slides, speaker notes in
+The technical reference is [`README.md`](README.md). About 3½ hours: a 35 minute talk (31 slides, speaker notes in
 `content/slides/presentation.md`), then Labs 0-10 (about 3 hours, 25 minutes for the longest).
 
 ## Before the session

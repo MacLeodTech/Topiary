@@ -19,10 +19,10 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Architecture-as-Code'
 
 Builds on Git Fundamentals and OpenTofu Basics. Cloud Policy as Code is recommended first.
 
-**Talk ~30 min · Labs 0-10 ~3 h · about 3½ hours total**
+**Talk ~35 min · Labs 0-10 ~3 h · about 3½ hours total**
 
 <!--
-Timing. The talk is about 30 minutes: Part 1 ~6, Part 2 ~8, Part 3 ~8, Part 4 ~5, close ~3. That is my estimate from the slide count, not a measured run. Labs are about 3 hours (the lab README has the per-lab minutes).
+Timing. The talk is about 35 minutes: Part 1 ~9, Part 2 ~9, Part 3 ~9, Part 4 ~6, close ~3. That is my estimate from the slide count, not a measured run. Labs are about 3 hours (the lab README has the per-lab minutes).
 
 One sentence to say out loud: "Today the architecture is a reviewed file, the rules live where the team cannot weaken them, and a pull request fails when the code stops matching."
 -->
@@ -57,14 +57,43 @@ By the end you can:
 
 ---
 
+## What is CALM?
+
+**CALM** (the *Common Architecture Language Model*) is an open standard, run by FINOS, for writing an architecture as **structured text** instead of a drawing.
+
+- You list the **parts** of a system and how they **connect**
+- You attach **rules** to those parts
+- A command-line tool (`calm`) reads the file and tells you, exactly, what is wrong
+
+No CALM or cloud experience is needed today. You need to be able to edit a text file and run a command.
+
+<!-- About 1 minute. Say it plainly: it is a file format plus a checker. FINOS is the Fintech Open Source Foundation, part of the Linux Foundation. Nothing in this workshop needs an account with them. -->
+
+---
+
+## Six words for the next hour
+
+| Word | Plain meaning |
+| --- | --- |
+| **Node** | A box in the design: a service, a database, a person |
+| **Relationship** | An arrow between two nodes, with a protocol (HTTPS, JDBC) |
+| **Control** | A rule that applies to a node ("data must be private") |
+| **Pattern** | A template for a whole design that yours must fit |
+| **Gate** | A check that must pass before a change is accepted |
+| **Drift** | The real system no longer matches what was written down |
+
+<!-- About 1 minute. Come back to this slide whenever someone looks lost. A longer glossary is the last slide. -->
+
+---
+
 ## What CALM is not
 
 | It is not | Because |
 | --- | --- |
 | A drawing tool | You edit text. Diagrams are generated from it |
-| A scanner of live systems | `calm validate` checks the *written* design, not servers, clouds or code |
-| A replacement for policy tools | Policy and scanning tools check real configuration. CALM says *which* control applies to *which* component |
-| Finished | The CLI is at 1.74, but the Hub, VS Code extension and validation server are below 1.0 |
+| A live scanner | `calm validate` checks the *written* design, not servers or clouds |
+| A policy tool | Policy tools check real configuration. CALM says *which* control applies where |
+| Finished | The CLI is 1.74; the Hub, VS Code extension and validation server are below 1.0 |
 
 > **"CALM validated" means "the design document is compliant". It does not mean "production is compliant".**
 
@@ -98,6 +127,23 @@ Architecture documents describe what someone *intended* two years ago.
 - Today you build all three, and wire the inspector into a pull request
 
 <!-- About 1 minute. This is the table from guide page 1. The rest of the talk fills in the third row. -->
+
+---
+
+## The system you will model
+
+```text
+Customer --HTTPS--> WAF --HTTPS--> Web --HTTPS--> API --JDBC--> Orders DB
+                                                   |--HTTPS--> Identity provider
+                                                   `--TLS----> Audit log
+```
+
+- You start with just *Customer* and *API*, and grow it lab by lab
+- A **WAF** (web application firewall) filters web traffic before it reaches the app
+- Only **Web** and **API** are really deployed; the rest are modelled only
+- Every arrow is a **relationship**; every box a **node**
+
+<!-- About 1 minute. This is the finished model from lab 9. Students begin lab 1 with three nodes (the system itself, a customer and the API) and add the rest. JDBC is the protocol applications use to talk to a SQL database. Keep this on screen while you explain the three questions. -->
 
 ---
 
@@ -167,6 +213,7 @@ Architecture documents describe what someone *intended* two years ago.
 - **Requirement schema**: what must be stated. Owned by **security**
 - **Config**: how this node meets it. Owned by **the project team**
 - `calm validate` checks the config against the schema
+- `const` = exact value, `enum` = one of a list, `required` = must exist
 
 <!-- About 2 minutes. The schema shown is a trimmed requirement. A schema uses const to pin a value, enum to list allowed ones, required to demand a field. Make the control id const so a typo fails instead of silently citing nothing. Lab 4 has them write one. -->
 
@@ -283,7 +330,21 @@ jobs:
 - Lab 7: open a PR that violates a control, watch it fail, fix it, watch it pass
 - Rollout in real life: report only, then block on validate, then block on drift
 
-<!-- About 2 minutes.. Real rollout advice from the guide: month 1 report only, month 2 block on validate, month 3 block on drift, so teams learn what fails before it blocks them. -->
+<!-- About 2 minutes. Real rollout advice from the guide: month 1 report only, month 2 block on validate, month 3 block on drift, so teams learn what fails before it blocks them. -->
+
+---
+
+## One change, start to finish
+
+1. You **fork** the project repository and edit the model on a branch
+2. You open a **pull request** (a request to merge your change into `main`)
+3. The pipeline runs `./check.sh`, the same script you ran locally
+4. It fails with a **file, line and control ID**, or it passes
+5. You fix it and push; the check runs again. A reviewer merges when green
+
+> The same check in three places: your terminal, the pull request, and the cloud code.
+
+<!-- About 1 minute. For anyone new to pull requests: this is the ordinary Git review flow from the Git Fundamentals workshop, with one new step, an automatic check. A fork is your own copy of a repository. -->
 
 ---
 
@@ -310,6 +371,18 @@ jobs:
 ## Drift, and the honest limits
 
 <!-- Lab 9, the capstone, then close. -->
+
+---
+
+## What is drift?
+
+- You wrote down a design and deployed it. Weeks later, someone fixes a problem **by hand** in the cloud console
+- The cloud now differs from the code and from the design. Nobody wrote it down
+- That gap is **drift**. It is how "the diagram says private" becomes "it is actually public"
+
+> To catch drift, the check has to *ask the cloud*, not just read your files.
+
+<!-- About 1 minute. Plain-language set-up for the next two slides. State is OpenTofu's record of what it last deployed; it can be stale if someone changes the cloud afterwards. -->
 
 ---
 
@@ -402,3 +475,20 @@ Labs 0 to 10: `dojo prep N` catches you up. Stuck? `dojo sensei`. Challenges: `d
 > Source: the Architecture-as-Code guide (pages 1, 2, 4, 8 and 12), pinned at commit `b2c8283`.
 
 <!-- About 2 minutes. Pause on takeaway 5. Then start lab 0: fork, clone, dojo prep 0, and check that calm --version prints 1.74.4. Guide: https://github.com/fiddler110/architecture-as-code-guide (Apache-2.0, independent of FINOS). -->
+
+---
+
+## Glossary
+
+| Term | Meaning |
+| --- | --- |
+| **FINOS** | The foundation that runs the CALM standard |
+| **Schema** | A file describing what shape other JSON must have |
+| **Requirement** | The security team's schema for a control: what must be stated |
+| **Config** | The project's answer: how this node meets the control |
+| **Enforcement** | A check bound to a control that scans code or plans |
+| **Plan / state** | OpenTofu's proposed changes / its record of what it deployed |
+| **Governance repo** | The security team's repository of schemas and patterns |
+| **Fork** | Your own copy of a repository |
+
+<!-- Leave this up during the labs for reference. -->

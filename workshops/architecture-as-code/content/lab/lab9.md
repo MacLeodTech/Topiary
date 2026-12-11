@@ -50,7 +50,7 @@ PY
 
 Each `runtime` key is an attribute path in the Terraform resource: `container.image`, `ip_address_type`, `tags.exposure`. The `terraform-address` says which resource. Every other key must equal the deployed value.
 
-**Your turn:** `infra/main.tf` also sets a `data-class` tag on both groups (`internal` on `web`, `confidential` on `api`). Add `"tags.data-class"` to each node's `runtime` so drift watches it too. Read the values from `infra/main.tf`.
+**Your turn:** `infra/main.tf` also sets a `data-class` tag on both groups (`internal` on `web`, `confidential` on `api`). Add `"tags.data-class"` to each node's `runtime` so drift watches it too. Read the values from `infra/main.tf`. (`dojo prep 9` leaves these tags out on purpose, so the clean run below passes with or without them.)
 
 ## 3. A clean run
 
@@ -119,7 +119,7 @@ Plain `./check.sh` reads files, so it is green. The saved state remembers the la
 Who is right, the code or the portal? Here the code, which went through review. Apply it:
 
 ```sh
-tofu -chdir=infra apply -auto-approve -input=false 2>&1 | rg 'must be replaced|Apply complete'
+tofu -chdir=infra apply -auto-approve -input=false -no-color 2>&1 | rg 'must be replaced|Apply complete'
 DRIFT=1 ./check.sh 2>&1 | rg 'drift|Drift|done'
 ```
 

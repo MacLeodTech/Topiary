@@ -73,7 +73,7 @@ curl -s --netrc http://git-server:3000/api/v1/repos/$USER/architecture-as-code/c
 "context":"architecture / check (pull_request)"
 ```
 
-(`"pending"` first, while it runs.) Open the details: on the pull request, **Details** next to the failed check, or the repository's **Actions** tab. The log ends with the same error you read in Lab 4, now with the file and line:
+(While it runs the state is empty or `"pending"`.) Open the details: on the pull request, **Details** next to the failed check, or the repository's **Actions** tab. The log ends with the same error you read in Lab 4, now with the file and line:
 
 ```text
 == 1/3 calm validate (schema, pattern, control configs)
