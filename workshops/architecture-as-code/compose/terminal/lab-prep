@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# dojo-summary: catch your workspace up to where a lab starts: dojo prep N (safe to repeat)
+# Placeholder until AC-WP4 writes the real script (copy cloud-policy-as-code's shape).
+echo "dojo prep is not available yet in this workshop" >&2
+exit 1
