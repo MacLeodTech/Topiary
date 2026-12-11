@@ -169,6 +169,27 @@ Exit: `content/sample-repo/tests/fixtures/{plan-pass,plan-fail,refresh-drift}.js
 subscription IDs replaced by `00000000-...`. The decision on R4 (Private, or fall back to an `exposure = "internal"`
 tag) written here. Then tear down (`tofu destroy`, `./dojo stop`).
 
+**AC-S3 results (2026-12-11, run locally on `./dojo cloud-policy-as-code --test 1 --fast`, as `admin`; stack stopped after).**
+Files: `content/sample-repo/infra/`, `tools/`, `tests/fixtures/{plan-pass,plan-fail,refresh-drift}.json` (subscription ID replaced by `00000000-...`).
+- Step 1: `init`, `apply` (3 added), `show -json`, `plan -out` and `show -json p.tfplan` all exit 0, and the second plan is a no-op. The
+  http state backend needs `TF_HTTP_USERNAME=$ARM_CLIENT_ID TF_HTTP_PASSWORD=$ARM_CLIENT_SECRET` (cloud-policy-as-code sets them in
+  `/etc/zsh/zshenv`; the pack's terminal Dockerfile must do the same).
+- Step 2: ARM **PUT** (GET body, edited, read-only fields removed) changing tag `exposure` and the image to `dojo/hello:1.0` returns 200 and round-trips.
+  R5 confirmed: `tofu show -json` of state still shows the old values. `plan -refresh-only` exits 0. **R5 correction:** in a
+  refresh-only plan `planned_values.root_module` is **empty**; the refreshed cloud values are in `prior_state.values`
+  (`resource_drift` has before/after). A normal plan's `planned_values` is the *desired* config (image changes force replace), so it is right for `enforce.py`
+  and wrong for `drift.py`. Even a clean plan carries `resource_drift` entries (provider normalisation of computed fields): ignore it.
+- Real shapes: `container` is a **list** of objects (`container[0].image`); `tags` is a map; `subnet_ids`/`zones` are `[]`. Sensitive values
+  (`secure_environment_variables`) stay in `values`, flagged in `sensitive_values`.
+- Step 3, **R4 decision: use `ip_address_type = "Private"` on `api`, no `subnet_ids`.** `plan` exits 0 (replace), `apply` succeeds, and GET returns
+  `ipAddress.type = "Private"` (Dojo Cloud does not validate it). Real Azure would require `subnet_ids`: say so in the lab. Controls also use the
+  `exposure` tag (`public`/`internal`), which round-trips too, so no fallback is needed.
+- Step 4 tool fixes: `enforce.py` and `drift.py` pick the resource tree by shape (`enforce`: values, planned_values, prior_state;
+  `drift`: values, prior_state, planned_values); `tf-attribute` and runtime keys accept dotted paths over lists (`container.image`, `tags.exposure`);
+  `drift.py` flags UNMODELLED only for resource types the model maps (the resource group is plumbing); `add_control.py` defaults to `governance/controls/examples`.
+  Checked: plan-pass and state pass, plan-fail fails SEC-PIN-01 (web on 1.0), refresh-drift reports image and exposure DRIFT.
+  Not done: `paths.py` is unchanged; the control examples are not yet re-bound (AC-WP5); the compose adapter is untouched and unused (R12).
+
 ### AC-S4: the sample app model (paper; no stack)
 
 Nodes (6 to 8): `customer` (actor), `idp` (system, logical), `waf` (logical), `web` (service, **deployed**), `api`
