@@ -15,6 +15,7 @@ series.
 | 6 | `cloud-policy-as-code` | Cloud-Policy-as-Code | ~5½ h | 13 (0-12) + capstone | lab-prep, dojo-cloud, runner-pool, sensei, feedback |
 | 7 | `ctf-defend` | CTF-5: Defend | ~2 h | 1 | ctf-range, runner-pool |
 | 7 | `netlab-ansible` | Ansible on a Small Network | ~4½ h | 20 (M1-M9, A1-A11) | netlab, openbao |
+| 8 | `architecture-as-code` | Architecture-as-Code | ~3½ h | 11 (0-10) | lab-prep, dojo-cloud, runner-pool, sensei, feedback |
 | T1 | `srx-terraform` | SRX with Terraform and Mist | ~2¾ h | 10 (0-9) | lab-prep, wan-cloud, sensei, feedback |
 | 100 | `ctf-access` | CTF-1: Access and Identity | ~150 min | 4 | ctf-range |
 | 101 | `ctf-server-trust` | CTF-2: Server-side Trust and APIs | ~150 min | 4 | ctf-range |
@@ -190,6 +191,31 @@ sets, `modify` and remediation, exemptions.
 - **Adds** to the terminal: `opa`, `conftest`. CI jobs get the same binaries (`JOB_TOOLS`), the offline provider
   mirror (a one-shot fills a volume), a route to Dojo Cloud (aliases on `runner_net`) and its CA.
 - **Heavy**: every lab is a real `tofu apply`, so the pack raises `WEB_TERMINAL_MEM_LIMIT=6g` and pids to 1024.
+
+## 8. architecture-as-code: the system as a model
+
+Describe a system in **CALM** (FINOS's Common Architecture Language Model), attach the security team's controls as
+checks, and gate every pull request on them. The controls live in a separate `security-team` repository the student can
+read but not push to; CI clones them fresh.
+
+| Lab | Topic |
+|---|---|
+| 0 | Fork the repo, `dojo prep 0`, first check |
+| 1 | Read the room (a finished model of the lab stack) |
+| 2 | Your first model (8 nodes, 6 connections, a flow) |
+| 3 | Break it on purpose (read the path, not the message) |
+| 4 | Controls, and why you cannot weaken the security team's |
+| 5 | Patterns |
+| 6 | Views (docify templates, Mermaid) |
+| 7 | The pull request gate |
+| 8 | Enforcement in the repo (file and line) |
+| 9 | Drift against the cloud (`DRIFT=1`) |
+| 10 | The uninspected path (capstone: a graph rule finds the bypass) |
+
+- **Adds** to the terminal: the pinned `calm` CLI (Node, installed with `--ignore-scripts`). CI jobs get Node, `calm` and `tofu`.
+- **Stated limit**: the workflow in a fork can be edited by the fork's owner; the controls cannot be weakened. Only two
+  container groups (`web`, `api`) are deployed per student; the other nodes are modelled only.
+- **Needs** `[terminal] flavor = "code-server"` for Mermaid previews. Guide: `workshops/architecture-as-code/FACILITATOR.md`.
 
 ## The CTF series (capture the flag)
 

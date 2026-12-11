@@ -43,5 +43,7 @@ cd ~/lab/architecture-as-code
 <li><a href="assets/lab-reader.html?file=lab6.md.txt">Lab 6</a><span class="topic">Views</span></li>
 <li><a href="assets/lab-reader.html?file=lab7.md.txt">Lab 7</a><span class="topic">The pull request gate</span></li>
 <li><a href="assets/lab-reader.html?file=lab8.md.txt">Lab 8</a><span class="topic">Enforcement in the repo</span></li>
+<li><a href="assets/lab-reader.html?file=lab9.md.txt">Lab 9</a><span class="topic">Drift against the cloud</span></li>
+<li><a href="assets/lab-reader.html?file=lab10.md.txt">Lab 10</a><span class="topic">The uninspected path</span></li>
 <li><a href="assets/lab-reader.html?file=cheat-sheet.md.txt">Cheat sheet</a><span class="topic">Every command, plain text</span></li>
 </ul>

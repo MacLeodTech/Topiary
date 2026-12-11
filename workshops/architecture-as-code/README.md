@@ -4,8 +4,7 @@ Describe a system as code with CALM (the Common Architecture Language Model), tu
 run on every pull request, and catch drift between the model and the cloud. About 3½ hours: a 30 minute talk, then
 roughly 3 hours of labs. Prerequisites: git-fundamentals and tofu-basics; cloud-policy-as-code is recommended.
 
-Status: scaffold (AC-WP1). The deck, labs, governance repo and terminal tools are later work packages; see
-`architecture-as-code-workshop-plan.md` at the repository root.
+Status: the deck, labs 0-10, governance repo, terminal tools, Sensei answers and demo bots are written; class-size limits are still to be measured (AC-WP10). Plan: `architecture-as-code-workshop-plan.md` at the repository root.
 
 ## Running it
 
@@ -23,7 +22,7 @@ cannot render Mermaid previews.
 - [`compose/docker-compose.override.yml`](compose/docker-compose.override.yml): CI runner tools (tofu, Node, the locked CALM CLI), the offline provider mirror and the route to Dojo Cloud.
 - [`compose/terminal/Dockerfile`](compose/terminal/Dockerfile): terminal tools (still the scaffold stub).
 - [`content/`](content/): slides, labs and the sample repo (scaffold placeholders).
-- [`FACILITATOR.md`](FACILITATOR.md): the facilitator's guide (stub).
+- [`FACILITATOR.md`](FACILITATOR.md): the facilitator's guide .
 
 ## Achievements
 

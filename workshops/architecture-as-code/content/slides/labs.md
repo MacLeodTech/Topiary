@@ -17,7 +17,7 @@ footer: '[&larr; Labs](lab-index.md) &nbsp;|&nbsp; Architecture-as-Code | Lab Ov
 
 ## What each lab covers, before you dive in
 
-Read and write a model, add the security team's controls, check it against a pattern, draw it. Everything runs offline in seconds.
+Read and write a model, add the security team's controls, check it against a pattern, draw it, gate pull requests, catch drift, and prove a network rule.
 
 <p class="nav">Keep <a href="cheat-sheet.md">the cheat sheet</a> open in another tab while you work.</p>
 
@@ -33,9 +33,18 @@ Read and write a model, add the security team's controls, check it against a pat
 | **3** | Break it on purpose | ~15 min |
 | **4** | Controls | ~20 min |
 | **5** | Patterns | ~20 min |
+
+---
+
+## The labs, continued
+
+| Lab | Topic | Time |
+| --- | ----- | ---- |
 | **6** | Views | ~15 min |
 | **7** | The pull request gate | ~25 min |
 | **8** | Enforcement in the repo | ~25 min |
+| **9** | Drift against the cloud | ~25 min |
+| **10** | The uninspected path (capstone) | ~25 min |
 
 
 ---
