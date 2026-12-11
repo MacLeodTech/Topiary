@@ -1,0 +1,61 @@
+# Overlay for architecture-as-code, layered on engine/docker-compose.yml and the
+# dojo-cloud, runner-pool and sensei modules by dojo. Relative paths
+# resolve against engine/, not this folder.
+#
+# CI jobs (labs 7-9) run inside runner-pool and must do what a student's terminal
+# does: run tofu against Dojo Cloud, then opa and conftest. That needs
+#   1. the binaries: JOB_TOOLS copies tofu (static, so it runs on runner-pool's Alpine)
+#      from the terminal image dojo just built. NODE_IMAGE and CALM_CLI make the runner
+#      image add Node and the locked @finos/calm-cli (modules/runner-pool/pool/calm/,
+#      installed offline with npm ci, version checked at build time);
+#   2. the offline provider mirror: tofu-mirror-init copies /opt/tofu-providers from
+#      the terminal image into a named volume that runner-pool mounts read-only, with
+#      a tofurc pointing at it (workflows set TF_CLI_CONFIG_FILE=/providers/tofurc);
+#   3. a route to Dojo Cloud: cloud-api gets runner_net aliases for the names the
+#      azurerm provider uses (ARM_METADATA_HOSTNAME=management.dojo.cloud);
+#   4. its CA: the cloud_pki volume, read-only, so a job can set
+#      SSL_CERT_FILE=/run/cloud-pki/dojo-cloud-ca.pem.
+
+services:
+  runner-pool:
+    build:
+      args:
+        JOB_TOOLS: "tofu"
+        NODE_IMAGE: docker.io/library/node:26-alpine3.24@sha256:6f08a523443ddedf52941874c203475b0ad503e859ad70cb26ab8be9a517dbd5
+        CALM_CLI: "1"
+    volumes:
+      - cloud_pki:/run/cloud-pki:ro
+      - tofu_mirror:/providers:ro
+
+  # Same form as the dojo-cloud module declares cloud-api's networks (map), so the
+  # two merge; a list here would fail under podman-compose.
+  cloud-api:
+    networks:
+      runner_net:
+        aliases:
+          - management.dojo.cloud
+          - login.dojo.cloud
+          - cloud-api
+
+  # One-shot: fills tofu_mirror from the terminal image, then exits.
+  tofu-mirror-init:
+    image: ${WEB_TERMINAL_IMAGE:-topiary/web-terminal:base}
+    container_name: workshop_tofu_mirror_init
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        rm -rf /providers/mirror &&
+        cp -a /opt/tofu-providers /providers/mirror &&
+        sed 's#/opt/tofu-providers#/providers/mirror#' /etc/tofu/tofurc > /providers/tofurc &&
+        chmod -R a+rX /providers
+    volumes:
+      - tofu_mirror:/providers
+    restart: "no"
+    # A one-shot copy: without this it inherits the terminal image's HEALTHCHECK, stays "starting" after it exits,
+    # and dojo waits its whole timeout for it (as runner-pool's one-shot does, see its compose.yml).
+    healthcheck:
+      disable: true
+
+volumes:
+  tofu_mirror:
