@@ -267,6 +267,7 @@ Plan and spike results: [`docs/plans/SRX-MIST-PLAN.md`](docs/plans/SRX-MIST-PLAN
 | 6.3.5 | netlab probe agent | S | The checker and `netlab-view` use SSH for now |
 | 6.3.6 | netlab capstone record | S | The capstone verifies from the checker's in-memory record, so a checker restart means students re-run their checks |
 | 6.3.7 | netlab class ceiling (NETLAB-PLAN s9) | M | Rootless podman cannot hold a 240-container class (`kernel.keys.maxkeys` 200 per uid; stopped at 196): document the ceiling and size classes to it |
+| 6.3.8 | Topiary Console (CONSOLE-PLAN) | L | A web UI outside `engine/` for anyone hosting Topiary: username and password by default, optional TOTP, opt-in SSO (Google, Entra ID, GitHub, generic OIDC), each method can be turned off. Browse workshops and start, stop and monitor a stack without SSH. C0 spikes, C1a sign-in (local users, TOTP), C1b read-only, C2 lifecycle, C3a operations, C3b SSO and hosting guides (CP-S1 needs test app registrations **[you]**) |
 
 ### 6.4 On hold
 
