@@ -1,0 +1,63 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://patterns.example.invalid/web-ingress.pattern.json",
+  "title": "Web ingress must pass the WAF",
+  "type": "object",
+  "properties": {
+    "flows": {
+      "type": "array",
+      "contains": {
+        "type": "object",
+        "properties": {
+          "unique-id": {
+            "const": "user-to-app"
+          },
+          "transitions": {
+            "type": "array",
+            "allOf": [
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "relationship-unique-id": {
+                      "const": "a5"
+                    }
+                  },
+                  "required": [
+                    "relationship-unique-id"
+                  ]
+                }
+              },
+              {
+                "contains": {
+                  "type": "object",
+                  "properties": {
+                    "relationship-unique-id": {
+                      "const": "a9"
+                    }
+                  },
+                  "required": [
+                    "relationship-unique-id"
+                  ]
+                }
+              }
+            ]
+          }
+        },
+        "required": [
+          "unique-id",
+          "transitions"
+        ]
+      }
+    },
+    "nodes": {
+      "type": "array"
+    },
+    "relationships": {
+      "type": "array"
+    }
+  },
+  "required": [
+    "flows"
+  ]
+}

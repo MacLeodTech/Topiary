@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/sec-authn-01.requirement.json",
+  "title": "SEC-AUTHN-01 Authentication required",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-AUTHN-01"
+    },
+    "name": {
+      "const": "Authentication required"
+    },
+    "description": {
+      "type": "string"
+    },
+    "method": {
+      "enum": [
+        "oidc",
+        "mtls",
+        "saml",
+        "api-key"
+      ]
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "const": "require-pattern"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "method",
+    "enforcement"
+  ]
+}

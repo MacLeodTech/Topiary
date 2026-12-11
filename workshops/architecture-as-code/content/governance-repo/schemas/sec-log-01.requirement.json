@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/sec-log-01.requirement.json",
+  "title": "SEC-LOG-01 Audit logging",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-LOG-01"
+    },
+    "name": {
+      "const": "Audit logging"
+    },
+    "description": {
+      "type": "string"
+    },
+    "audit-events": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "retention-days": {
+      "type": "integer",
+      "minimum": 90
+    },
+    "log-destination": {
+      "type": "string"
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "const": "require-pattern"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "audit-events",
+    "retention-days",
+    "log-destination",
+    "enforcement"
+  ]
+}

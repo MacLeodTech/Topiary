@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/enforcement.defs.json",
+  "title": "Enforcement bindings",
+  "$defs": {
+    "check": {
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "paths",
+            "regex",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "forbid-pattern"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "exclude": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "regex": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "paths",
+            "regex",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "require-pattern"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "regex": {
+              "type": "string"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "paths",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "forbid-file"
+            },
+            "paths": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "minItems": 1
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "compose-socket-holders"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "compose-images-pinned"
+            },
+            "require-digest": {
+              "type": "boolean"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "resource-type",
+            "attribute",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "tf-attribute"
+            },
+            "resource-type": {
+              "type": "string"
+            },
+            "attribute": {
+              "type": "string"
+            },
+            "equals": {},
+            "in": {
+              "type": "array"
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "check",
+            "from",
+            "to",
+            "message"
+          ],
+          "properties": {
+            "check": {
+              "const": "paths-must-traverse"
+            },
+            "from": {
+              "type": "string"
+            },
+            "to": {
+              "type": "string"
+            },
+            "must-pass-type": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "must-pass-id": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "message": {
+              "type": "string"
+            }
+          }
+        }
+      ]
+    }
+  }
+}
