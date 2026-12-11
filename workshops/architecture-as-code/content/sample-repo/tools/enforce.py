@@ -9,8 +9,8 @@ Checks
   forbid-file             paths[], message                        no file may match these globs
   compose-socket-holders  message                                 only modelled nodes may mount docker.sock
   compose-images-pinned   require-digest?, message                every compose image has a tag (not latest), or a digest
-  tf-attribute            resource-type, attribute, equals|in, message
-                                                                  every such resource in the plan JSON must match; attribute may be dotted
+  tf-attribute            resource-type, address?, attribute, equals|in, message
+                                                                  every such resource (or just the one at `address`) in the plan JSON must match; attribute may be dotted
                                                                   (container.image, tags.exposure; lists are flattened)
   paths-must-traverse     from, to, must-pass-type[]?, must-pass-id[]?, message
                                                                   every path in the model must cross these hops
@@ -124,8 +124,8 @@ def run(arch, repo, compose=None, tfshow=None):
                             out.append(f"VIOLATION {tag}: {msg}  [service '{name}' image '{img}']")
             elif t == "tf-attribute":
                 if not tfshow: out.append(f"VIOLATION {tag}: {msg}  [no --tfshow plan JSON given]"); continue
-                found = [r for r in tf_resources(json.load(open(tfshow))) if r["type"] == c["resource-type"]]
-                if not found: out.append(f"VIOLATION {tag}: {msg}  [no {c['resource-type']} in plan]")
+                found = [r for r in tf_resources(json.load(open(tfshow))) if r["type"] == c["resource-type"] and c.get("address", r["address"]) == r["address"]]
+                if not found: out.append(f"VIOLATION {tag}: {msg}  [no {c.get('address') or c['resource-type']} in plan]")
                 for r in found:
                     vals = tf_get(r["values"], c["attribute"]) or [None]   # absent or unknown at plan time -> None -> violation
                     for v in vals:

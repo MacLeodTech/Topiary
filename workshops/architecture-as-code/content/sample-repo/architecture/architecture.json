@@ -1,14 +1,14 @@
 {
   "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
-  "$id": "https://example.invalid/CHANGE-ME.architecture.json",
-  "title": "CHANGE ME: system name",
+  "$id": "https://example.invalid/orders.architecture.json",
+  "title": "Orders platform",
   "description": "CHANGE ME: one sentence on what the system does",
   "nodes": [
     {
-      "unique-id": "my-system",
+      "unique-id": "orders-platform",
       "node-type": "system",
-      "name": "CHANGE ME",
-      "description": "The whole system, composed of the services below",
+      "name": "Orders platform",
+      "description": "CHANGE ME: one sentence on the whole system",
       "controls": {
         "secrets": {
           "description": "No secrets in source",
@@ -50,61 +50,40 @@
       }
     },
     {
-      "unique-id": "user",
+      "unique-id": "customer",
       "node-type": "actor",
-      "name": "User",
+      "name": "Customer",
       "description": "CHANGE ME: who uses the system"
     },
     {
       "unique-id": "api",
       "node-type": "service",
-      "name": "API",
-      "description": "CHANGE ME: the main service"
-    },
-    {
-      "unique-id": "db",
-      "node-type": "database",
-      "name": "Database",
-      "description": "CHANGE ME: the data store"
+      "name": "Orders API",
+      "description": "CHANGE ME: what the API does"
     }
   ],
   "relationships": [
     {
-      "unique-id": "c-system",
+      "unique-id": "c-platform",
       "relationship-type": {
         "composed-of": {
-          "container": "my-system",
+          "container": "orders-platform",
           "nodes": [
-            "api",
-            "db"
+            "api"
           ]
         }
       }
     },
     {
-      "unique-id": "r-user-api",
+      "unique-id": "r-customer-api",
       "protocol": "HTTPS",
       "relationship-type": {
         "connects": {
           "source": {
-            "node": "user"
+            "node": "customer"
           },
           "destination": {
             "node": "api"
-          }
-        }
-      }
-    },
-    {
-      "unique-id": "r-api-db",
-      "protocol": "JDBC",
-      "relationship-type": {
-        "connects": {
-          "source": {
-            "node": "api"
-          },
-          "destination": {
-            "node": "db"
           }
         }
       }

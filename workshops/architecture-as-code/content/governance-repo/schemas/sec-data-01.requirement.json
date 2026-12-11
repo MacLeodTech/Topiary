@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://controls.example.invalid/security/sec-data-01.requirement.json",
-  "title": "SEC-DATA-01 No publicly reachable data store",
+  "title": "SEC-DATA-01 Private data tier",
   "type": "object",
   "allOf": [
     {
@@ -13,16 +13,10 @@
       "const": "SEC-DATA-01"
     },
     "name": {
-      "const": "No publicly reachable data store"
+      "const": "Private data tier"
     },
     "description": {
       "type": "string"
-    },
-    "public-network-access": {
-      "const": false
-    },
-    "encryption-at-rest": {
-      "const": true
     },
     "enforcement": {
       "type": "array",
@@ -39,10 +33,10 @@
                 "const": "tf-attribute"
               },
               "attribute": {
-                "const": "public_network_access_enabled"
+                "const": "ip_address_type"
               },
               "equals": {
-                "const": false
+                "const": "Private"
               }
             },
             "required": [
@@ -59,8 +53,6 @@
     "control-id",
     "name",
     "description",
-    "public-network-access",
-    "encryption-at-rest",
     "enforcement"
   ]
 }

@@ -1,1 +1,1 @@
-Placeholder: the end state of lab 4 has not been written yet (see ../README.md). dojo prep skips this file.
+End of lab 4: the model carries the library controls (SEC-LAYER-01 on web, SEC-PIN-01 on api, SEC-DATA-01 on orders-db, SEC-TLS-01 on r-web-api), plus team-controls/ with the student's own SEC-OWN-01 requirement schema, url map and demo model. dojo prep skips this file.

@@ -6,5 +6,9 @@ end state of lab N-1. Each `labK/` holds the files as they stand at the END of l
 | Dir | State |
 |---|---|
 | lab0, lab1 | nothing: the fork and a read-only look around |
-| lab2 | a finished model that passes `calm validate` and enforce.py (`architecture/architecture.json`) plus `src/`, `compose.yaml` and a canned `tests/fixtures/orders-plan.json` it describes, taken from the governance test fixture. WP5 replaces this with the real lab 2 answer |
-| lab3 .. lab10 | empty placeholders: WP5 (3-6), WP6 (7, 8), WP7 (9), WP8 (10) fill them as their labs are written |
+| lab2 | the finished orders model, `architecture/architecture.json` (8 nodes, 6 connections, the `place-order` flow, `runtime` metadata on `web` and `api`), valid and passing `./check.sh` |
+| lab3 | nothing: lab 3 breaks the model and restores it |
+| lab4 | the model plus the library controls, and `team-controls/` (the student's own requirement schema) |
+| lab5 | `check.sh` checks the baseline pattern by default |
+| lab6 | `views/review.md`, the docify template |
+| lab7 .. lab10 | empty placeholders: WP6 (7, 8), WP7 (9), WP8 (10) fill them as their labs are written |

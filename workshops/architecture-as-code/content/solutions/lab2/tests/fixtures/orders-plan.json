@@ -1,2 +1,0 @@
-{"format_version":"1.0","values":{"root_module":{"resources":[
- {"address":"azurerm_postgresql_flexible_server.orders","type":"azurerm_postgresql_flexible_server","values":{"public_network_access_enabled":false,"version":"16"}}]}}}

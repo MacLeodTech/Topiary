@@ -124,17 +124,16 @@
               "requirement-url": "https://controls.example.invalid/security/sec-data-01.requirement.json",
               "config": {
                 "control-id": "SEC-DATA-01",
-                "name": "No publicly reachable data store",
-                "description": "Private access only",
-                "public-network-access": false,
-                "encryption-at-rest": true,
+                "name": "Private data tier",
+                "description": "The data tier is not reachable from the internet",
                 "enforcement": [
                   {
                     "check": "tf-attribute",
-                    "resource-type": "azurerm_postgresql_flexible_server",
-                    "attribute": "public_network_access_enabled",
-                    "equals": false,
-                    "message": "Database must not allow public network access"
+                    "resource-type": "azurerm_container_group",
+                    "address": "azurerm_container_group.api",
+                    "attribute": "ip_address_type",
+                    "equals": "Private",
+                    "message": "The data tier must use a private IP address"
                   }
                 ]
               }
@@ -192,13 +191,17 @@
               "requirement-url": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
               "config": {
                 "control-id": "SEC-PIN-01",
-                "name": "Pinned artifacts",
-                "description": "Images carry a tag or digest",
-                "require-digest": false,
+                "name": "Pinned images",
+                "description": "Container images are on the approved list",
                 "enforcement": [
                   {
-                    "check": "compose-images-pinned",
-                    "message": "Image must have a version tag (not latest) or a digest"
+                    "check": "tf-attribute",
+                    "resource-type": "azurerm_container_group",
+                    "attribute": "container.image",
+                    "in": [
+                      "dojo/hello:2.0"
+                    ],
+                    "message": "Image must be on the approved list"
                   }
                 ]
               }

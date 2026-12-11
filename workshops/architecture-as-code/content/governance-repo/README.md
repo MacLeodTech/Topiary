@@ -6,8 +6,10 @@ You can read and clone it, but you cannot push to it. To ask for a change, open 
 | Path | What it is |
 |---|---|
 | `schemas/` | One requirement schema per control (SEC-TLS-01 and friends) and the shared check definitions |
+| `controls/examples/` | One tested, ready-to-use control config per control (`tools/add_control.py` copies from here) |
 | `url-map.json` | Maps each `https://controls.example.invalid/...` control URL to a file here. Paths are relative to this file |
 | `patterns/sample-app.pattern.json` | The baseline every orders-app model must match |
+| `patterns/sample-app.skeleton.pattern.json` | A positional version that `calm generate` can turn into a starting skeleton |
 | `patterns/network.pattern.json` | Web traffic must pass the WAF (the capstone) |
 | `tests/run.sh` | Regression tests: every control passes on a clean sample and fails when violated (16 checks) |
 

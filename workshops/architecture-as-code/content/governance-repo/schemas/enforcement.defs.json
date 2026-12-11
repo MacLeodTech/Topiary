@@ -151,6 +151,9 @@
             },
             "message": {
               "type": "string"
+            },
+            "address": {
+              "type": "string"
             }
           }
         },

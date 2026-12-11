@@ -1,153 +1,14 @@
 {
   "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
-  "$id": "https://example.invalid/sample.architecture.json",
-  "title": "Sample: orders platform",
-  "description": "Uses every control in the library",
+  "$id": "https://example.invalid/orders.architecture.json",
+  "title": "Orders platform",
+  "description": "A small ordering system: a customer places an order through a WAF, a web tier and an API that stores it in a database",
   "nodes": [
     {
-      "unique-id": "user",
-      "node-type": "actor",
-      "name": "Customer",
-      "description": "Browser user"
-    },
-    {
-      "unique-id": "waf",
-      "node-type": "net:waf",
-      "name": "WAF",
-      "description": "Edge web application firewall"
-    },
-    {
-      "unique-id": "web",
-      "node-type": "webclient",
-      "name": "Web UI",
-      "description": "Front end",
-      "controls": {
-        "layering": {
-          "description": "UI must not reach the data layer",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-layer-01.requirement.json",
-              "config": {
-                "control-id": "SEC-LAYER-01",
-                "name": "Layer boundary",
-                "description": "UI code never touches the database layer",
-                "from-layer": "ui",
-                "must-not-depend-on": "db",
-                "enforcement": [
-                  {
-                    "check": "forbid-pattern",
-                    "paths": [
-                      "src/ui/**/*.py"
-                    ],
-                    "regex": "^\\s*(from|import)\\s+(src\\.)?db\\b",
-                    "message": "UI must not import the db layer"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "unique-id": "api",
-      "node-type": "service",
-      "name": "Orders API",
-      "description": "Business API",
-      "controls": {
-        "authn": {
-          "description": "Callers must authenticate",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-authn-01.requirement.json",
-              "config": {
-                "control-id": "SEC-AUTHN-01",
-                "name": "Authentication required",
-                "description": "Every handler is wrapped",
-                "method": "oidc",
-                "enforcement": [
-                  {
-                    "check": "require-pattern",
-                    "paths": [
-                      "src/api/**/*.py"
-                    ],
-                    "regex": "@require_auth",
-                    "message": "API handlers must use @require_auth"
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        "audit": {
-          "description": "Audit trail",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-log-01.requirement.json",
-              "config": {
-                "control-id": "SEC-LOG-01",
-                "name": "Audit logging",
-                "description": "Security events are logged",
-                "audit-events": [
-                  "login",
-                  "order-create",
-                  "order-delete"
-                ],
-                "retention-days": 90,
-                "log-destination": "siem",
-                "enforcement": [
-                  {
-                    "check": "require-pattern",
-                    "paths": [
-                      "src/api/**/*.py"
-                    ],
-                    "regex": "audit_log\\(",
-                    "message": "API must call audit_log() for security events"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "unique-id": "db",
-      "node-type": "database",
-      "name": "Orders DB",
-      "description": "PostgreSQL",
-      "controls": {
-        "data": {
-          "description": "Data store is private",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-data-01.requirement.json",
-              "config": {
-                "control-id": "SEC-DATA-01",
-                "name": "No publicly reachable data store",
-                "description": "Private access only",
-                "public-network-access": false,
-                "encryption-at-rest": true,
-                "enforcement": [
-                  {
-                    "check": "tf-attribute",
-                    "resource-type": "azurerm_postgresql_flexible_server",
-                    "attribute": "public_network_access_enabled",
-                    "equals": false,
-                    "message": "Database must not allow public network access"
-                  }
-                ]
-              }
-            }
-          ]
-        }
-      }
-    },
-    {
-      "unique-id": "orders-system",
+      "unique-id": "orders-platform",
       "node-type": "system",
       "name": "Orders platform",
-      "description": "The whole system",
+      "description": "The whole system, composed of the web tier, API, database and audit log",
       "controls": {
         "secrets": {
           "description": "No secrets in source",
@@ -167,7 +28,8 @@
                     "exclude": [
                       ".git/**",
                       "architecture/**",
-                      "governance/**"
+                      "governance/**",
+                      "tools/**"
                     ],
                     "regex": "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}",
                     "message": "Private key or cloud access key committed"
@@ -184,65 +46,95 @@
               }
             }
           ]
-        },
-        "supply-chain": {
-          "description": "Images are pinned",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
-              "config": {
-                "control-id": "SEC-PIN-01",
-                "name": "Pinned artifacts",
-                "description": "Images carry a tag or digest",
-                "require-digest": false,
-                "enforcement": [
-                  {
-                    "check": "compose-images-pinned",
-                    "message": "Image must have a version tag (not latest) or a digest"
-                  }
-                ]
-              }
-            }
-          ]
-        },
-        "network": {
-          "description": "Internet traffic is inspected",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-net-01.requirement.json",
-              "config": {
-                "control-id": "SEC-NET-01",
-                "name": "Mandatory inspection points",
-                "description": "Every path crosses the WAF",
-                "inspection-node-types": [
-                  "net:waf"
-                ],
-                "enforcement": [
-                  {
-                    "check": "paths-must-traverse",
-                    "from": "user",
-                    "to": "db",
-                    "must-pass-type": [
-                      "net:waf"
-                    ],
-                    "message": "Every path from the customer to the database must cross the WAF"
-                  }
-                ]
-              }
-            }
-          ]
         }
       }
+    },
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "Someone placing an order from a browser"
+    },
+    {
+      "unique-id": "idp",
+      "node-type": "system",
+      "name": "Identity provider",
+      "description": "Signs customers in and issues the tokens the API checks (logical, not deployed)"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "Web application firewall",
+      "description": "Inspects every request before it reaches the web tier (logical, not deployed)"
+    },
+    {
+      "unique-id": "web",
+      "node-type": "service",
+      "name": "Web tier",
+      "description": "Serves the order form (deployed as a Dojo Cloud container group)",
+      "metadata": [
+        {
+          "runtime": {
+            "terraform-address": "azurerm_container_group.web",
+            "container.image": "dojo/hello:2.0",
+            "ip_address_type": "Public",
+            "tags.exposure": "public"
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "Orders API",
+      "description": "Validates and stores orders (deployed as a Dojo Cloud container group)",
+      "metadata": [
+        {
+          "runtime": {
+            "terraform-address": "azurerm_container_group.api",
+            "container.image": "dojo/hello:2.0",
+            "ip_address_type": "Private",
+            "tags.exposure": "internal"
+          }
+        }
+      ]
+    },
+    {
+      "unique-id": "orders-db",
+      "node-type": "database",
+      "name": "Orders database",
+      "description": "Holds every order (logical, not deployed)"
+    },
+    {
+      "unique-id": "audit-log",
+      "node-type": "data-asset",
+      "name": "Audit log",
+      "description": "Append-only record of who did what (logical, not deployed)"
     }
   ],
   "relationships": [
     {
-      "unique-id": "r-user-waf",
+      "unique-id": "c-platform",
+      "relationship-type": {
+        "composed-of": {
+          "container": "orders-platform",
+          "nodes": [
+            "web",
+            "api",
+            "orders-db",
+            "audit-log"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "r-customer-waf",
+      "description": "Customer to the firewall",
       "protocol": "HTTPS",
       "relationship-type": {
         "connects": {
           "source": {
-            "node": "user"
+            "node": "customer"
           },
           "destination": {
             "node": "waf"
@@ -252,6 +144,7 @@
     },
     {
       "unique-id": "r-waf-web",
+      "description": "Inspected traffic to the web tier",
       "protocol": "HTTPS",
       "relationship-type": {
         "connects": {
@@ -266,6 +159,7 @@
     },
     {
       "unique-id": "r-web-api",
+      "description": "Order form submits to the API",
       "protocol": "HTTPS",
       "relationship-type": {
         "connects": {
@@ -276,37 +170,26 @@
             "node": "api"
           }
         }
-      },
-      "controls": {
-        "transport": {
-          "description": "Encrypted in transit",
-          "requirements": [
-            {
-              "requirement-url": "https://controls.example.invalid/security/sec-tls-01.requirement.json",
-              "config": {
-                "control-id": "SEC-TLS-01",
-                "name": "Encryption in transit",
-                "description": "TLS 1.2 or higher, verification never disabled",
-                "minimum-tls-version": "1.2",
-                "mutual-tls": false,
-                "enforcement": [
-                  {
-                    "check": "forbid-pattern",
-                    "paths": [
-                      "src/**/*.py"
-                    ],
-                    "regex": "verify\\s*=\\s*False|InsecureSkipVerify\\s*:\\s*true|rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*[\\\"']?0",
-                    "message": "TLS certificate verification must not be disabled"
-                  }
-                ]
-              }
-            }
-          ]
+      }
+    },
+    {
+      "unique-id": "r-api-idp",
+      "description": "API checks the customer's token",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "idp"
+          }
         }
       }
     },
     {
       "unique-id": "r-api-db",
+      "description": "API stores the order",
       "protocol": "JDBC",
       "relationship-type": {
         "connects": {
@@ -314,23 +197,64 @@
             "node": "api"
           },
           "destination": {
-            "node": "db"
+            "node": "orders-db"
           }
         }
       }
     },
     {
-      "unique-id": "c-sys",
+      "unique-id": "r-api-audit",
+      "description": "API records the order in the audit log",
+      "protocol": "TLS",
       "relationship-type": {
-        "composed-of": {
-          "container": "orders-system",
-          "nodes": [
-            "web",
-            "api",
-            "db"
-          ]
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "audit-log"
+          }
         }
       }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "place-order",
+      "name": "Place an order",
+      "description": "A customer submits an order and it is stored and audited",
+      "transitions": [
+        {
+          "relationship-unique-id": "r-customer-waf",
+          "sequence-number": 1,
+          "description": "Customer submits the order form"
+        },
+        {
+          "relationship-unique-id": "r-waf-web",
+          "sequence-number": 2,
+          "description": "Firewall passes the request to the web tier"
+        },
+        {
+          "relationship-unique-id": "r-web-api",
+          "sequence-number": 3,
+          "description": "Web tier calls the API"
+        },
+        {
+          "relationship-unique-id": "r-api-idp",
+          "sequence-number": 4,
+          "description": "API checks the customer's token"
+        },
+        {
+          "relationship-unique-id": "r-api-db",
+          "sequence-number": 5,
+          "description": "API stores the order"
+        },
+        {
+          "relationship-unique-id": "r-api-audit",
+          "sequence-number": 6,
+          "description": "API writes the audit entry"
+        }
+      ]
     }
   ]
 }

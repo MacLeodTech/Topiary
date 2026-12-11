@@ -1,1 +1,1 @@
-Placeholder: the end state of lab 6 has not been written yet (see ../README.md). dojo prep skips this file.
+End of lab 6: views/review.md, a docify template with the whole-system view, a highlighted trust-boundary view and the place-order flow. dojo prep skips this file.

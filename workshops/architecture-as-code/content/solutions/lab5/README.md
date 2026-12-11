@@ -1,1 +1,1 @@
-Placeholder: the end state of lab 5 has not been written yet (see ../README.md). dojo prep skips this file.
+End of lab 5: check.sh checks every run against governance/patterns/sample-app.pattern.json by default. dojo prep skips this file.

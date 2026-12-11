@@ -1,0 +1,19 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-authn-01.requirement.json",
+  "config": {
+    "control-id": "SEC-AUTHN-01",
+    "name": "Authentication required",
+    "description": "Every handler is wrapped",
+    "method": "oidc",
+    "enforcement": [
+      {
+        "check": "require-pattern",
+        "paths": [
+          "src/api/**/*.py"
+        ],
+        "regex": "@require_auth",
+        "message": "API handlers must use @require_auth"
+      }
+    ]
+  }
+}

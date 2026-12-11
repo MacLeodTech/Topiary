@@ -1,18 +1,47 @@
-# Architecture-as-Code
+# Architecture-as-Code Lab
 
-Welcome! This is your personal workspace for **Architecture-as-Code**. You are working in your own student account; keep all
-lab work under this `~/lab` folder.
+Welcome. This is your personal workspace for the **Architecture-as-Code** session. You will describe a small system as a CALM model, attach the security team's controls to it, check it against a pattern, draw it, and (in the later labs) gate pull requests on it and catch drift against the cloud.
 
-## What you'll do
+You are working in your own student account. Keep all lab work under this `~/lab` folder. Every lab works in your own fork of the team repo, made in Lab 0. If you fall behind or join late, run `dojo prep N` to bring your workspace to the start of lab N.
 
-| Lab | Topic | Time |
-| --- | ----- | ---- |
-| [lab1.md](lab1.md) | TODO: the first lab's topic | ~15 min |
+## The labs
 
-Open any lab file with:
+| Lab | Topic | Minutes (estimate) |
+| --- | ----- | ------------------ |
+| [Lab 0](lab0.md) | Setup: fork, `dojo prep 0`, the first `./check.sh` | 10 |
+| [Lab 1](lab1.md) | Read the room: a finished model of the lab stack | 15 |
+| [Lab 2](lab2.md) | Your first model: nodes, relationships, a flow | 20 |
+| [Lab 3](lab3.md) | Break it on purpose: read the error path | 15 |
+| [Lab 4](lab4.md) | Controls: attach, fail, write your own, try to weaken | 20 |
+| [Lab 5](lab5.md) | Patterns: generate a skeleton, check the baseline | 20 |
+| [Lab 6](lab6.md) | Views: whole system, security view, flow diagram | 15 |
+
+Labs 7-10 (the pull request gate, enforcement in the repo, drift against the cloud, the capstone) follow.
+
+**The timings are estimates.** Everything in Labs 0-6 runs offline in your terminal and takes seconds.
+
+## How the labs fit
+
+**Read and write (Labs 0-3).** A **model** is a JSON file: nodes (things), relationships (who talks to whom, over which protocol) and flows (stories over relationships). You read a finished one, write your own, and learn to read the error `path` when it is wrong.
+
+**Rules (Labs 4-5).** A **control** is a rule in two halves: a requirement schema the security team owns, and a config on your model that proves you meet it. A **pattern** is a rule for the whole model. The security team's rules live in `governance/`, which you can read and never push to.
+
+**Views (Lab 6).** Diagrams are generated from the model, never drawn.
+
+One command ties it together, and CI runs the same one:
 
 ```sh
-glow lab1.md   # or: nano lab1.md, batcat lab1.md
+./check.sh
+```
+
+## Cheat sheet
+
+[cheat-sheet.md](cheat-sheet.md) lists every command used here.
+
+## Open a lab
+
+```sh
+glow lab0.md   # or: nano lab0.md, batcat lab0.md
 ```
 
 The same files are in the browser too: the Labs tab, or the Slides hub's "Labs" page.

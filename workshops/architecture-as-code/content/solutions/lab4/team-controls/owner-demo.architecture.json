@@ -1,0 +1,53 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/owner-demo.architecture.json",
+  "title": "Owner control demo",
+  "description": "One node that must name its owner and cost centre",
+  "nodes": [
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "Someone placing an order"
+    },
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "Orders API",
+      "description": "Validates and stores orders",
+      "controls": {
+        "ownership": {
+          "description": "Every service has a named owner",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/team/sec-own-01.requirement.json",
+              "config": {
+                "control-id": "SEC-OWN-01",
+                "name": "Named owner",
+                "description": "Who to call when it breaks",
+                "owner": "student01",
+                "cost-centre": "CC-1234"
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "r-customer-api",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer"
+          },
+          "destination": {
+            "node": "api"
+          }
+        }
+      }
+    }
+  ]
+}

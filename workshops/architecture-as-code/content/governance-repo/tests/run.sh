@@ -3,8 +3,8 @@
 # Usage: sh tests/run.sh  (bash)   env: CALM=calm CLI (default: calm on PATH), PY=python3,
 #   ENF=path to enforce.py (default: ../tools/enforce.py, then the pack's sample-repo/tools/enforce.py,
 #   then ~/aac-tools/enforce.py). enforce.py comes from the sample repo's tools/ directory.
-# Adapted from the guide's controls/tests/run.sh (commit b2c8283). SEC-PIN-01's check reads compose.yaml, so
-# this needs PyYAML (python3 -c "import yaml").
+# Adapted from the guide's controls/tests/run.sh (commit b2c8283). SEC-PIN-01 and SEC-DATA-01 read the plan
+# JSON (fixture/plan.json, real `tofu show -json` output from Dojo Cloud), so no PyYAML is needed.
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/.." && pwd)"
 CALM="${CALM:-calm}"; PY="${PY:-python3}"
@@ -16,7 +16,6 @@ if [ -z "${ENF:-}" ]; then
 fi
 [ -f "${ENF:-}" ] || { echo "enforce.py not found: set ENF=path/to/enforce.py" >&2; exit 2; }
 command -v "$CALM" >/dev/null 2>&1 || [ -x "$CALM" ] || { echo "calm CLI not found: set CALM=path" >&2; exit 2; }
-"$PY" -c 'import yaml' 2>/dev/null || { echo "PyYAML missing (SEC-PIN-01 reads compose.yaml)" >&2; exit 2; }
 FIX="$HERE/fixture"; TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
 pass=0; fail=0
 ok()  { printf '  PASS  %s\n' "$1"; pass=$((pass+1)); }
@@ -37,13 +36,13 @@ out="$(enforce)"; [ $? -eq 0 ] && ok "$out" || bad "baseline enforcement: $out"
 
 echo "Repository violations (enforce.py)"
 fresh; echo 'requests.get(url, verify=False)' >> "$TMP/w/src/ui/views.py";                       expect_violation "TLS verification disabled" SEC-TLS-01
-fresh; sed -i 's/false,"version"/true,"version"/' "$TMP/plan.json";                              expect_violation "database made public in plan" SEC-DATA-01
+fresh; sed -i 's/"ip_address_type":"Private"/"ip_address_type":"Public"/' "$TMP/plan.json";                expect_violation "data tier made public in plan" SEC-DATA-01
 fresh; sed -i 's/^@require_auth$//' "$TMP/w/src/api/handlers.py";                                expect_violation "auth decorator removed" SEC-AUTHN-01
 fresh; printf 'KEY=1\n' > "$TMP/w/.env";                                                         expect_violation ".env committed" SEC-SECRET-01
 fresh; echo 'AWS = "AKIAABCDEFGHIJKLMNOP"' >> "$TMP/w/src/api/handlers.py";                      expect_violation "cloud access key committed" SEC-SECRET-01
 fresh; sed -i 's/audit_log(/log_it(/' "$TMP/w/src/api/handlers.py";                              expect_violation "audit calls removed" SEC-LOG-01
 fresh; echo 'from src.db import models' >> "$TMP/w/src/ui/views.py";                             expect_violation "UI imports db layer" SEC-LAYER-01
-fresh; sed -i 's#orders-api:1.4.2@sha256:[0-9a-f]*#orders-api:latest#' "$TMP/w/compose.yaml";                     expect_violation "image uses :latest" SEC-PIN-01
+fresh; sed -i 's#dojo/hello:2.0#dojo/hello:1.0#' "$TMP/plan.json";                                  expect_violation "image off the approved list" SEC-PIN-01
 fresh; edit "$TMP/w/architecture/sample.architecture.json" <<'PY'
 import json,sys; p=sys.argv[1]; d=json.load(open(p))
 d["relationships"].append({"unique-id":"r-bypass","protocol":"HTTPS","relationship-type":{"connects":{"source":{"node":"user"},"destination":{"node":"web"}}}})

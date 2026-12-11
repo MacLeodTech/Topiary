@@ -1,3 +1,5 @@
 governance/
 *.tfplan
 .terraform/
+out/
+generated.json
