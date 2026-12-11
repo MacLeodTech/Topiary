@@ -125,6 +125,9 @@ RUN set -eux; \
 # node and npm from the pinned stage, then install the locked CLI offline-reproducibly:
 # `npm ci` verifies the lockfile's integrity hashes, --ignore-scripts runs no package code.
 # calm/ is an identical copy of modules/runner-pool/pool/calm/ (check-pins-sync.sh).
+# Node 26 links libatomic.so.1, which the base image lacks. python3-yaml: tools/enforce.py's compose
+# checks (SEC-PIN-01) and governance-repo/tests/run.sh need PyYAML, and the lab terminal has no pip/internet.
+RUN apt-get update && apt-get install -y --no-install-recommends libatomic1 python3-yaml && rm -rf /var/lib/apt/lists/*
 COPY --from=node /usr/local/bin/node /opt/node/bin/node
 COPY --from=node /usr/local/lib/node_modules/npm /opt/node/lib/node_modules/npm
 COPY calm/package.json calm/package-lock.json /opt/calm/
