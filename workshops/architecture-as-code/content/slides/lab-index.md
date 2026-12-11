@@ -41,5 +41,7 @@ cd ~/lab/architecture-as-code
 <li><a href="assets/lab-reader.html?file=lab4.md.txt">Lab 4</a><span class="topic">Controls</span></li>
 <li><a href="assets/lab-reader.html?file=lab5.md.txt">Lab 5</a><span class="topic">Patterns</span></li>
 <li><a href="assets/lab-reader.html?file=lab6.md.txt">Lab 6</a><span class="topic">Views</span></li>
+<li><a href="assets/lab-reader.html?file=lab7.md.txt">Lab 7</a><span class="topic">The pull request gate</span></li>
+<li><a href="assets/lab-reader.html?file=lab8.md.txt">Lab 8</a><span class="topic">Enforcement in the repo</span></li>
 <li><a href="assets/lab-reader.html?file=cheat-sheet.md.txt">Cheat sheet</a><span class="topic">Every command, plain text</span></li>
 </ul>

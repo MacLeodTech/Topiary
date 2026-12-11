@@ -1,0 +1,48 @@
+# The pull request gate: the same ./check.sh you run in your terminal (Lab 7).
+# The workflow is named "architecture" and the job "check", so Forgejo reports the status as
+# "architecture / check (pull_request)": that is the check `main` requires (dojo prep 0).
+#
+# This file lives in YOUR fork, so you own it. You can edit or delete this workflow in a branch, and a
+# pull request from that branch runs YOUR version. The controls themselves can't be weakened (they are
+# in security-team/aac-governance, which this job clones fresh), but the gate that runs them is yours.
+name: architecture
+on:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: host
+    env:
+      ARM_CLIENT_ID: ${{ secrets.ARM_CLIENT_ID }}
+      ARM_CLIENT_SECRET: ${{ secrets.ARM_CLIENT_SECRET }}
+      ARM_SUBSCRIPTION_ID: ${{ secrets.ARM_SUBSCRIPTION_ID }}
+      ARM_TENANT_ID: ${{ secrets.ARM_TENANT_ID }}
+      ARM_METADATA_HOSTNAME: management.dojo.cloud
+      ARM_RESOURCE_PROVIDER_REGISTRATIONS: none
+      ARM_USE_CLI: "false"
+      TF_HTTP_USERNAME: ${{ secrets.ARM_CLIENT_ID }}
+      TF_HTTP_PASSWORD: ${{ secrets.ARM_CLIENT_SECRET }}
+      # The Dojo Cloud CA is mounted into runner-pool; the provider mirror and tofurc come from the overlay.
+      SSL_CERT_FILE: /run/cloud-pki/dojo-cloud-ca.pem
+      TF_CLI_CONFIG_FILE: /providers/tofurc
+      TF_VAR_owner: ${{ github.repository_owner }}
+    steps:
+      - name: Checkout
+        run: |
+          set -eu
+          rm -rf repo
+          git clone --quiet "http://git-server:3000/${GITHUB_REPOSITORY}.git" repo
+          cd repo
+          git checkout --quiet "$GITHUB_SHA"
+
+      - name: Fetch the security team's rules
+        run: |
+          set -eu
+          cd repo
+          git clone --quiet http://git-server:3000/security-team/aac-governance.git governance
+
+      - name: Check
+        run: |
+          set -eu
+          cd repo
+          ./check.sh

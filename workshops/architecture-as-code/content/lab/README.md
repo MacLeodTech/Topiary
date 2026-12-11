@@ -15,8 +15,10 @@ You are working in your own student account. Keep all lab work under this `~/lab
 | [Lab 4](lab4.md) | Controls: attach, fail, write your own, try to weaken | 20 |
 | [Lab 5](lab5.md) | Patterns: generate a skeleton, check the baseline | 20 |
 | [Lab 6](lab6.md) | Views: whole system, security view, flow diagram | 15 |
+| [Lab 7](lab7.md) | The pull request gate: a red check, a fix, who owns the workflow | 25 |
+| [Lab 8](lab8.md) | Enforcement in the repo: bind a control to the code, CI names file and line | 25 |
 
-Labs 7-10 (the pull request gate, enforcement in the repo, drift against the cloud, the capstone) follow.
+Labs 9-10 (drift against the cloud, the capstone) follow.
 
 **The timings are estimates.** Everything in Labs 0-6 runs offline in your terminal and takes seconds.
 
@@ -27,6 +29,8 @@ Labs 7-10 (the pull request gate, enforcement in the repo, drift against the clo
 **Rules (Labs 4-5).** A **control** is a rule in two halves: a requirement schema the security team owns, and a config on your model that proves you meet it. A **pattern** is a rule for the whole model. The security team's rules live in `governance/`, which you can read and never push to.
 
 **Views (Lab 6).** Diagrams are generated from the model, never drawn.
+
+**The gate (Labs 7-8).** The same `./check.sh` runs on every pull request, so a change that breaks a control can't merge, and the failure names the file and line. The workflow is in your own fork, so you can edit it: the controls are the security team's, the gate that runs them is yours.
 
 One command ties it together, and CI runs the same one:
 

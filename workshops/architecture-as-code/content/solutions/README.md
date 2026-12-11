@@ -11,4 +11,6 @@ end state of lab N-1. Each `labK/` holds the files as they stand at the END of l
 | lab4 | the model plus the library controls, and `team-controls/` (the student's own requirement schema) |
 | lab5 | `check.sh` checks the baseline pattern by default |
 | lab6 | `views/review.md`, the docify template |
-| lab7 .. lab10 | empty placeholders: WP6 (7, 8), WP7 (9), WP8 (10) fill them as their labs are written |
+| lab7 | nothing: lab 7 changes the model on a branch and puts it back |
+| lab8 | the model with a second `SEC-LAYER-01` enforcement entry (the API must not import the UI) |
+| lab9, lab10 | empty placeholders: WP7 (9), WP8 (10) fill them as their labs are written |

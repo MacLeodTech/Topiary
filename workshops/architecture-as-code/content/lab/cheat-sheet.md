@@ -73,3 +73,13 @@ Protocols: `HTTP HTTPS FTP SFTP JDBC WebSocket SocketIO LDAP AMQP TLS mTLS TCP`.
 | `must be equal to constant` | A value is pinned by a requirement schema: set what it requires |
 | `String placeholder detected in architecture.` | A `[[ NAME ]]` is left in the file |
 | `User 'student01' is not allowed to push to branch 'main' in 'security-team/aac-governance'.` | `governance/` is read-only for you, by design |
+
+## The pull request gate (Labs 7-8)
+
+| Command | What it does |
+| --- | --- |
+| `cat .forgejo/workflows/architecture.yml` | The gate: checkout, fetch `governance/`, run `./check.sh` |
+| `curl -s --netrc http://git-server:3000/api/v1/repos/$USER/architecture-as-code/commits/BRANCH/status` | The check's state on a branch (`pending`, `success`, `failure`) |
+| `./check.sh 2>&1 \| rg VIOLATION` | Only the violations: control, element, message, `[file:line]` |
+
+The status is named `architecture / check (pull_request)`. The workflow is in your fork, so you can edit it; the controls in `governance/` you can't.

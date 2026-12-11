@@ -34,6 +34,19 @@ Read and write a model, add the security team's controls, check it against a pat
 | **4** | Controls | ~20 min |
 | **5** | Patterns | ~20 min |
 | **6** | Views | ~15 min |
+| **7** | The pull request gate | ~25 min |
+| **8** | Enforcement in the repo | ~25 min |
+
+
+---
+
+## Lab 7: who owns the gate?
+
+The pull request gate is a workflow file in **your fork**, and **the fork's owner can edit it**.
+
+- The controls in `security-team` can't be weakened by a pull request.
+- The workflow that runs them can: add `|| true` to the last step and a broken control goes green.
+- So a green check here means "your own gate passed", not "security signed off". Real teams require a review from someone else for changes to `.forgejo/`.
 
 ---
 
