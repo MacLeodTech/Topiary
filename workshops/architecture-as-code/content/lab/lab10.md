@@ -54,7 +54,9 @@ a10  reports -> orders-db
 The security team's `network.pattern.json` requires a documented flow called `user-to-app` that passes the WAF. Check this model against it with the same `check.sh` you already use:
 
 ```sh
-PATTERN=governance/patterns/network.pattern.json ARCH=network/network.architecture.json ./check.sh 2>&1 | rg -v info
+PATTERN=governance/patterns/network.pattern.json \
+ARCH=network/network.architecture.json \
+./check.sh 2>&1 | rg -v info
 ```
 
 <!-- dojo-reveal: What you see -->
@@ -157,7 +159,9 @@ exit: 0
 If you re-routed the relationship, the number of routes is the same but each now crosses both nodes; if you deleted it, one route is gone. Either way the model still validates:
 
 ```sh
-PATTERN=governance/patterns/network.pattern.json ARCH=network/network.architecture.json ./check.sh 2>&1 | rg 'Errors|done'
+PATTERN=governance/patterns/network.pattern.json \
+ARCH=network/network.architecture.json \
+./check.sh 2>&1 | rg 'Errors|done'
 ```
 
 <!-- dojo-reveal: What you see -->
