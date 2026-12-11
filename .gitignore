@@ -31,3 +31,6 @@ modules/*/**/_shared/
 
 # Personal writing style guide (local only)
 assets/Scott-Ai-WritingStyleGuide.md
+
+# CodeGraph index (local)
+.codegraph/
