@@ -209,6 +209,16 @@ or tag), SEC-SECRET-01, SEC-PIN-01 (re-bound to `container.image` in the plan, `
 SEC-NET-01 (capstone), SEC-LAYER-01 (repo imports). SEC-AUTHN-01 and SEC-LOG-01 stay as repo `require-pattern` checks on
 the sample source.
 
+### AC-WP10 results (2026-12-11, locally, podman)
+
+- `-n 5` fast bots: PASS, 5/5 bots, 0 skipped steps, 6.0 min.
+- `-n 30` fast bots: FAIL. 18/30 bots done at the 15 min timeout; 5 bots skipped `step_aac_lab9_run` (failed 3 times).
+  Cause not diagnosed (stack torn down by `test` before logs were read). Suspect the Dojo Cloud side: 30 students x 2
+  container groups on `cloud-host` (`CLOUD_HOST_MEM_LIMIT` 3g, not sampled), plus runner queue (`RUNNER_MAX` defaults to 10).
+- Peaks sampled every 20 s: `workshop_terminal` 1.70 GB of 6.44 GB, 444 pids; `workshop_runner_pool` 76 MB of 2 GB.
+  Limits kept: `WEB_TERMINAL_MEM_LIMIT=6g`, `WEB_TERMINAL_PIDS_PER_STUDENT=70`, runner pool default 2g.
+- Open: rerun `-n 30` with `cloud-host`/`cloud-api` sampled and logs kept (`--keep`, `--timeout 30`).
+
 ## 6. Learning objectives
 
 By the end a student can:
