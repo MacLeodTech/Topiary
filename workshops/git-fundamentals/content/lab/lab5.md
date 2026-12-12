@@ -135,7 +135,7 @@ The markers are in the file, so a conflicted file won't build or parse until you
 
 **Check yourself:** which is true of the commit that finishes a conflicted merge?
 
-- A. It has the same parent as the branch you merged into.
+- A. It has exactly one parent, the branch tip you merged into.
 - B. It has two parents.
 - C. It has no parent, because it's a new combination.
 - D. It can't be undone.

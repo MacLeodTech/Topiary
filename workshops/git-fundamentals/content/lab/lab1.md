@@ -45,7 +45,7 @@ Everything in this lab moves your work one box to the right. Keep asking the sam
 | Command | What it does |
 |---|---|
 | `git clone <url>` | Copy a remote repo, with its whole history, to your machine |
-| `git switch -c <name>` | Create a branch and switch to it (`git checkout -b` is the older spelling) |
+| `git switch -c <name>` | Create a branch and switch to it |
 | `git status` | Show which files are modified, staged or untracked |
 | `git diff` | Show the exact lines you changed |
 | `git add <file>` | Stage a change for the next commit |
@@ -73,6 +73,7 @@ git clone <url>
 **Your turn:** before you run it, predict: what will be on disk afterwards, and will `git log` work with the network off?
 
 ```sh
+mkdir -p ~/lab && cd ~/lab
 git clone http://git-server:3000/training/sample-training-repo.git
 cd sample-training-repo
 ```
@@ -99,7 +100,7 @@ git switch -c add-yourname
 
 <!-- dojo-reveal: What you should see -->
 
-Git says it switched to a new branch `add-yourname`, and `git status` reports "On branch add-yourname". (You'll see `git checkout -b` in older guides. It does the same job.)
+Git says it switched to a new branch `add-yourname`, and `git status` reports "On branch add-yourname".
 
 <!-- /dojo-reveal -->
 
@@ -400,7 +401,7 @@ git branch
 | You see | Cause / fix |
 |---|---|
 | `fatal: The current branch add-yourname has no upstream branch.` | Never pushed this branch. Run the command git prints: `git push -u origin add-yourname`. |
-| `fatal: not a git repository (or any of the parent directories)` | You're not inside the clone. `cd ~/sample-training-repo`, or wherever you cloned. |
+| `fatal: not a git repository (or any of the parent directories)` | You're not inside the clone. `cd ~/lab/sample-training-repo`. |
 | `nothing to commit, working tree clean` | The edit isn't saved, or you're on the wrong clone. Save the file and run `git status`. |
 | `error: The branch 'add-yourname' is not fully merged.` | `git branch -d` is protecting a commit that isn't in your current branch. If the PR was squash-merged, `-D` is fine. If not, check before forcing. |
 | `Your branch is ahead of 'origin/main' by 1 commit.` | You committed on `main`. See step 9. |

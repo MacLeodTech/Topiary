@@ -8,7 +8,7 @@
 
 > **Starting here?** Run `dojo prep 4`. It builds the practice repo below, and it's safe to run even if you did the earlier labs.
 
-> **Fast lane.** Know `log`, `blame` and `-S`? Open the case file and answer the five questions without the hints. When `dojo sensei check` shows *Log*, *Show*, *Blame* and *Compare* as earned, jump to [Decide: which command?](#decide-which-command).
+> **Fast lane.** Know `log`, `blame` and `-S`? Open the case file and answer the five questions without the hints. When `dojo sensei check` shows *Log*, *Show* and *Blame* as earned, jump to [Decide: which command?](#decide-which-command).
 
 ---
 
@@ -295,7 +295,7 @@ Write all five answers in `~/lab/case-notes.txt` (use `nano`, the editor, or `ec
 
 No running for this one. Match each question to the command that answers it best: `git blame`, `git log -p <file>`, `git log -S`, `git show`, `git diff a..b`.
 
-1. Who last touched line 12 of `config/app.yaml`?
+1. Who last touched the `timeout` line of `config/app.yaml`?
 2. Every change ever made to one file.
 3. When a string first appeared in the project.
 4. What a single commit changed.

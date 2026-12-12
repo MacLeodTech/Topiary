@@ -96,7 +96,6 @@ git commit -m "Add my entry"
 git log --oneline main..HEAD
 ```
 
-(`git checkout -b` is the older spelling of `git switch -c`; you will see it in a lot of docs.)
 
 <!-- /dojo-reveal -->
 
@@ -227,7 +226,7 @@ Pop or reset between tries so you start from the same edit. Then write one line:
 - **WIP commit or branch** when the work should survive a lost terminal, be shared, or sit for more than a day. A stash is local and easy to forget.
 - Never leave a stash for a week. Nobody sees it and nothing reminds you.
 
-Clean up if you tried the other two: `git switch stash-demo`, `git reset --soft HEAD~1` for a WIP commit, and `git branch -D wip` for the branch.
+Clean up if you tried the other two: `git switch stash-demo`, `git reset HEAD~1` for a WIP commit, and `git branch -D wip` for the branch.
 
 <!-- /dojo-reveal -->
 
@@ -245,7 +244,7 @@ A stash has two jobs when it comes back: **re-apply** the saved changes, and the
 | `git stash apply` | yes | **kept** | you might need the same changes again |
 | `git stash drop` | no | removed | you applied it earlier and the entry is clutter |
 
-**Your turn:** make sure you are on `stash-demo` with your edit stashed (`git stash list` has one entry). First use the **keeping** form. Predict: will your edit come back, and will the entry still be listed?
+**Your turn:** make sure you are on `stash-demo` with your edit stashed (`git stash list` has one entry; if you popped it while trying the Decide options, run `git stash` again). First use the **keeping** form. Predict: will your edit come back, and will the entry still be listed?
 
 ```sh
 git stash apply
