@@ -65,6 +65,55 @@
         "regex": "(^| )-[SG]",
         "exit": 0
       }
+    },
+    {
+      "id": "l4-tag",
+      "title": "Flag Planter",
+      "joke": "A label that never moves.",
+      "core": false,
+      "when": "shell: `git tag <name>` creating a tag (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git tag",
+        "flags_none": [
+          "-l",
+          "--list",
+          "-d",
+          "--delete",
+          "-n"
+        ],
+        "regex": "^git tag +(-\\S+ +)*[A-Za-z0-9]",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l4-detach",
+      "title": "Time Tourist",
+      "joke": "Looked at the past without touching it.",
+      "core": false,
+      "when": "shell: a `git switch` or `git checkout` that leaves HEAD detached (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "git switch",
+          "git checkout"
+        ],
+        "branch": "HEAD",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l4-bisect",
+      "title": "Binary Detective",
+      "joke": "Found the culprit in log N steps.",
+      "core": false,
+      "when": "shell: `git bisect start` or `git bisect run` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git bisect",
+        "regex": "^git bisect (start|run)\\b",
+        "exit": 0
+      }
     }
   ]
 }

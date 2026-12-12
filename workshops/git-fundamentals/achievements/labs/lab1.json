@@ -187,6 +187,33 @@
           }
         ]
       }
+    },
+    {
+      "id": "l1-inside",
+      "title": "Under the Hood",
+      "joke": "A commit is a snapshot, not a diff. Who knew.",
+      "core": false,
+      "when": "shell: `git cat-file -p` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git cat-file",
+        "flags": [
+          "-p"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l1-init",
+      "title": "From Scratch",
+      "joke": "An empty repo and a dream.",
+      "core": false,
+      "when": "shell: `git init` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git init",
+        "exit": 0
+      }
     }
   ]
 }

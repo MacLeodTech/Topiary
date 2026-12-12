@@ -14,6 +14,7 @@ WSL2 desktop stack at `http://localhost:8080`.
 - Sensei strips reveal blocks when deriving answers; `l1-rescue` matches widened. Bots follow the new labs.
 - Tested locally: `--test 2 --fast` bots earn every core milestone (testuser2 skips lab 5's reset by design); every slide fits 16:9; a scripted browser pass found no hint leaked outside a reveal and no mobile overflow. Not tested: a person working the hints and Decide tasks, or lab timing.
 - Decisions: LO-D2 two sessions; next workshop tofu-basics; Pass 2 planned without `engine/` edits.
+- Coverage pass: new Lab 6 (fast-forward, merge commit, rebase, cherry-pick, what `pull` really does against a teammate clone); Lab 1 gains *Inside a commit* and a git config/init/remote section; Lab 2 gains `add -p` and `--amend`; Lab 4 gains tags, detached HEAD and `bisect`. Deck, both cheat-sheets, sensei answers, bots, lab-prep (1-6) and achievements follow (8 bonus milestones, 4 core in Lab 6; the `f-amend` and `f-detached` funny unlocks are retired because the labs now teach them).
 
 ## OpenTofu 1.13, item 6.3.1 (2026-11-24)
 

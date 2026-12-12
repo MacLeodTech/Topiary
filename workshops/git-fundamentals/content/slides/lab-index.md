@@ -35,11 +35,12 @@ cd sample-training-repo
 ```
 
 <ul class="lab-links">
-<li><a href="assets/lab-reader.html?file=lab1.md.txt">Lab 1</a><span class="topic">Core workflow: clone → branch → edit → commit → push → PR, and the wrong-branch rescue</span></li>
-<li><a href="assets/lab-reader.html?file=lab2.md.txt">Lab 2</a><span class="topic">Reviewing changes, choosing the right undo, ignoring secrets</span></li>
+<li><a href="assets/lab-reader.html?file=lab1.md.txt">Lab 1</a><span class="topic">Core workflow: clone → branch → edit → commit → push → PR, the wrong-branch rescue, your own machine</span></li>
+<li><a href="assets/lab-reader.html?file=lab2.md.txt">Lab 2</a><span class="topic">Reviewing changes, choosing the right undo, add -p, amend, ignoring secrets</span></li>
 <li><a href="assets/lab-reader.html?file=lab3.md.txt">Lab 3</a><span class="topic">Stashing: stash vs WIP commit vs new branch</span></li>
 <li><a href="assets/lab-reader.html?file=lab4.md.txt">Lab 4</a><span class="topic">Investigating history: work case INC-204 with log, blame, show and -S</span></li>
 <li><a href="assets/lab-reader.html?file=lab5.md.txt">Lab 5</a><span class="topic">Merge conflicts, reset vs revert, undoing a pushed change</span></li>
+<li><a href="assets/lab-reader.html?file=lab6.md.txt">Lab 6</a><span class="topic">How branches combine: fast-forward, merge, rebase, cherry-pick, what pull does</span></li>
 <li><a href="assets/lab-reader.html?file=cheat-sheet.md.txt">Cheat sheet</a><span class="topic">Every command, plain text</span></li>
 <li><a href="assets/lab-reader.html?file=tmux-guide.md.txt">tmux guide</a><span class="topic">Splitting panes, switching focus (VS Code setup)</span></li>
 <li><a href="assets/lab-reader.html?file=zellij-guide.md.txt">Zellij guide</a><span class="topic">The terminal workspace: panes, file list, editor</span></li>

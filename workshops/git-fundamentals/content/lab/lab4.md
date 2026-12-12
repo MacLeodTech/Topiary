@@ -2,7 +2,7 @@
 
 **Goal:** by the end of this lab you will answer "who changed this, when and why?" from a repository alone, by working a case from a ticket instead of following steps.
 
-**Skills you build:** read the log and graph · filter · read one commit · attribute a line · search history for text · compare branches
+**Skills you build:** read the log and graph · filter · read one commit · attribute a line · search history for text · compare branches · tag a release · look at an old commit (detached HEAD) · find the commit that broke something with `bisect`
 
 **Level:** L1 for each new command, then the case is mostly your own (hints sit under each question). The branch comparison is L2.
 
@@ -77,6 +77,9 @@ History isn't a list of files that changed. It's a chain you walk backwards from
 | `git log -S<text>` | Find the commits that added or removed some text |
 | `gitleaks git` | Scan every commit for anything that looks like a credential |
 | `git diff <a>..<b>` | Show everything that differs between two branches |
+| `git tag <name> [commit]` | Put a permanent label on a commit (`-a -m` adds a message) |
+| `git switch --detach <commit-or-tag>` | Look at the project as it was at that commit |
+| `git bisect start / good / bad / run / reset` | Binary-search history for the first bad commit |
 
 ---
 
@@ -300,6 +303,7 @@ No running for this one. Match each question to the command that answers it best
 3. When a string first appeared in the project.
 4. What a single commit changed.
 5. How two branches differ.
+6. A check started failing somewhere in the last 40 commits, and there is no text to search for.
 
 <!-- dojo-reveal: Compare your picks -->
 
@@ -308,6 +312,7 @@ No running for this one. Match each question to the command that answers it best
 3. **`log -S`.** `log -p` would show you everything and make you scan for it; `-S` filters to the commits that add or remove it.
 4. **`show <commit>`.** `log -p` would show it too, but with every other commit around it.
 5. **`diff a..b`.** `log` lists commits; `diff` compares the end states.
+6. **`bisect`.** It tests the commit in the middle, then the middle of the half that is left, and so on: 40 commits take about six tests, and `run` can do them for you.
 
 <!-- /dojo-reveal -->
 
@@ -366,6 +371,129 @@ git branch -D lab4-explore
 
 ---
 
+## Stage: Mark it and travel back
+
+### Tag a release
+
+A branch label moves every time you commit. A **tag** is a label that never moves, which is why releases are tagged: `v1.0` will always mean that exact commit.
+
+**Goal:** tag the "Add deploy script" commit as `v1.0`, and the current tip of `main` as `v1.1` with a message (an *annotated* tag). **Done when:** `git tag` lists both, and `git show v1.0 --stat` shows the deploy script being added.
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+`git tag <name>` labels the commit you are on. To label an older one, add its hash after the name.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the commands -->
+
+Find the hash with `git log --oneline` (or `--grep`). A tag with a message uses `-a` and `-m`, just like a commit.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git tag v1.0 $(git log --format=%h --grep='Add deploy script' -1)
+git tag -a v1.1 -m "Release 1.1"
+git tag
+git show v1.0 --stat
+git log --oneline --decorate -4
+```
+
+<!-- /dojo-reveal -->
+
+Tags are local until you push them: `git push origin v1.0` (or `git push --tags`).
+
+### Travel to an old commit
+
+Now look at the project as it was at `v1.0`. **Predict:** what will `git status` say, and what will `git branch --show-current` print? Does `deploy.sh` exist yet? Does the health-check line?
+
+```sh
+git switch --detach v1.0
+git status
+git branch --show-current
+cat deploy.sh
+```
+
+<!-- dojo-reveal: What you should see -->
+
+`HEAD detached at v1.0`, and `--show-current` prints nothing. You are no longer on a branch: `HEAD` points straight at a commit. The files are exactly the project as of `v1.0`: the deploy script exists, without the health-check line, which came later. That is **detached HEAD**. It is safe for looking around, and it is where you land if you ever `git switch` to a tag or a bare hash.
+
+<!-- /dojo-reveal -->
+
+The danger is committing here, since no branch moves forward with you. Try it, then leave:
+
+```sh
+echo "# scratch" >> README.md
+git commit -am "Scratch work while detached"
+git switch main
+```
+
+**Predict:** will git let you leave? What will it say?
+
+<!-- dojo-reveal: What you should see -->
+
+It lets you, and **warns**: `you are leaving 1 commit behind, not connected to any of your branches`, and prints the exact command to save it. The commit is not deleted, but no branch points at it, so it will vanish for good once git tidies up. Rescue it with `git reflog` to find its hash and `git switch -c rescue <hash>` (or the command git printed), then `git switch main` and `git branch -D rescue` to clean up.
+
+<!-- /dojo-reveal -->
+
+**Check yourself:** you are in a detached HEAD, you make two commits, and you `git switch main` without saving them. Where are the commits?
+
+- A. Merged into `main`
+- B. Deleted immediately
+- C. Still in the repo, but no branch points at them
+- D. Attached to the `v1.0` tag
+
+<!-- dojo-reveal: Answer -->
+
+**C.** Commits are only deleted when nothing can reach them *and* git cleans up, so for a while `git reflog` still lists them. A thinks switching merges. B thinks commits vanish on the spot. D thinks a tag collects commits; a tag never moves.
+
+<!-- /dojo-reveal -->
+
+### Find the breaking commit with bisect
+
+You already found who lowered the timeout by searching. Sometimes there is no text to search for: a check just started failing somewhere in the last 50 commits. `git bisect` finds the first bad commit by **binary search**: you tell it one good commit and one bad one, and it checks out the middle, you say good or bad, and it halves the range again.
+
+Pretend you don't know the answer. The timeout was `30` at "Add app config" (good) and was wrong at "Document the deploy script" (bad). **Predict:** the range holds six commits. About how many do you have to test?
+
+```sh
+git bisect start
+git bisect bad $(git log --format=%h --grep='Document the deploy script' -1)
+git bisect good $(git log --format=%h --grep='Add app config' -1)
+grep timeout config/app.yaml
+```
+
+Git has checked out a commit in the middle. If the timeout there is `30`, tell it `git bisect good`; otherwise `git bisect bad`. Repeat until git prints `... is the first bad commit`, then go back:
+
+```sh
+git bisect reset
+```
+
+<!-- dojo-reveal: What you should see -->
+
+About three tests, because each one halves the range (six commits: 6, 3, 1). Git ends with the commit "Lower request timeout to 5 seconds", the same one you found with `log -S`. `bisect reset` returns you to `main`.
+
+<!-- /dojo-reveal -->
+
+**Modify:** let git do the testing. `git bisect run <command>` runs a command at each step, where exit code 0 means good and anything else means bad. Repeat the search without typing good or bad once:
+
+```sh
+git bisect start
+git bisect bad $(git log --format=%h --grep='Document the deploy script' -1)
+git bisect good $(git log --format=%h --grep='Add app config' -1)
+git bisect run sh -c "grep -q 'timeout: 30' config/app.yaml"
+git bisect reset
+```
+
+<!-- dojo-reveal: Why this is powerful -->
+
+With a real test suite as the command (`git bisect run npm test`, `git bisect run ./check.sh`), git finds the commit that broke it in a few automatic steps, even across hundreds of commits.
+
+<!-- /dojo-reveal -->
+
+---
+
 ## Troubleshooting
 
 | You see | Cause / fix |
@@ -375,6 +503,10 @@ git branch -D lab4-explore
 | `gitleaks: command not found` | You're not in the student terminal, or the image is old. Ask the facilitator. |
 | `fatal: not a git repository` | You're not in `~/lab/history-repo`. `cd` there. |
 | `git shortlog` waits without printing | It's reading from the keyboard. Press Ctrl-D, and use `git shortlog -sn --no-merges HEAD`. |
+| `You are in 'detached HEAD' state` | You switched to a tag or a hash, not a branch. Safe to look around. Do not commit unless you then `git switch -c <name>`. Otherwise `git switch main`. |
+| `Warning: you are leaving 1 commit behind` | You committed while detached. Save it with the command git prints, `git switch -c <name> <hash>`, before it is lost. |
+| `You are currently bisecting` in `git status` | A bisect is still open. Finish it, or `git bisect reset` to go back to where you started. |
+| `fatal: tag 'v1.0' already exists` | Pick another name, or delete it with `git tag -d v1.0`. |
 
 ---
 
@@ -393,6 +525,8 @@ Write three lines, in the chat or on paper:
 - `blame` is "last touched", not "wrote" and not "to blame".
 - A secret removed in a later commit is still in history: revoke it, don't just delete it. `gitleaks` finds one you don't know the text of.
 - `git diff a..b` compares two branches, and swapping the names flips the signs.
+- A tag is a label that never moves: use it for releases. `git switch --detach <tag>` shows the project as it was, and anything you commit there needs a branch (`git switch -c`) to survive.
+- `git bisect` binary-searches history for the commit that introduced a problem, and `bisect run` automates it.
 
 <!-- /dojo-reveal -->
 

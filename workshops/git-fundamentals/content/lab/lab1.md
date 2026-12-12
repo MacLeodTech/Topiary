@@ -2,7 +2,7 @@
 
 **Goal:** by the end of this lab you will have cloned a repo, made and committed a change on a branch, pushed it, opened a pull request and tidied up afterwards. You'll also have fixed the mistake everyone makes once: committing on `main`.
 
-**Skills you build:** clone · branch · read your own diff · stage and commit · push with upstream · clean up after a merge
+**Skills you build:** clone · branch · read your own diff · stage and commit · see what a commit contains · push with upstream · clean up after a merge · set git up on your own machine
 
 **Level:** L1 (worked steps with predictions). Steps 7 to 9 are L2: goals with hints instead of a script.
 
@@ -51,10 +51,12 @@ Everything in this lab moves your work one box to the right. Keep asking the sam
 | `git add <file>` | Stage a change for the next commit |
 | `git commit -m "msg"` | Save the staged changes as a commit |
 | `git log -1` | Show your latest commit |
+| `git cat-file -p HEAD` | Show what a commit is made of: snapshot, parent, author, message |
 | `git push -u origin <branch>` | Upload the branch and remember its remote |
 | `git pull` | Bring the remote's new commits into your branch |
 | `git fetch --prune` | Forget remote-tracking branches deleted on the server |
 | `git branch -d <name>` | Delete a merged local branch |
+| `git config`, `git init`, `git remote -v` | Set up git, start a repo, see where `origin` points (the last section) |
 
 Later labs say "your turn" and leave more and more of the command to you. The [cheat sheet](cheat-sheet.md) maps every command in the course to the lab that teaches it.
 
@@ -199,6 +201,33 @@ git log -1
 <!-- dojo-reveal: Compare the two -->
 
 B. It says *what* changed and *whose* it is, so a reader never has to open the diff. A says only that something changed in a file, which is true of every commit that touches it. A good message says what, and why if it isn't obvious. Any non-empty message earns the milestone, so make it a good one.
+
+<!-- /dojo-reveal -->
+
+### Inside a commit
+
+A commit is more than a diff. Before you look: **predict** which pieces of information git stored when you ran `git commit`.
+
+```sh
+git cat-file -p HEAD
+```
+
+<!-- dojo-reveal: What you should see -->
+
+```text
+tree 9f3c2a...
+parent 4a1b7e...
+author Your Name <you@example.com> 1768000000 +0000
+committer Your Name <you@example.com> 1768000000 +0000
+
+Add Your Name to team roster
+```
+
+- **`tree`**: the snapshot. A commit stores the whole project as it was, not just your change.
+- **`parent`**: the commit before it. Following parents is how `git log` walks history, and a merge has two (Lab 6).
+- **`author` and `committer`**, with a timestamp, and your **message**.
+
+The hash you see in `git log` is computed from all of this. Change any part (the message, the content, the parent) and you get a different hash. That is why `commit --amend` (Lab 2) and `rebase` (Lab 6) *make new commits* instead of editing old ones.
 
 <!-- /dojo-reveal -->
 
@@ -427,6 +456,58 @@ Write three lines, in the chat or on paper:
 > **If you ever lose track of a commit,** it is almost certainly still there. `git reflog` lists every commit `HEAD` has pointed at recently, including ones no branch points to, and `git switch -c rescue <hash>` brings one back. [Lab 5](lab5.md) comes back to this.
 
 **Next:** [lab2.md](lab2.md): reviewing and undoing changes before you commit.
+
+---
+
+## Your own machine: config, init and remotes
+
+Everything so far worked because the lab set git up for you. On your own laptop you do it once. First look at what your lab account has:
+
+```sh
+git config --global --list
+```
+
+**Predict:** what are the three or four settings you must have before you can make a commit? Then compare.
+
+<!-- dojo-reveal: What you should see -->
+
+`user.name` and `user.email` (stamped on every commit, as the `author` line above), plus here a `credential.helper` that supplies your token. On a fresh machine, set the first two yourself, and name your default branch:
+
+```sh
+git config --global user.name "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+```
+
+Without them, `git commit` stops with `Please tell me who you are`.
+
+<!-- /dojo-reveal -->
+
+You have only ever *cloned* a repo. To start one from nothing, and to see what `origin` really is:
+
+```sh
+mkdir ~/lab/scratch && cd ~/lab/scratch
+git init
+git status
+git remote -v
+```
+
+**Predict:** what does `git remote -v` print in a brand new repo? Now connect it, then compare with your real clone:
+
+```sh
+git remote add origin http://git-server:3000/training/sample-training-repo.git
+git remote -v
+cd ~/lab/sample-training-repo
+git remote -v
+```
+
+<!-- dojo-reveal: What you should see -->
+
+In the new repo, nothing, since it has no remotes. After `git remote add`, `origin` points at the URL you gave. Your clone shows the same: **`origin` is only a name** for a URL, and `git clone` created it for you. `git init` makes an empty repo (a hidden `.git` folder); `git clone` is `init` plus `remote add` plus a download.
+
+<!-- /dojo-reveal -->
+
+Tidy up: `rm -rf ~/lab/scratch`.
 
 ---
 

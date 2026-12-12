@@ -1,6 +1,6 @@
 # Git Cheat Sheet
 
-A quick reference for the commands used across [lab1.md](lab1.md)-[lab5.md](lab5.md). Print this, `glow` it, or keep it open in a split pane. You don't need to memorize any of it.
+A quick reference for the commands used across [lab1.md](lab1.md)-[lab6.md](lab6.md). Print this, `glow` it, or keep it open in a split pane. You don't need to memorize any of it.
 
 ---
 
@@ -10,16 +10,20 @@ Every command in the course, and the lab that teaches it. The sections below hav
 
 | Command | What it does | Lab |
 |---|---|---|
+| `git config` / `git init` / `git remote -v` | One-time setup / start a new repo / see where `origin` points | 1 |
 | `git clone <url>` | Download a repo and its whole history to your machine | 1 |
 | `git status` | Show what's modified, staged and untracked. Run it constantly | 1 |
 | `git branch` / `git switch -c <name>` | List branches / create one and switch to it | 1 |
 | `git add <file>` | Stage a change: put it in the draft of your next commit | 1 |
 | `git commit -m "msg"` | Save everything staged as a permanent snapshot on this branch | 1 |
 | `git push` | Send your commits to the remote so others can see them | 1 |
-| `git pull` | Fetch the remote's new commits and merge them into your branch | 1 |
+| `git pull` | Fetch the remote's new commits and merge them into your branch | 1, 6 |
+| `git cat-file -p HEAD` | Show what a commit is made of: snapshot, parent, author, message | 1 |
 | `git diff` / `git diff --staged` | Show the exact changes: unstaged / staged | 2 |
 | `git restore <file>` | Throw away uncommitted edits to a file (destructive) | 2 |
 | `git restore --staged <file>` | Unstage a file but keep your edit | 2 |
+| `git add -p <file>` | Stage a file one chunk at a time, to keep one commit to one idea | 2 |
+| `git commit --amend` | Replace your last commit with a corrected one (before you push) | 2 |
 | `.gitignore` | Not a command: a file listing what git should never track | 2 |
 | `git stash` / `git stash pop` | Set uncommitted work aside, then bring it back | 3 |
 | `git log` / `git show <commit>` | Browse history / see exactly what one commit changed | 4 |
@@ -27,7 +31,12 @@ Every command in the course, and the lab that teaches it. The sections below hav
 | `git log -S"text"` | Find the commits that added or removed some text | 4 |
 | `git fetch --prune` / `git branch -d <name>` | Forget deleted remote branches / delete a merged local branch | 1 |
 | `git rm --cached <file>` | Stop tracking a file but keep it on disk | 2 |
-| `git merge <branch>` | Combine another branch's commits into the current one | 5 |
+| `git tag <name>` / `git switch --detach <tag>` | Label a commit for good / look at the project as it was | 4 |
+| `git bisect start / good / bad / run / reset` | Binary-search history for the commit that broke something | 4 |
+| `git merge <branch>` | Combine another branch's commits into the current one (fast-forward or merge commit) | 5, 6 |
+| `git rebase <branch>` | Replay your commits on top of another branch (new hashes, straight history) | 6 |
+| `git cherry-pick <commit>` | Copy one commit onto the current branch | 6 |
+| `git pull --rebase` / `--no-rebase` | Fetch, then replay or merge your commits onto the server's | 6 |
 | `git revert <commit>` | Undo a commit by adding a new one (safe once pushed) | 5 |
 | `git reset --soft` / `--hard HEAD~1` | Undo your last *local* commit, keeping or discarding its changes (never after pushing) | 5 |
 
@@ -37,19 +46,24 @@ The pattern behind most of these: your work moves from the **working tree** (you
 
 ## Setup (already done for you here)
 
-Your Git identity is pre-configured to match your student account. This is how you'd set it yourself on any machine:
+Your Git identity is pre-configured to match your student account. This is how you set up any new machine, once:
 
 ```sh
 git config --global user.name "Your Name"
 git config --global user.email "your.email@example.com"
+git config --global init.defaultBranch main
+git config --global --list     # verify
 ```
 
-Verify it:
+Without a name and email, `git commit` stops with `Please tell me who you are`. To start a repo from nothing, or to see where `origin` points:
 
 ```sh
-git config --global user.name
-git config --global user.email
+git init                       # make an empty repo here (a hidden .git folder)
+git remote add origin <url>    # name a remote; `clone` does this for you
+git remote -v                  # list remotes and their URLs
 ```
+
+`origin` is only a conventional name for a URL. `git clone` is `init`, plus `remote add`, plus a download. See [lab1.md](lab1.md).
 
 ---
 
@@ -94,6 +108,8 @@ git commit -m "message"     # save a snapshot of what's staged
 ```
 
 Staging is a deliberate middle step: it lets you build a commit out of exactly the changes you want, even if your working directory has other, unrelated edits sitting around. The commit message should say what changed and, if it isn't obvious, why. `"fix bug"` tells a reviewer nothing; `"fix off-by-one error in roster loop"` does.
+
+A commit is more than a diff: `git cat-file -p HEAD` shows its `tree` (the snapshot), its `parent` (the commit before; a merge has two), the author and the message. The hash is computed from all of it, so changing any part makes a different commit. That is why `--amend` and `rebase` make *new* commits.
 
 ### Push and share
 
@@ -144,6 +160,14 @@ See [lab2.md](lab2.md) for a hands-on walkthrough of all of this.
 git restore <filename>            # discard uncommitted changes to a file
 git restore .                     # discard ALL uncommitted changes (careful!)
 git restore --staged <filename>   # unstage a file, keeping the edit
+```
+
+To commit only *part* of a file, stage it chunk by chunk:
+
+```sh
+git add -p <filename>     # y = stage this hunk, n = skip it, ? = help
+git diff --staged         # what the commit will contain
+git diff                  # what is still waiting
 ```
 
 `git restore` only ever touches uncommitted work. Once something is committed, restoring won't undo it (see "Undoing Committed Changes" below instead). It's destructive for what it does touch: there's no confirmation prompt, so double-check with `git status`/`git diff` first if you're not certain.
@@ -203,6 +227,38 @@ git revert <commit-hash>
 
 ---
 
+## Combining Branches
+
+See [lab6.md](lab6.md). Where both branches have moved, you choose how to combine them:
+
+```sh
+git merge <branch>          # fast-forward if the branch is just ahead, otherwise a merge commit
+git merge --no-ff <branch>  # always make a merge commit
+git rebase <branch>         # replay MY commits on top of <branch> (new hashes, straight line)
+git rebase --continue       # after fixing a conflict mid-rebase
+git rebase --abort          # give up and go back
+git cherry-pick <commit>    # copy ONE commit onto this branch (new hash)
+```
+
+- **Fast-forward:** your branch is simply behind, so git moves the label. No new commit.
+- **Merge commit:** both sides have new commits, so a commit with two parents joins them.
+- **Rebase:** your commits are copied onto a new base, so they get new hashes. **Rebase your own unpushed work; merge anything shared.** Never rebase commits someone else may have pulled.
+- **During a rebase the conflict markers swap:** above `=======` is the branch you are rebasing *onto*, below it is *your* commit.
+
+### What `git pull` does
+
+`git pull` is `git fetch` (download) followed by a merge or a rebase (combine). When your branch and the server's have both moved, recent git asks which:
+
+```sh
+git fetch                   # update origin/<branch> only; your files do not change
+git pull --rebase           # replay my commits on top of the server's
+git pull --no-rebase        # merge them (a merge commit)
+git pull --ff-only          # refuse unless it is a fast-forward
+git config --global pull.rebase false   # or true / pull.ff only: choose a default once
+```
+
+---
+
 ## Merge Conflicts
 
 A conflict happens when two branches change the same line differently and git can't pick a winner automatically. See [lab5.md](lab5.md) to cause and resolve one yourself. Git marks the disputed section like this:
@@ -245,6 +301,23 @@ dist/
 
 ---
 
+## Tags and Looking Back
+
+See [lab4.md](lab4.md).
+
+```sh
+git tag v1.0 [<commit>]          # a label that never moves (on this commit, or the one named)
+git tag -a v1.1 -m "Release 1.1" # an annotated tag: has a message
+git tag                          # list tags
+git push origin v1.0             # tags are local until pushed (or: git push --tags)
+git switch --detach v1.0         # look at the project as it was; HEAD is on a commit, not a branch
+git switch main                  # back to a branch
+```
+
+In a **detached HEAD**, a commit belongs to no branch. Save it with `git switch -c <name>` before you leave, or it will be lost.
+
+---
+
 ## Investigating History
 
 See [lab4.md](lab4.md) for a full walkthrough.
@@ -256,6 +329,18 @@ git show <commit-hash>            # exactly what one commit changed
 git blame <filename>              # who last touched each line, and in which commit
 git log -p <filename>             # full history of changes to one file
 git diff <branch-1>..<branch-2>    # everything that differs between two branches
+git log -S"text"                  # the commits that added or removed some text
+```
+
+To find *which commit broke something* when there is no text to search for, binary-search history:
+
+```sh
+git bisect start
+git bisect bad                    # the current commit is bad
+git bisect good <commit>          # this old one was good; git checks out the middle
+git bisect good                   # (or bad) at each step, until it names the first bad commit
+git bisect reset                  # go back to where you started
+git bisect run <command>          # let git test each step: exit 0 = good
 ```
 
 ---
@@ -303,11 +388,17 @@ Deleting a branch on the server doesn't touch your local remote-tracking branche
 
 **"push rejected: updates were rejected because the remote contains work..."**
 
-The remote has commits you don't have locally yet. Run `git pull` to bring them in (resolve a conflict if one comes up), then push again.
+The remote has commits you don't have locally yet. `git fetch`, then `git pull --rebase` (or `--no-rebase`) to bring them in (resolve a conflict if one comes up), then push again. If git says `Need to specify how to reconcile divergent branches`, that is the same situation: pick one. See [lab6.md](lab6.md).
+
+**"I want only one commit from another branch"**
+
+```sh
+git cherry-pick <commit-hash>
+```
 
 **"detached HEAD state"**
 
-You've checked out a specific commit instead of a branch. `git switch main` (or any branch name) gets you back onto a branch.
+You've checked out a specific commit or tag instead of a branch. `git switch main` (or any branch name) gets you back onto a branch. If you made commits while detached, save them first with `git switch -c <new-branch>`.
 
 ---
 
@@ -321,7 +412,13 @@ You've checked out a specific commit instead of a branch. `git switch main` (or 
 - **Clone:** download a repo and its full history to your machine.
 - **Pull / push:** sync commits down from / up to the remote.
 - **Staging area:** where you mark exactly what goes into the next commit.
-- **Merge:** combine one branch's changes into another.
+- **Merge:** combine one branch's changes into another. A **fast-forward** just moves the label; a **merge commit** has two parents.
+- **Rebase:** replay your commits on top of another branch, as new commits. Only for work nobody else has.
+- **Cherry-pick:** copy a single commit onto the current branch.
+- **Tag:** a label on a commit that never moves; used for releases.
+- **Detached HEAD:** `HEAD` points at a commit (or tag) directly, not at a branch.
+- **Hunk:** one contiguous chunk of a diff. `git add -p` stages hunk by hunk.
+- **Origin:** the conventional name for the remote you cloned from; just a name for a URL.
 - **Pull request (PR):** a proposal to merge a branch, with room for review and discussion before it happens.
 - **Conflict:** what happens when git can't auto-merge and needs a human decision.
 - **Stash:** a temporary, short-term holding spot for uncommitted changes.

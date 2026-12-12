@@ -100,6 +100,133 @@
    "markdown": "## switch and restore\n\n`git switch <branch>` moves you to a branch, `git switch -c <name>` makes one first. `git restore <file>` puts a file back. They replace the two jobs `git checkout` used to do, which still works and does both.\n\nGit refuses to switch if unsaved edits would be overwritten: commit them, `git stash` them or `git restore` them first.",
    "where": "lab3.md",
    "section": "3. Try to switch with unfinished work"
+  },
+  {
+   "id": "combine",
+   "title": "Merge, fast-forward or rebase?",
+   "match": [
+    "\\bfast.?forward\\b",
+    "\\brebase\\b",
+    "\\bmerge\\b.*\\b(or|vs|versus|difference|instead)\\b.*\\brebase\\b",
+    "\\bmerge commit\\b",
+    "\\bgit merge\\b",
+    "\\bhow (do )?(branches|i) (combine|merge)\\b"
+   ],
+   "markdown": "## Combining branches\n\nThree outcomes, depending on how the branches moved:\n\n| | When | Result |\n|---|---|---|\n| **Fast-forward** | your branch is just behind | the label moves; no new commit |\n| **Merge commit** | both branches have new commits | one commit with two parents joins them |\n| **Rebase** | you want a straight line | your commits are replayed as new copies (new hashes) |\n\n```sh\ngit merge <branch>\ngit rebase <branch>      # then: git rebase --continue, or --abort\n```\n\nRule of thumb: **rebase your own unpushed work, merge anything shared.**",
+   "where": "lab6.md",
+   "section": "2. A branch that trunk has not moved away from"
+  },
+  {
+   "id": "pull-diverged",
+   "title": "Push rejected or divergent branches",
+   "match": [
+    "\\brejected\\b",
+    "\\bfetch first\\b",
+    "\\bdivergent\\b",
+    "\\bdiverged\\b",
+    "\\breconcile\\b",
+    "\\bwhat does (git )?pull do\\b",
+    "\\bpull\\b.*\\b(fetch|rebase)\\b",
+    "\\bfetch\\b.*\\bpull\\b"
+   ],
+   "markdown": "## The server has commits you don't\n\n`git pull` is `git fetch` plus a merge or a rebase. When both your branch and the server's have new commits, git asks you to choose:\n\n```sh\ngit pull --rebase      # replay your commits on top of theirs\ngit pull --no-rebase   # merge them (a merge commit)\ngit push\n```\n\nSet a default once: `git config --global pull.rebase false` (or `true`). Don't force-push to get past a rejection.",
+   "where": "lab6.md",
+   "section": "7. What `git pull` really does"
+  },
+  {
+   "id": "cherry-pick",
+   "title": "Copy one commit to another branch",
+   "match": [
+    "\\bcherry.?pick\\b",
+    "\\b(copy|take|grab|pull)\\b.*\\b(one|single|just a)\\b.*\\bcommit\\b",
+    "\\bonly (one|that|the) commit\\b",
+    "\\bback.?port\\b"
+   ],
+   "markdown": "## Cherry-pick\n\n```sh\ngit log --oneline <other-branch>   # find the hash\ngit switch <target-branch>\ngit cherry-pick <hash>\n```\n\nIt makes a **copy** of that commit, with a new hash, on your current branch. Conflict? Resolve it, `git add`, then `git cherry-pick --continue` (or `--abort`).",
+   "where": "lab6.md",
+   "section": "6. Take the hotfix, leave the rest"
+  },
+  {
+   "id": "detached-head",
+   "title": "Detached HEAD",
+   "match": [
+    "\\bdetached\\b",
+    "\\bnot on any branch\\b",
+    "\\bHEAD detached\\b",
+    "\\bleaving \\d+ commits? behind\\b"
+   ],
+   "markdown": "## Detached HEAD\n\n`HEAD` points at a commit (or tag), not a branch, so commits you make there belong to no branch.\n\n```sh\ngit switch main            # just looking: go back\ngit switch -c my-work      # made commits: save them first\n```\n\nLost them already? `git reflog` lists the hash, then `git switch -c rescue <hash>`.",
+   "where": "lab4.md",
+   "section": "Travel to an old commit"
+  },
+  {
+   "id": "tag",
+   "title": "Tags and releases",
+   "match": [
+    "\\bgit tag\\b",
+    "\\btags?\\b",
+    "\\b(release|version) (label|marker)\\b"
+   ],
+   "markdown": "## Tags\n\nA tag is a label that never moves, so it names a release.\n\n```sh\ngit tag v1.0 [<commit>]\ngit tag -a v1.1 -m \"Release 1.1\"\ngit tag                    # list\ngit push origin v1.0       # tags stay local until pushed\n```",
+   "where": "lab4.md",
+   "section": "Tag a release"
+  },
+  {
+   "id": "bisect",
+   "title": "Find which commit broke it",
+   "match": [
+    "\\bbisect\\b",
+    "\\bwhich commit (broke|introduced|caused)\\b",
+    "\\b(broke|broken)\\b.*\\b(when|which commit)\\b",
+    "\\bfirst bad commit\\b"
+   ],
+   "markdown": "## git bisect\n\nBinary-search history for the first bad commit:\n\n```sh\ngit bisect start\ngit bisect bad                 # current commit is broken\ngit bisect good <old-commit>   # this one worked\n# test, then: git bisect good   or   git bisect bad\ngit bisect reset               # finished\n```\n\nAutomate it with `git bisect run <command>` (exit 0 = good).",
+   "where": "lab4.md",
+   "section": "Find the breaking commit with bisect"
+  },
+  {
+   "id": "add-patch",
+   "title": "Commit only part of a file",
+   "match": [
+    "\\badd -p\\b",
+    "\\bpatch\\b",
+    "\\bhunks?\\b",
+    "\\bpart of (a|the) (file|change)\\b",
+    "\\bsplit\\b.*\\b(commit|change)\\b",
+    "\\bstage (only )?(some|part)\\b"
+   ],
+   "markdown": "## Stage part of a file\n\n```sh\ngit add -p <file>     # y = stage this hunk, n = skip, ? = help\ngit diff --staged     # what the commit will hold\ngit diff              # what is still waiting\n```",
+   "where": "lab2.md",
+   "section": "Commit only part of a change"
+  },
+  {
+   "id": "amend",
+   "title": "Fix the last commit",
+   "match": [
+    "\\bamend\\b",
+    "\\b(change|fix|edit|reword)\\b.*\\b(last|latest|previous) (commit|message)\\b",
+    "\\bforgot (a|to add a) file\\b",
+    "\\btypo in (my )?(commit )?message\\b"
+   ],
+   "markdown": "## Fix the last commit\n\n```sh\ngit commit --amend -m \"Better message\"   # new message\ngit add <file>\ngit commit --amend --no-edit              # add a forgotten file\n```\n\nThis makes a **new** commit with a new hash, so only do it before you push. Already pushed? Use `git revert`.",
+   "where": "lab2.md",
+   "section": "Fix the last commit"
+  },
+  {
+   "id": "git-setup",
+   "title": "Set up git, init and remotes",
+   "match": [
+    "\\bgit config\\b",
+    "\\bgit init\\b",
+    "\\bgit remote\\b",
+    "\\bplease tell me who you are\\b",
+    "\\buser\\.(name|email)\\b",
+    "\\bwhat is origin\\b",
+    "\\bset ?up git\\b"
+   ],
+   "markdown": "## Setting up git on a new machine\n\n```sh\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ngit config --global init.defaultBranch main\ngit init                        # start a repo here\ngit remote add origin <url>     # `origin` is just a name for a URL\ngit remote -v\n```",
+   "where": "lab1.md",
+   "section": "Your own machine: config, init and remotes"
   }
  ]
 }

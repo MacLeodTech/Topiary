@@ -65,6 +65,8 @@ structured `verify` assertion mentions `{user}`.
 | l1-cleanup | Deleted Without Regrets | "Safe delete, no drama." | 10 | yes | shell: `git branch -d` (exit 0) |
 | l1-merged | Merged, Baby! | "Someone approved your work. Frame it." | 10 | yes | forgejo: PR merged |
 | l1-rescue | Wrong Branch, Right Fix | "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know." | 10 | yes | shell: `git reset --hard` while on `main`, or `git branch -f main` (exit 0) |
+| l1-inside | Under the Hood | "A commit is a snapshot, not a diff. Who knew." | 10 | no | shell: `git cat-file -p` (exit 0) |
+| l1-init | From Scratch | "An empty repo and a dream." | 10 | no | shell: `git init` (exit 0) |
 
 ## Lab 2: reviewing and undoing before you commit
 
@@ -74,6 +76,8 @@ structured `verify` assertion mentions `{user}`.
 | l2-unstage | Never Mind | "Staged it, regretted it, unstaged it. Growth." | 10 | yes | shell: `git restore --staged` or `git reset` (exit 0) |
 | l2-ignore | Ignorance Is Bliss | "Some files are better left unseen." | 10 | yes | shell: a command that writes `.gitignore` |
 | l2-untrack | Out of Sight, Not Off Disk | "Stopped tracking the file without deleting it. Surgical." | 10 | no | shell: `git rm --cached` (exit 0) |
+| l2-patch | Surgical Strike | "Staged half a file, on purpose." | 10 | no | shell: `git add -p` or `--patch` (exit 0) |
+| l2-amend | Second Thoughts | "Replaced the last commit. Nobody pushed yet, so nobody knows." | 10 | no | shell: `git commit --amend` (exit 0) |
 
 ## Lab 3: stashing
 
@@ -92,6 +96,9 @@ structured `verify` assertion mentions `{user}`.
 | l4-blame | The Blame Game | "Someone wrote this line. Now you know who." | 10 | yes | shell: `git blame` (exit 0) |
 | l4-compare | Spot the Difference | "Two branches walk into a diff." | 10 | yes | shell: `git diff <a>..<b>` or `git log <a>..<b>` |
 | l4-pickaxe | The Pickaxe | "Searched history for the text itself. Digging pays off." | 10 | no | shell: `git log -S<text>` or `-G<regex>` (exit 0) |
+| l4-tag | Flag Planter | "A label that never moves." | 10 | no | shell: `git tag <name>` creating a tag (exit 0) |
+| l4-detach | Time Tourist | "Looked at the past without touching it." | 10 | no | shell: a `git switch` or `git checkout` that leaves HEAD detached (exit 0) |
+| l4-bisect | Binary Detective | "Found the culprit in log N steps." | 10 | no | shell: `git bisect start` or `git bisect run` (exit 0) |
 
 ## Lab 5: merge conflicts and undoing a change
 
@@ -102,6 +109,16 @@ structured `verify` assertion mentions `{user}`.
 | l5-revert | Time Traveller | "Undid a commit the polite way." | 10 | yes | shell: `git revert` (exit 0) |
 | l5-reset | Nuclear Option | "Used reset. Hopefully on purpose." | 10 | yes | shell: `git reset --hard` on a branch other than `main` (exit 0) |
 
+## Lab 6: how branches combine
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l6-merge | Join Forces | "Two lines of work, one history." | 10 | yes | shell: `git merge` succeeds on a branch other than `main` (exit 0) |
+| l6-rebase | Replay | "Same changes, new parent. Nobody noticed." | 10 | yes | shell: `git rebase <branch>` (exit 0) |
+| l6-cherry | Cherry Picker | "Took the one good commit and left the rest." | 10 | yes | shell: `git cherry-pick` (exit 0) |
+| l6-pull-choice | Reconciled | "Told git how to reconcile. Git was relieved." | 10 | yes | shell: `git pull --rebase` or `--no-rebase` (exit 0) |
+| l6-rebase-fix | Rebase Rescue | "Conflict mid-rebase, and you finished it anyway." | 10 | no | shell: `git rebase --continue` (exit 0) |
+
 ## Funny unlocks (0 points, any time; shown in the student's Moments table)
 
 | ID | Title | Joke | Pts | When |
@@ -109,8 +126,6 @@ structured `verify` assertion mentions `{user}`.
 | f-wrongdir | Lost in Translation | "fatal: not a git repository. Check your `pwd`." | 0 | shell: any `git` command exits 128 with "not a git repository" |
 | f-nothing | Empty Handed | "Nothing to commit. Existential." | 0 | shell: `git commit` exits 1 with nothing staged |
 | f-main | Living Dangerously | "You committed straight to `main`. The facilitator saw that." | 0 | shell: `git commit` (exit 0) while on `main` |
-| f-detached | Off With Your Head | "Detached HEAD. You're fine. Probably." | 0 | shell: `git checkout <hash>` or `--detach` |
-| f-amend | Amend and Pretend | "Rewrote your last commit like it never happened." | 0 | shell: `git commit --amend` (exit 0) |
 | f-force | With Great Power | "You tried `--force`. Growth opportunity." | 0 | shell: `git push --force` (or `-f`), any exit |
 | f-rejected | Rejected! | "The server said no. It's not personal." | 0 | shell: `git push` exits non-zero, "rejected" |
 | f-leak | Metal Detector | "You swept every commit and found buried treasure. Sadly, it was a credential." | 0 | shell: `gitleaks git` (or `detect`) exits 1, meaning it found a leak |
@@ -174,4 +189,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-23 core milestones (230 points) of 26 milestones (260) · 8 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 760 points.
+27 core milestones (270 points) of 38 milestones (380) · 6 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 880 points.

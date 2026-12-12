@@ -26,4 +26,4 @@ style: |
 <a class="enter secondary" href="cheat-sheet.md">&rarr; Cheat sheet</a>
 </div>
 
-<p class="meta">Two sessions: talk and Labs 1 to 2, then recap and Labs 3 to 5</p>
+<p class="meta">Two sessions: talk and Labs 1 to 2, then recap and Labs 3 to 6</p>

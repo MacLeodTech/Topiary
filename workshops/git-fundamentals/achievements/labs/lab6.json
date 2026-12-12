@@ -1,0 +1,86 @@
+{
+  "milestones": [
+    {
+      "id": "l6-merge",
+      "title": "Join Forces",
+      "joke": "Two lines of work, one history.",
+      "core": true,
+      "when": "shell: `git merge` succeeds on a branch other than `main` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git merge",
+        "flags_none": [
+          "--abort",
+          "--quit"
+        ],
+        "branch_not": [
+          "main",
+          "master"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l6-rebase",
+      "title": "Replay",
+      "joke": "Same changes, new parent. Nobody noticed.",
+      "core": true,
+      "when": "shell: `git rebase <branch>` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git rebase",
+        "flags_none": [
+          "--abort",
+          "--quit",
+          "--continue",
+          "--skip"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l6-cherry",
+      "title": "Cherry Picker",
+      "joke": "Took the one good commit and left the rest.",
+      "core": true,
+      "when": "shell: `git cherry-pick` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git cherry-pick",
+        "flags_none": [
+          "--abort",
+          "--quit"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l6-pull-choice",
+      "title": "Reconciled",
+      "joke": "Told git how to reconcile. Git was relieved.",
+      "core": true,
+      "when": "shell: `git pull --rebase` or `--no-rebase` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git pull",
+        "regex": "(^| )--(no-)?rebase\\b",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l6-rebase-fix",
+      "title": "Rebase Rescue",
+      "joke": "Conflict mid-rebase, and you finished it anyway.",
+      "core": false,
+      "when": "shell: `git rebase --continue` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git rebase",
+        "flags": [
+          "--continue"
+        ],
+        "exit": 0
+      }
+    }
+  ]
+}

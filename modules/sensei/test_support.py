@@ -89,7 +89,13 @@ class Support(unittest.TestCase):
         for q, want in [("how do I undo my last commit", "which-undo"), ("how do I undo a pushed change", "undo-pushed"),
                         ("difference between stash pop and apply", "stash"), ("I committed on main by mistake", "wrong-branch"),
                         ("how do I hide a file from git", "ignore"), ("who changed this line", "history"),
-                        ("how do I compare two branches", "compare"), ("what does git switch do", "switch-restore")]:
+                        ("how do I compare two branches", "compare"), ("what does git switch do", "switch-restore"),
+                        ("what is a fast-forward", "combine"), ("should I merge or rebase", "combine"),
+                        ("my push was rejected fetch first", "pull-diverged"), ("need to specify how to reconcile divergent branches", "pull-diverged"),
+                        ("how do I cherry-pick one commit", "cherry-pick"), ("I'm in detached HEAD state", "detached-head"),
+                        ("how do I tag a release", "tag"), ("which commit broke the build", "bisect"),
+                        ("how do I commit only part of a file", "add-patch"), ("how do I amend my last commit", "amend"),
+                        ("git commit says please tell me who you are", "git-setup"), ("what does git pull do", "pull-diverged")]:
             self.assertEqual((a.find(q) or {}).get("id"), want, q)
         for e in a.items:  # every pointer must name a real heading in a real lab
             if e.get("where"):

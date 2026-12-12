@@ -83,6 +83,34 @@
         ],
         "exit": 0
       }
+    },
+    {
+      "id": "l2-patch",
+      "title": "Surgical Strike",
+      "joke": "Staged half a file, on purpose.",
+      "core": false,
+      "when": "shell: `git add -p` or `--patch` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git add",
+        "regex": "(^| )(-p|--patch)( |$)",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l2-amend",
+      "title": "Second Thoughts",
+      "joke": "Replaced the last commit. Nobody pushed yet, so nobody knows.",
+      "core": false,
+      "when": "shell: `git commit --amend` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git commit",
+        "flags": [
+          "--amend"
+        ],
+        "exit": 0
+      }
     }
   ]
 }

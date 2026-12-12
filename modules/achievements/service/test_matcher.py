@@ -214,7 +214,7 @@ class RecordedSequences(unittest.TestCase):
 
     def test_labs_in_order_unlock_every_milestone(self):
         ledger = None
-        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5"):
+        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6"):
             with self.subTest(lab=lab):
                 ledger = self.replay(SEQUENCES[lab], ledger)
         all_milestones = {m["id"] for m in catalog.milestones(load())}
@@ -227,7 +227,8 @@ class RecordedSequences(unittest.TestCase):
 
     def test_funny_unlocks(self):
         ledger = self.replay(SEQUENCES["funny"])
-        funny = {f["id"] for f in load()["funny"]}
+        funny = {f["id"] for f in load()["funny"] if not f.get("retired")}
+        # f-amend and f-detached are retired: Labs 2 and 4 now teach them (l2-amend, l4-detach), so those fire instead.
         self.assertEqual(funny - ledger.unlocked_ids("amy"), set())
 
 

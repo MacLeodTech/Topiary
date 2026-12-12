@@ -2,7 +2,7 @@
 
 **Goal:** by the end of this lab you will catch a mistake before it becomes history: discard an edit, unstage a file, keep local-only files out of git, and pick the right undo for a given situation.
 
-**Skills you build:** read the three places · discard an edit · unstage a file · ignore a file · choose the right undo
+**Skills you build:** read the three places · discard an edit · unstage a file · stage part of a file · fix the last commit · ignore a file · choose the right undo
 
 **Level:** L1 for discarding and unstaging, L2 for `.gitignore` (a goal with hints).
 
@@ -58,6 +58,8 @@ Solid arrows move work forward. Dotted arrows are the two ways of stepping back,
 | `git diff` | Show unstaged changes: working tree compared with the index |
 | `git restore <file>` | Discard uncommitted edits: copy index to working tree |
 | `git diff --staged` | Show staged changes: index compared with HEAD |
+| `git add -p <file>` | Stage a file one chunk (hunk) at a time |
+| `git commit --amend` | Replace your last commit with a corrected one (before you push) |
 | `git restore --staged <file>` | Unstage a file but keep the edit: copy HEAD to index |
 | `.gitignore` | A file of patterns that tells git to ignore untracked files |
 | `git check-ignore -v <file>` | Show which rule is ignoring a file |
@@ -220,6 +222,93 @@ git status
 ```
 
 It should show `team.yaml` staged and `README.md` not staged. Clean up with `git restore --staged roster/team.yaml` and then `git restore roster/team.yaml README.md`.
+
+---
+
+## Stage: Shape the commit
+
+### Commit only part of a change
+
+Staging works on **lines**, not just files. When one file holds two unrelated edits, `git add -p` ("patch") offers each chunk, called a *hunk*, and asks whether to stage it. That is how you keep one commit to one idea.
+
+Work on a throwaway branch, so `main` stays clean, and make two separate edits to `README.md`: one at the top, one at the end.
+
+```sh
+git switch -c amend-demo
+sed -i '1s/$/ (draft)/' README.md
+echo "Questions: ask in chat." >> README.md
+git diff
+```
+
+**Predict:** how many hunks will `git add -p README.md` offer? If you answer `y` to the first and `n` to the second, what will `git diff --staged` show, and what will `git diff` show?
+
+```sh
+git add -p README.md
+```
+
+Press `y` to stage a hunk, `n` to skip it, `?` for help. Then check:
+
+```sh
+git diff --staged
+git diff
+```
+
+<!-- dojo-reveal: What you should see -->
+
+Two hunks, because the edits are far apart. `git diff --staged` shows only the title change; `git diff` shows only the "Questions" line. `git status` lists `README.md` twice: the file is half staged. A commit now would hold just the title change, and the other edit would wait for the next one.
+
+<!-- /dojo-reveal -->
+
+Commit the staged half, with a deliberately weak message:
+
+```sh
+git commit -m "readme"
+```
+
+### Fix the last commit
+
+You just wrote `readme` as a message, and you still have the second edit unstaged. Instead of a second commit, fold both into one good commit.
+
+**Goal:** one commit on `amend-demo`, with the message `Mark the README as a draft`, containing **both** edits. **Done when:** `git log --oneline main..HEAD` shows exactly one commit with that message, and `git status` is clean.
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+You do not want a second commit. Which command re-does the last one? You will need to stage the leftover edit first.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the command -->
+
+`git add` the file, then `git commit --amend` with a new message (`-m`).
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git add README.md
+git commit --amend -m "Mark the README as a draft"
+git log --oneline main..HEAD
+git status
+```
+
+<!-- /dojo-reveal -->
+
+**Predict:** will the amended commit have the same hash as the one it replaced? Compare `git log --oneline -1` before and after.
+
+<!-- dojo-reveal: What you should see -->
+
+A **new hash**. A commit's hash includes its message, content and parent (Lab 1, "Inside a commit"), so changing any of them makes a different commit. `--amend` does not edit the old commit; it makes a new one and moves the branch to it. That is harmless before you push. After you push, others have the old hash, so amending is rewriting shared history: use `revert` (Lab 5) instead.
+
+<!-- /dojo-reveal -->
+
+`git commit --amend --no-edit` keeps the message and only adds what is staged, which is the fix for "I forgot a file". Clean up:
+
+```sh
+git switch main
+git branch -D amend-demo
+git status
+```
 
 ---
 

@@ -25,11 +25,11 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Git Fundamentals | Engineering & I
 
 Version control for Engineering & IT Operations
 
-**Session 1: talk and Labs 1 to 2 · Session 2: recap and Labs 3 to 5**
+**Session 1: talk and Labs 1 to 2 · Session 2: recap and Labs 3 to 6**
 
 <!--
 Welcome everyone and cover logistics. The lab runs entirely in the browser, so nobody needs Git or an editor installed.
-This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 opens with a five-minute recap and then Labs 3 to 5. The talk is about 30 minutes and the labs now run longer than the old per-lab estimates because students predict, decide and fix things; time them in a dry run before you promise an end time. Lab 1 is the core. In a short slot, do Lab 1 and pick from the rest. Labs 2 to 5 are independent of each other, and "dojo prep N" catches anyone up.
+This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 opens with a five-minute recap and then Labs 3 to 6. The talk is about 30 minutes and the labs now run longer than the old per-lab estimates because students predict, decide and fix things; time them in a dry run before you promise an end time. Lab 1 is the core. In a short slot, do Lab 1 and pick from the rest. Labs 2 to 6 are independent of each other, and "dojo prep N" catches anyone up.
 -->
 
 ---
@@ -40,7 +40,7 @@ This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 op
 2. **Part 2:** What Git is, and the words teams use for it
 3. **Part 3:** The everyday workflow
 4. **Part 4:** Hands-on practice
-5. Appendix: stash, undo, history, `.gitignore` (reference, if time allows)
+5. Appendix: stash, undo, history, tags, `.gitignore` (reference, if time allows)
 
 > The goal: understand what Git is doing, then do it yourself.
 
@@ -180,6 +180,27 @@ A named snapshot of selected changes, with author and time.
 
 ---
 
+## Inside a commit
+
+```bash
+git cat-file -p HEAD
+```
+
+```text
+tree    9f3c2a...                       <- the snapshot: the whole project
+parent  4a1b7e...                       <- the commit before this one
+author  Ada <ada@example.com> 1768000000
+        Add DNS record for api.example.com
+```
+
+- A commit is a **snapshot**, not a diff, pointing at its **parent**
+- History is the chain of parents; a merge has **two**
+- The hash is computed from all of it: change anything, get a new commit
+
+<!-- Keep this brief: it is the idea that makes amend, rebase and cherry-pick make sense later ("they make new commits, they don't edit old ones"). Lab 1 has students run git cat-file themselves. -->
+
+---
+
 ## Branch and main
 
 <div class="split">
@@ -246,6 +267,27 @@ git push
 
 ---
 
+## What `git pull` really does
+
+```text
+git pull   =   git fetch   +   git merge  (or  git rebase)
+               download         combine
+```
+
+- `git fetch` updates your record of the server (`origin/main`). Your files do not change.
+- Then git combines the server's commits with yours: a **merge**, or a **rebase**.
+
+If only the server moved, that is a **fast-forward**: nothing to decide. If **both** moved, git asks:
+
+```bash
+git pull --rebase      # replay my commits on top of theirs
+git pull --no-rebase   # merge them (a merge commit)
+```
+
+<!-- This is why "push rejected (fetch first)" happens: the server has commits you have not fetched. Lab 6 step 7 makes it happen on purpose. Many people only ever type "git pull" and never learn there are two jobs in it. -->
+
+---
+
 ## Pull Request & Merge
 
 ### Pull request
@@ -265,6 +307,22 @@ Like two rivers merging: separate currents become one flow, carrying both histor
 ```
 
 <!-- Say it plainly: Git has no "pull request" command. It's the hosting service's review step. People look for it in the CLI otherwise. Merge is the Git part. -->
+
+---
+
+## How branches combine
+
+| | What happens | History afterwards |
+| --- | --- | --- |
+| **Fast-forward** | Your branch is just behind, so the label moves | A straight line, no new commit |
+| **Merge commit** | Both branches moved; a new commit with **two parents** joins them | A diamond |
+| **Rebase** | Your commits are replayed on the other branch as **new copies** | A straight line, new hashes |
+
+All three give the same files. The difference is the **shape of history**, and what is safe once others have your commits.
+
+> **Rebase your own unpushed work. Merge anything shared.**
+
+<!-- Draw the three shapes on the board if you can. Rebase "rewrites history": the commits get new hashes because their parent changed, so never do it to commits a teammate may have pulled (that is the same reason Lab 5 uses revert, not reset). Lab 6 has everyone do all three. -->
 
 ---
 
@@ -307,6 +365,27 @@ ttl: 300
 ## The everyday workflow
 
 <!-- About 10 minutes. Five steps, one loop. Tell people the labs repeat these exact commands, so they don't need to memorize them now. -->
+
+---
+
+## 0. One-time setup
+
+```bash
+git config --global user.name  "Your Name"
+git config --global user.email "you@example.com"
+git config --global init.defaultBranch main
+```
+
+Without a name and email, `git commit` stops: **Please tell me who you are**.
+
+Starting a repo from nothing, instead of cloning one:
+
+```bash
+git init
+git remote add origin <repository-url>    # `origin` is just a name for a URL
+```
+
+<!-- The lab environment has done this for every student, so it is invisible in the labs. People will hit it on day one on their own laptop. Lab 1 ends with a short section that has them look at their config and run git init in a scratch folder. -->
 
 ---
 
@@ -460,7 +539,7 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 
 > Questions before we put hands on keyboards?
 
-<!-- Lab 1 covers everything on this slide. Labs 2 to 5 are shorter and independent. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
+<!-- Lab 1 covers everything on this slide. Labs 2 to 6 are shorter and independent. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
 
 ---
 
@@ -501,6 +580,8 @@ Close the tab. Without looking, answer:
 1. Where does your work live after `git add`? After `git commit`? After `git push`?
 2. A commit is already pushed and wrong. Which undo, and why not the other?
 3. You must switch branches mid-edit. Which of the three options would you pick today, and why?
+
+4. Your branch and the server's branch both have new commits. What does `git pull` do, and what are your two choices?
 
 **Transfer:** a teammate committed an API key and pushed it. What do you do first, and what do you tell them?
 
@@ -602,6 +683,67 @@ dist/
 
 ---
 
+## Shape a commit: `add -p` and `amend`
+
+```bash
+git add -p <file>                 # stage some hunks, skip others
+git diff --staged                 # what the commit will hold
+git commit --amend -m "Better message"
+git commit --amend --no-edit      # add a forgotten file
+```
+
+One commit, one idea. `amend` makes a **new** commit, so only before you push.
+
+<!-- Matches Lab 2. "git add -p" lets you split an edit that mixes two ideas. Amend is rewriting history, so the rule is the same as reset: only what has not left your machine. -->
+
+---
+
+## Tags and detached HEAD
+
+```bash
+git tag v1.0                 # a label that never moves
+git tag -a v1.1 -m "Release 1.1"
+git push origin v1.0         # tags are local until pushed
+git switch --detach v1.0     # look at the project as it was
+git switch main              # back to a branch
+```
+
+In a **detached HEAD** no branch moves with you. Made a commit there? `git switch -c <name>` before you leave.
+
+<!-- Matches Lab 4. A branch label moves; a tag does not, which is why releases use tags. Detached HEAD scares people because of the long warning, but it only means HEAD points at a commit rather than a branch. -->
+
+---
+
+## Copy one commit, find the bad one
+
+```bash
+git cherry-pick <commit>              # copy one commit onto this branch
+git bisect start
+git bisect bad                        # this commit is broken
+git bisect good <old-commit>          # this one worked
+git bisect run <test-command>         # git halves the range until it finds it
+git bisect reset
+```
+
+`cherry-pick` makes a copy with a new hash. `bisect` takes about six steps for 50 commits.
+
+<!-- Cherry-pick is Lab 6, bisect is Lab 4. Use cherry-pick to back-port a hotfix; use bisect when a test started failing and nobody knows when. -->
+
+---
+
+## What to learn next
+
+- `git rebase -i`: squash and reword local commits before a PR
+- `git push --force-with-lease`: the safer force, on branches only you use
+- `git reflog`: find commits you thought you lost
+- `git worktree`, `git submodule`: more than one checkout, repos inside repos
+- Hooks and CI: run checks on every push (the next workshops)
+- Branching strategies: trunk-based development and short-lived branches
+
+<!-- A pointer, not a lesson. Ask the room which of these they have already run into. -->
+
+---
+
 ## Quick reference
 
 ```bash
@@ -614,6 +756,8 @@ git push -u origin <branch>   # Publish the branch
 git log --oneline --graph     # Inspect history
 git restore <file>            # Discard an uncommitted edit
 git revert <commit>           # Safely undo shared history
+git pull --rebase             # Update your branch, keep history straight
+git merge <branch>            # Combine a branch into this one
 ```
 
 <!-- Same list as the cheat sheet. Leave it up while people ask questions. -->

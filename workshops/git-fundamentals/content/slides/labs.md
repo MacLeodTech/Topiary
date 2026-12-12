@@ -17,8 +17,8 @@ footer: '[&larr; Labs](lab-index.md) &nbsp;|&nbsp; Git Fundamentals | Lab Overvi
 
 ## What each lab covers, before you dive in
 
-Five short, self-contained labs. Lab 1 is the whole
-workflow end to end. Labs 2-5 go deeper on one topic each. Do them in order.
+Six short, self-contained labs. Lab 1 is the whole
+workflow end to end. Labs 2-6 go deeper on one topic each. Do them in order.
 
 <p class="nav">Keep <code>cheat-sheet.md</code> open in another tab while you work.</p>
 
@@ -40,15 +40,16 @@ Nothing to set up yourself.
 
 ---
 
-## The five labs
+## The six labs
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
-| **1** | Core workflow: clone → branch → edit → commit → push → PR, and the wrong-branch rescue | ~20 min |
-| 2 | Reviewing changes and undoing mistakes before you commit | ~10 min |
+| **1** | Core workflow: clone → branch → commit → push → PR, wrong-branch rescue | ~25 min |
+| 2 | Reviewing changes, undoing mistakes, `add -p`, `--amend` | ~16 min |
 | 3 | Stashing: switching gears without committing | ~8 min |
-| 4 | Investigating history: log, blame, show, finding a leaked secret | ~15 min |
+| 4 | History: log, blame, show, a leaked secret, tags, bisect | ~25 min |
 | 5 | Merge conflicts and safely undoing a shared change | ~12 min |
+| 6 | Combining branches: merge, rebase, cherry-pick, `pull` | ~20 min |
 
 ---
 
@@ -78,12 +79,12 @@ everyone makes once: committing on `main` and moving it to a branch.
 
 ---
 
-## Labs 2-5: in order
+## Labs 2-4: in order
 
 <div class="cards">
 <div>
 <h3>Lab 2: Review &amp; Undo</h3>
-<p>Choose the right undo for each mistake, then ignore a secret file and fix a tracked one.</p>
+<p>Choose the right undo, stage part of a file, amend a commit, then ignore a secret file and fix a tracked one.</p>
 </div>
 <div>
 <h3>Lab 3: Stashing</h3>
@@ -91,11 +92,22 @@ everyone makes once: committing on `main` and moving it to a branch.
 </div>
 <div>
 <h3>Lab 4: History</h3>
-<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, work a support ticket (INC-204) from a real-looking history: who, when, why and a leaked secret.</p>
+<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, work a support ticket (INC-204) from a real-looking history: who, when, why and a leaked secret. Then tags, detached HEAD and bisect.</p>
 </div>
+</div>
+
+---
+
+## Labs 5-6: in order
+
+<div class="cards">
 <div>
 <h3>Lab 5: Merge Conflicts</h3>
 <p>Try a conflict before it's explained, then choose reset or revert and undo a pushed change.</p>
+</div>
+<div>
+<h3>Lab 6: Combining Branches</h3>
+<p>Fast-forward, merge commit and rebase side by side, copy one commit with cherry-pick, and see what <code>git pull</code> really does.</p>
 </div>
 </div>
 

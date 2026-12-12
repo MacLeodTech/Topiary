@@ -383,7 +383,9 @@ Write these down, in the chat or on paper:
 
 <!-- /dojo-reveal -->
 
-You've now covered the full loop (Lab 1) plus the most common "something went sideways" tools. See [README.md](README.md) for the quick reference.
+You've now covered the full loop (Lab 1) plus the most common "something went sideways" tools.
+
+**Next:** [lab6.md](lab6.md): how branches combine (fast-forward, merge commit, rebase), copying one commit with cherry-pick, and what `git pull` really does. See [README.md](README.md) for the quick reference.
 
 ---
 

@@ -611,6 +611,34 @@
     "merging_after": false
    },
    "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git cat-file -p HEAD",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l1-inside"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git init",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": false,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l1-init"
+   ]
   }
  ],
  "lab2": [
@@ -741,6 +769,58 @@
    "expect": [
     "l2-untrack"
    ]
+  },
+  {
+   "shell": {
+    "cmd": "git switch -c amend-demo",
+    "exit": 0,
+    "branch": "amend-demo",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git add -p README.md",
+    "exit": 0,
+    "branch": "amend-demo",
+    "branch_before": "amend-demo",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l2-patch"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git commit --amend -m \"Mark the README as a draft\"",
+    "exit": 0,
+    "branch": "amend-demo",
+    "branch_before": "amend-demo",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l2-amend"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git switch main",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "amend-demo",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
   }
  ],
  "lab3": [
@@ -991,6 +1071,84 @@
    "expect": [
     "l4-pickaxe"
    ]
+  },
+  {
+   "shell": {
+    "cmd": "git tag v1.0 1a2b3c4",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l4-tag"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git tag",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git switch --detach v1.0",
+    "exit": 0,
+    "branch": "HEAD",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l4-detach"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git switch main",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "HEAD",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git bisect start",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l4-bisect"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git bisect reset",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
   }
  ],
  "lab5": [
@@ -1219,6 +1377,126 @@
    ]
   }
  ],
+ "lab6": [
+  {
+   "shell": {
+    "cmd": "git switch -c trunk",
+    "exit": 0,
+    "branch": "trunk",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git merge ff-demo",
+    "exit": 0,
+    "branch": "trunk",
+    "branch_before": "trunk",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l6-merge"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git merge feat-b -m \"Merge feat-b into trunk\"",
+    "exit": 0,
+    "branch": "trunk",
+    "branch_before": "trunk",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git rebase trunk",
+    "exit": 0,
+    "branch": "feat-c",
+    "branch_before": "feat-c",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l6-rebase"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git rebase trunk",
+    "exit": 1,
+    "branch": "feat-d",
+    "branch_before": "feat-d",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git rebase --continue",
+    "exit": 0,
+    "branch": "feat-d",
+    "branch_before": "feat-d",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l6-rebase-fix"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git cherry-pick fix-branch~1",
+    "exit": 0,
+    "branch": "trunk",
+    "branch_before": "trunk",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l6-cherry"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git pull",
+    "exit": 1,
+    "branch": "sync-amy",
+    "branch_before": "sync-amy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git pull --rebase",
+    "exit": 0,
+    "branch": "sync-amy",
+    "branch_before": "sync-amy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l6-pull-choice"
+   ]
+  }
+ ],
  "funny": [
   {
    "shell": {
@@ -1297,7 +1575,7 @@
     "merging_after": false
    },
    "expect": [
-    "f-amend"
+    "l2-amend"
    ]
   },
   {
@@ -1349,7 +1627,7 @@
     "merging_after": false
    },
    "expect": [
-    "f-detached"
+    "l4-detach"
    ]
   },
   {

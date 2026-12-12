@@ -23,6 +23,10 @@
     {
       "id": "lab5",
       "title": "merge conflicts and undoing a change"
+    },
+    {
+      "id": "lab6",
+      "title": "how branches combine"
     }
   ],
   "require_match": true
