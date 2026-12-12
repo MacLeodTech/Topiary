@@ -107,6 +107,12 @@ class ShellEvents(unittest.TestCase):
         # a pipe still counts as a success for the command before it
         self.assertIn("l4-log", m.match(shell("git log --oneline | head", 0, in_repo=True)))
 
+    def test_rescue_accepts_moving_main_without_reset(self):
+        m = mt.Matcher(lg.build_index(load(), lg.Config()))
+        self.assertIn("l1-rescue", m.match(shell("git branch -f main origin/main", 0, in_repo=True, branch="notes-x")))
+        self.assertIn("l1-rescue", m.match(shell("git reset --hard origin/main", 0, in_repo=True, branch="main")))
+        self.assertNotIn("l1-rescue", m.match(shell("git branch -f feature origin/main", 0, in_repo=True, branch="main")))
+
     def test_cheats_and_other_sources_are_not_matched(self):
         idx = lg.build_index(load(), lg.Config())
         ids = {iid for iid, _ in mt.Matcher(idx).rules}

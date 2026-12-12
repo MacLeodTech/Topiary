@@ -160,18 +160,32 @@
       "title": "Wrong Branch, Right Fix",
       "joke": "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know.",
       "core": true,
-      "when": "shell: `git reset --hard` while on `main` (exit 0)",
+      "when": "shell: `git reset --hard` while on `main`, or `git branch -f main` (exit 0)",
       "match": {
-        "source": "shell",
-        "cmd": "git reset",
-        "flags": [
-          "--hard"
-        ],
-        "branch": [
-          "main",
-          "master"
-        ],
-        "exit": 0
+        "any": [
+          {
+            "source": "shell",
+            "cmd": "git reset",
+            "flags": [
+              "--hard"
+            ],
+            "branch": [
+              "main",
+              "master"
+            ],
+            "exit": 0
+          },
+          {
+            "source": "shell",
+            "cmd": "git branch",
+            "flags": [
+              "-f",
+              "--force"
+            ],
+            "regex": "git branch (-f|--force) main\\b",
+            "exit": 0
+          }
+        ]
       }
     }
   ]
