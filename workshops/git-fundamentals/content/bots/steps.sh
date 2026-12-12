@@ -201,6 +201,8 @@ gf_sample_repo_lab4_history() {
 }
 
 step_lab5_conflict() {
+  # Follows lab5.md Part A: two branches change the same role, merge, resolve by keeping the
+  # current (conflict-b) side, finish the merge, clean up.
   cd "$REPO_DIR" || return 1
   narrate "Lab 5, part A -- causing and resolving a merge conflict"
   orient
@@ -208,39 +210,43 @@ step_lab5_conflict() {
   a="$(branch_name "conflict-a")"
   b="$(branch_name "conflict-b")"
 
-  run_cmd "git checkout main"
-  run_cmd "git checkout -B '$a'"
+  run_cmd "git switch main"
+  run_cmd "git switch -C '$a'"
   run_cmd "sed -i 's/role: .*Engineer/role: Senior Engineer/' roster/team.yaml 2>/dev/null || echo '  role: Senior Engineer' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'conflict-a: update role'"
 
-  run_cmd "git checkout main"
-  run_cmd "git checkout -B '$b'"
+  run_cmd "git switch main"
+  run_cmd "git switch -C '$b'"
   run_cmd "sed -i 's/role: .*Engineer/role: Principal Engineer/' roster/team.yaml 2>/dev/null || echo '  role: Principal Engineer' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'conflict-b: update role'"
 
   run_cmd "git merge '$a'"
-  narrate "conflict, as expected -- resolving by keeping the incoming version"
-  run_cmd "grep -v -E '^(<<<<<<<|=======|>>>>>>>)' roster/team.yaml > roster/team.yaml.resolved && mv roster/team.yaml.resolved roster/team.yaml"
+  run_cmd "git status"
+  narrate "conflict, as expected -- keeping the current side (Principal Engineer)"
+  run_cmd "sed -i -e '/^<<<<<<< /d' -e '/^=======\$/,/^>>>>>>> /d' roster/team.yaml"
+  run_cmd "grep -c '<<<<' roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit --no-edit"
+  run_cmd "git log --oneline --graph -4"
 
-  run_cmd "git checkout main"
+  run_cmd "git switch main"
   run_cmd "git branch -D '$a' '$b'"
 }
 
 step_lab5_undo() {
   cd "$REPO_DIR" || return 1
   narrate "Lab 5, part B -- safely undoing a change"
-  local branch; branch="$(branch_name "undo-demo")"
-  run_cmd "git checkout -B '$branch'"
+  local branch fix; branch="$(branch_name "undo-demo")"; fix="$(branch_name "undo-fix")"
+  run_cmd "git switch main"
+  run_cmd "git switch -C '$branch'"
   run_cmd "echo '- name: Oops Entry' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'Oops, wrong entry'"
   run_cmd "git reset --soft HEAD~1"
   run_cmd "git status"
-  # --soft kept the change staged: commit it again, then drop it for good (one commit back again, as Lab 5 does).
+  # --soft kept the change staged: commit it again, then drop it for good.
   run_cmd "git commit -m 'Oops, wrong entry'"
   run_cmd "git reset --hard HEAD~1"
   run_cmd "git status"
@@ -248,12 +254,28 @@ step_lab5_undo() {
   run_cmd "echo '- name: Reverted Later' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'Example commit to revert'"
-  run_cmd "git log --oneline -1"
   run_cmd "git revert HEAD --no-edit"
-  run_cmd "git log --oneline -2"
+  run_cmd "git log --oneline -3"
+  run_cmd "git revert HEAD --no-edit"
+  run_cmd "git log --oneline -4"
 
-  run_cmd "git checkout main"
+  run_cmd "git switch main"
   run_cmd "git branch -D '$branch'"
+
+  # Break-fix: a pushed typo commit, undone with revert and a plain push.
+  run_cmd "git switch -C '$fix'"
+  run_cmd "sed -i 's/role: .*Engineer/role: Enginer/' roster/team.yaml"
+  run_cmd "git add roster/team.yaml"
+  run_cmd "git commit -m 'Update roles'"
+  run_cmd "git push -u origin '$fix'" || return 1
+  run_cmd "git revert HEAD --no-edit"
+  run_cmd "git push"
+  run_cmd "git log --oneline -3"
+  run_cmd "git status"
+  run_cmd "git switch main"
+  run_cmd "git push origin --delete '$fix'"
+  run_cmd "git branch -D '$fix'"
+  run_cmd "git status"
 }
 
 # How far into the curriculum each persona gets per round -- this, plus the

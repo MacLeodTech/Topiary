@@ -1,10 +1,157 @@
 # Lab 5: Merge Conflicts & Safely Undoing a Change
 
-Two topics that go together: what happens when git *can't* merge automatically, and how to undo something once it's out there, safely.
+**Goal:** by the end of this lab you will resolve a merge conflict you caused, and undo a mistake the right way for where it lives (your machine only, or already shared).
 
-Do this from your `sample-training-repo` clone, on `main`. This lab creates its own throwaway branches and deletes them again, and the commands start from `main` each time.
+**Skills you build:** read conflict markers · resolve and finish a merge · reset (soft and hard) · revert · pick the right undo by where the commit is
 
-> **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 5` to set that up; it's safe to run even if you did the earlier labs.
+**Level:** the branch-and-commit loop is yours (L3); the conflict is L1 after you've tried it; the undo tools are L2.
+
+> **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 5` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone, on `main`. This lab creates its own throwaway branches and deletes them again.
+
+> **Fast lane.** Resolved conflicts before? Cause one on Alice's role, resolve it, and undo a commit with `git revert`. When `dojo sensei check` shows *Conflict*, *Resolved* and *Reverted* as earned, jump to the [decide task](#decide-which-undo).
+
+---
+
+## Warm-up
+
+A mix from Labs 1 to 4, no notes. Answers are below.
+
+1. Put the loop in order: `git push`, `git add`, a pull request, edit, `git switch -c`, `git commit`.
+2. Which command answers "who last changed this line?"
+3. Which undo works on an edit you never staged?
+4. Where does `git stash` keep your work?
+
+<!-- dojo-reveal: Show the answers -->
+
+1. `git switch -c`, edit, `git add`, `git commit`, `git push`, a pull request.
+2. `git blame <file>`.
+3. `git restore <file>`.
+4. Outside every branch, in your local repo.
+
+<!-- /dojo-reveal -->
+
+---
+
+## Part A: Try it first
+
+**Goal.** Two branches both change Alice's role in `roster/team.yaml`. Get a branch `conflict-b` whose role for Alice ends up as **Principal Engineer**, containing the work of *both* branches. **Done when:** `git log --oneline --graph -4` shows a merge commit and `grep -c "<<<<" roster/team.yaml` prints `0`.
+
+Set it up with what you already know (a branch off `main` for each side, a different role on each, a commit on each), then merge. You're allowed to get stuck. Try for a few minutes before you open a hint; the facilitator will ask what you tried.
+
+| Branch | Alice's role |
+|---|---|
+| `conflict-a` | Senior Engineer |
+| `conflict-b` | Principal Engineer |
+
+**Predict first:** you're on `conflict-b` and run `git merge conflict-a`. Will git finish on its own?
+
+<!-- dojo-reveal: Hint 1: setting it up -->
+
+Both branches start from `main`, so switch back to `main` before you create the second one.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the commands for the setup -->
+
+```sh
+git switch main
+git switch -c conflict-a
+# edit roster/team.yaml: Alice's role is Senior Engineer
+git add roster/team.yaml
+git commit -m "conflict-a: update Alice's role"
+git switch main
+git switch -c conflict-b
+# edit the same line: Principal Engineer
+git add roster/team.yaml
+git commit -m "conflict-b: update Alice's role"
+```
+
+**Prefer the terminal?** `sed -i 's/role: .*Engineer/role: Senior Engineer/' roster/team.yaml`, then `Principal Engineer` on the second branch.
+
+<!-- /dojo-reveal -->
+
+```sh
+git merge conflict-a
+git status
+```
+
+<!-- dojo-reveal: What you should see -->
+
+Git does not finish. It reports `CONFLICT (content): Merge conflict in roster/team.yaml` and `Automatic merge failed`, and `git status` says you are in the middle of a merge with the file under "Unmerged paths".
+
+<!-- /dojo-reveal -->
+
+**Investigate:** open `roster/team.yaml`. Which block is yours, and which is incoming?
+
+<!-- dojo-reveal: Answer -->
+
+Everything between `<<<<<<< HEAD` and `=======` is your **current** branch (`conflict-b`: Principal Engineer). Everything between `=======` and `>>>>>>> conflict-a` is the **incoming** one (Senior Engineer).
+
+<!-- /dojo-reveal -->
+
+**Resolve it.** Try first. Then, if stuck:
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+Git wrote markers into the file. The file isn't valid until they're gone, and git won't remove them for you.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: what to do -->
+
+Keep the version you want, delete **all three** marker lines, then tell git it's resolved.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+Edit the file so Alice has `role: Principal Engineer` and no marker lines, then:
+
+```sh
+git add roster/team.yaml
+git commit
+git log --oneline --graph -4
+```
+
+Git pre-fills a merge message; accepting it is fine. If you get truly lost, `git merge --abort` returns you to before the merge so you can start again.
+
+<!-- /dojo-reveal -->
+
+---
+
+## What just happened
+
+A merge combines two lines of history. Git compares both branches against the commit they came from (their common ancestor). If only one side changed a line, it takes that change. If **both sides changed the same line differently**, git can't know which you meant, so it stops and asks you. A conflict is a question git can't answer, not an error.
+
+```mermaid
+flowchart RL
+  M["merge commit<br/>(resolved)"] --> B["conflict-b<br/>Principal"]
+  M --> A["conflict-a<br/>Senior"]
+  B --> BASE["main"]
+  A --> BASE
+```
+
+The markers are in the file, so a conflicted file won't build or parse until you've cleaned them up. Saving the file isn't enough to finish: `git add` tells git "this conflict is resolved", and the commit completes the merge. That commit has **two parents**, one for each side, which is what makes it a merge.
+
+**Check yourself:** which is true of the commit that finishes a conflicted merge?
+
+- A. It has the same parent as the branch you merged into.
+- B. It has two parents.
+- C. It has no parent, because it's a new combination.
+- D. It can't be undone.
+
+<!-- dojo-reveal: Answer -->
+
+**B.** A thinks a merge copies one side. C confuses new content with a new root. D is fear of merging: a merge commit is a normal commit and can be reverted (you'll see how below).
+
+<!-- /dojo-reveal -->
+
+Clean up:
+
+```sh
+git switch main
+git branch -D conflict-a conflict-b
+```
 
 ---
 
@@ -22,185 +169,63 @@ Do this from your `sample-training-repo` clone, on `main`. This lab creates its 
 
 ---
 
-## Part A: Causing and resolving a conflict
-
-### The idea
-
-A merge combines two lines of history. Git compares both branches against the commit they came from (their common ancestor). If only one side changed a line, it takes that change. If **both sides changed the same line differently**, git has no way to know which you meant, so it stops and asks you. That is a conflict: a question git can't answer, not an error.
-
-Normally the two sides are two different people. Here you'll play both parts yourself so you can see it end to end without needing a partner.
-
-When git can't merge, it writes **conflict markers** into the file itself, wrapping the two versions of the disputed lines:
-
-```yaml
-- name: Alice Engineer
-<<<<<<< HEAD
-  role: Principal Engineer
-=======
-  role: Senior Engineer
->>>>>>> conflict-a
-```
-
-Everything between `<<<<<<< HEAD` and `=======` is your **current** branch's version, and everything between `=======` and `>>>>>>> <branch>` is the **incoming** branch's version. The markers are in the file, so a conflicted file won't build or parse until you've cleaned them up, and git won't do that part for you. Saving the file isn't enough to finish: `git add` tells git "this conflict is resolved", and the commit completes the merge. That commit has **two parents**, one for each side, which is what makes it a merge.
-
-```text
-git merge <branch>
-git merge --abort
-```
-
-If you ever want to back out of a conflict entirely and start over, `git merge --abort` returns you to before the merge. (You won't need it today if you resolve cleanly.)
-
-### Side one
-
-Create the first branch from `main`:
-
-```sh
-git checkout main
-git checkout -b conflict-a
-```
-
-Open `roster/team.yaml` in your editor and change Alice's role, for example:
-
-```yaml
-- name: Alice Engineer
-  role: Senior Engineer
-```
-
-Save, then commit:
-
-```sh
-git add roster/team.yaml
-git commit -m "conflict-a: update Alice's role"
-git checkout main
-git checkout -b conflict-b
-```
-
-### Side two
-
-Now, on this second branch, open the file again and edit **the same line** to something different:
-
-```yaml
-- name: Alice Engineer
-  role: Principal Engineer
-```
-
-Save, then commit:
-
-```sh
-git add roster/team.yaml
-git commit -m "conflict-b: update Alice's role"
-```
-
-### Merge them
-
-**Your turn:** you're on `conflict-b`, so this merges `conflict-a` *into* it. Predict: will git finish on its own? Then, once you open the file, work out which role is yours and which is incoming.
-
-```sh
-git merge conflict-a
-batcat roster/team.yaml
-```
-
-<!-- dojo-reveal: Results of git merge conflict-a -->
-
-- Git stops and reports a conflict in `roster/team.yaml`.
-- The file shows the markers shown above. Between `<<<<<<< HEAD` and `=======` is your current branch (`conflict-b`: Principal Engineer); between `=======` and `>>>>>>> conflict-a` is the incoming one (Senior Engineer).
-
-<!-- /dojo-reveal -->
-
-**Resolve it:** open the file in your editor, decide which version to keep (or combine them), and delete the `<<<<<<<`, `=======`, `>>>>>>>` markers yourself. For example, keep just:
-
-```yaml
-- name: Alice Engineer
-  role: Principal Engineer
-```
-
-Then finish the merge. Git pre-fills a merge commit message. Accepting the default is fine.
-
-```sh
-git add roster/team.yaml
-git commit
-git log --oneline --graph -4
-```
-
-<!-- dojo-reveal: Results of finishing the merge -->
-
-- The merge commit appears on top, with the graph showing both branches joining.
-
-<!-- /dojo-reveal -->
-
-Clean up:
-
-```sh
-git checkout main
-git branch -D conflict-a conflict-b
-```
-
----
-
 ## Part B: Undoing a change safely
 
-### The idea
+### Decide: which undo?
 
-The right way to undo something depends on whether anyone else could already have it.
+The right way to undo depends on **whether anyone else could already have it**. For each situation, name the tool and the question you asked yourself. No running yet.
 
-| Where is the change? | Safe tool | Why |
-|---|---|---|
-| Edited, not committed | `git restore` (see [lab2.md](lab2.md)) | Only your working tree is affected |
-| Committed, **not pushed** | `git reset` | You're rewriting history nobody else has |
-| Committed **and pushed** | `git revert` | It adds a new commit, so history only moves forward |
+| Situation | Your pick |
+|---|---|
+| 1. An edit you never committed | ? |
+| 2. Committed, not pushed, and you want the edit back to commit again properly | ? |
+| 3. Committed, not pushed, and the change is worthless | ? |
+| 4. Committed **and pushed** to a branch others use | ? |
 
-### Committed, but not pushed
+<!-- dojo-reveal: Compare your picks -->
 
-Nobody else has it, so you can rewrite history freely. You already did this once: [lab1.md](lab1.md) step 9 used `git reset --hard` to move `main` back after committing on it by mistake. Here it's the same command for its own sake, on a throwaway branch.
+1. **`git restore`** (Lab 2). Only your working tree is affected.
+2. **`git reset --soft HEAD~1`**. History nobody else has, and the change stays staged.
+3. **`git reset --hard HEAD~1`**. Same, but the change is thrown away.
+4. **`git revert`**. It adds a new commit, so history only moves forward and anyone who pulls just gets one more normal commit.
 
-`git reset` moves your branch pointer (and `HEAD`) back to an earlier commit. `HEAD~1` means "one commit before `HEAD`": `HEAD` is your current commit, so `HEAD~1` is its parent. The flag decides what happens to the changes in the commit you stepped back over:
+The question under all four: **has anyone else got it?**
+
+<!-- /dojo-reveal -->
+
+### Committed, but not pushed: reset
+
+`git reset` moves your branch pointer (and `HEAD`) back to an earlier commit. `HEAD~1` means "one commit before `HEAD`", the parent of your current commit. The flag decides what happens to the changes in the commit you stepped back over:
 
 | Flag | The commit | Staging area | Working tree |
 |---|---|---|---|
 | `--soft` | undone | changes **kept staged** | untouched |
 | `--hard` | undone | cleared | **reset to match: edits lost** |
 
-```text
-git reset --soft HEAD~1
-git reset --hard HEAD~1
-```
-
-Set up a commit to undo. Start on a new branch off `main`:
+Make a commit to undo, on a new branch off `main`:
 
 ```sh
-git checkout main
-git checkout -b undo-demo
-```
-
-Open `roster/team.yaml` in your editor, add a line `- name: Oops Entry`, and save.
-
-**Prefer the terminal?**
-
-```sh
+git switch main
+git switch -c undo-demo
 echo "- name: Oops Entry" >> roster/team.yaml
-```
-
-Then commit it:
-
-```sh
 git add roster/team.yaml
 git commit -m "Oops, wrong entry"
 ```
 
-**Your turn:** undo that commit but keep the edit staged, ready to commit again with a better message. Predict what `git status` will show.
+**Predict first:** `git reset --soft HEAD~1`. What will `git status` show, and will the line still be in the file?
 
 ```sh
 git reset --soft HEAD~1
 git status
 ```
 
-<!-- dojo-reveal: Results of git reset --soft -->
+<!-- dojo-reveal: What you should see -->
 
-The commit is gone from the log, and `roster/team.yaml` is under "Changes to be committed": exactly as if you'd just run `git add`. Nothing was lost.
+The commit is gone from the log, and `roster/team.yaml` is under "Changes to be committed", exactly as if you'd just run `git add`. Nothing was lost.
 
 <!-- /dojo-reveal -->
 
-**Your turn:** now throw it away completely: undo the commit *and* the edit. Commit it again first, since `--soft` left it staged. Predict: will the "Oops Entry" line survive?
+**Predict first:** commit it again, then `git reset --hard HEAD~1`. Will the "Oops Entry" line survive?
 
 ```sh
 git commit -m "Oops, wrong entry"
@@ -208,73 +233,157 @@ git reset --hard HEAD~1
 git status
 ```
 
-<!-- dojo-reveal: Results of git reset --hard -->
+<!-- dojo-reveal: What you should see -->
 
-Clean tree, and the "Oops Entry" line is gone from the file. `--hard` also discards any *other* uncommitted edits in your working directory, and there's no confirmation, so only use it when you're sure you don't need the change.
-
-<!-- /dojo-reveal -->
-
-### Committed *and* pushed
-
-**Do not use `git reset` here.** Rewriting history that someone else may have already pulled breaks their local repo: their copy still has the commit you erased, and git sees two histories that disagree.
-
-**Check yourself:** so how do you undo a commit that other people already have, without erasing it?
-
-<!-- dojo-reveal: Show the answer -->
-You add a new commit that does the opposite. That's `git revert <commit>`: the original commit stays in history, a "Revert ..." commit goes on top, and anyone who pulls just receives one more normal commit. History only ever moves forward.
+Clean tree, and the line is gone. `--hard` also discards any *other* uncommitted edits in your working directory, with no confirmation. Only use it when you are sure.
 
 <!-- /dojo-reveal -->
 
-```text
-git revert <commit> [--no-edit]
-```
+### Committed and pushed: revert
 
-This demo stays local (no need to actually push it), but the same command is what you'd run on a real shared branch. Make a commit to revert: open `roster/team.yaml` in your editor, add `- name: Reverted Later`, and save.
+**Do not use `git reset` here.** Rewriting history somebody else already pulled breaks their local repo: their copy still has the commit you erased, and git sees two histories that disagree.
 
-**Prefer the terminal?**
+**Check yourself:** a teammate pushed a bad commit to `main` an hour ago and others have pulled. You run `git reset --hard HEAD~1` and force-push. What happens?
+
+- A. Everyone's repo updates and the commit vanishes.
+- B. Others' clones still have the commit and now disagree with the server.
+- C. The server refuses and nothing changes.
+- D. It works; force-push is always safe.
+
+<!-- dojo-reveal: Answer -->
+
+**B.** A thinks git syncs by itself. C is sometimes true (a protected `main` refuses a force-push), and that's *why* it is protected, but it isn't the lesson. D is dangerous overconfidence.
+
+<!-- /dojo-reveal -->
+
+`git revert <commit>` adds a new commit that does the opposite. Make a commit to revert:
 
 ```sh
 echo "- name: Reverted Later" >> roster/team.yaml
-```
-
-Then commit it:
-
-```sh
 git add roster/team.yaml
 git commit -m "Example commit to revert"
-git log --oneline -1
 ```
 
-**Your turn:** undo that commit the safe way, then look at the last two commits. Predict: will the original commit still be in the log? (`-2` caps how many commits `git log` shows, and `--no-edit` accepts git's auto-generated message instead of opening an editor.)
+**Predict first:** after `git revert HEAD --no-edit`, will the original commit still be in `git log`? (`--no-edit` accepts git's auto-generated message.)
 
 ```sh
 git revert HEAD --no-edit
-git log --oneline -2
+git log --oneline -3
 ```
 
-<!-- dojo-reveal: Results of git revert -->
+<!-- dojo-reveal: What you should see -->
 
-Yes, both are there: the new "Revert ..." commit on top, and your original underneath it. The file's content is back to what it was, but the history records both the mistake and the fix, which is exactly what makes it safe once something is shared.
+Yes, both are there: a new "Revert ..." commit on top, and your original underneath. The file is back to what it was, and history records both the mistake and the fix, which is what makes it safe once something is shared.
+
+<!-- /dojo-reveal -->
+
+**Modify:** revert **the revert**. Predict first: what happens to the "Reverted Later" line?
+
+<!-- dojo-reveal: Hint, then the answer -->
+
+Run `git revert HEAD --no-edit` again. A revert is just a commit, so it can be reverted too: the line **comes back**. Use `git log --oneline -4` to see all four commits.
 
 <!-- /dojo-reveal -->
 
 Clean up:
 
 ```sh
-git checkout main
+git switch main
 git branch -D undo-demo
 ```
 
 ---
 
-## Recap
+## Break-fix: the typo you already pushed
 
-- **Conflict:** both branches changed the same line, so git can't choose. It marks `<<<<<<<` / `=======` / `>>>>>>>` around the disputed lines; you resolve by hand, then `git add` + `git commit`. `git merge --abort` bails out entirely if needed.
-- **Not committed:** `git restore` (Lab 2).
-- **Committed, not shared:** `git reset` is safe: it rewrites your own local history. `--soft` keeps the changes staged, `--hard` discards them.
-- **Committed and shared:** `git revert` is safe: it adds a new commit instead of rewriting history.
+Your last commit changes a role to a typo, and you pushed it an hour ago. Make that situation yourself, on a throwaway branch of your own repo:
 
-You've now covered the full loop (Lab 1) plus the most common "something went sideways" tools. That's the everyday git toolkit. See [README.md](README.md) for the quick reference, and don't hesitate to ask the facilitator about anything that came up.
+```sh
+git switch -c undo-fix
+sed -i 's/role: .*Engineer/role: Enginer/' roster/team.yaml
+git add roster/team.yaml
+git commit -m "Update roles"
+git push -u origin undo-fix
+```
+
+**Goal:** undo that commit **without rewriting history**, and push the fix. **Done when:** `git log --oneline -3` shows both commits, `roster/team.yaml` has the original roles, and `git status` says the branch is up to date with `origin/undo-fix`.
+
+Debug it like a problem: **reproduce**, **read** the state, **guess**, **try**, **verify**.
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+Has the commit been pushed? Then who else might already have it?
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the command to use -->
+
+Which command *adds* a commit that reverses another?
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git revert HEAD --no-edit
+git push
+git log --oneline -3
+git status
+```
+
+A plain `git push` works because the revert is a normal new commit on top: no force needed. (After a `git reset` you'd have needed `--force`, which is the sign that history changed.)
+
+<!-- /dojo-reveal -->
+
+Clean up the branch here and on the server:
+
+```sh
+git switch main
+git push origin --delete undo-fix
+git branch -D undo-fix
+```
+
+---
+
+## Troubleshooting
+
+| You see | Cause / fix |
+|---|---|
+| `CONFLICT (content): Merge conflict in roster/team.yaml` | Both sides changed the same lines. Edit the file, remove the markers, `git add`, `git commit`. |
+| `Automatic merge failed; fix conflicts and then commit the result.` | The same. You are mid-merge until you commit (or `git merge --abort`). |
+| `error: you need to resolve your current index first` | A conflict is still open. Resolve it and `git add` the file. |
+| `fatal: You have not concluded your merge (MERGE_HEAD exists).` | Finish with `git commit`, or back out with `git merge --abort`. |
+| `error: Your local changes to the following files would be overwritten by merge` | Commit or `git stash` your edit first. |
+| `! [rejected] ... the tip of your current branch is behind` | The server has commits you don't. `git pull`, then push. Don't force it. |
+
+---
+
+## Exit
+
+Write these down, in the chat or on paper:
+
+1. The part of today I predicted wrongly most often was…
+2. Before any undo I'll ask "has anyone else got it?" Here is one example from my own work: …
+3. **Transfer.** A teammate says: "I think I committed our API key to the repo yesterday." Write the first three things you'd do.
+4. One command from today I'll put on a sticky note: …
+
+<!-- dojo-reveal: Compare your plan for 3 -->
+
+1. **Don't just delete it and commit again.** It is still in history (Lab 4).
+2. **Revoke and rotate the key** now, treating it as public.
+3. **Find it:** `git log -S"<text>"` or `gitleaks git`, to learn which commits and branches have it. Then decide with the team whether to rewrite history, knowing what that costs everyone who has cloned.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Say it in your own words (check yourself) -->
+
+- **Conflict:** both branches changed the same line, so git can't choose. It marks `<<<<<<<` / `=======` / `>>>>>>>`; you resolve by hand, then `git add` and `git commit`. `git merge --abort` bails out.
+- **Not committed:** `git restore`. **Committed, not shared:** `git reset` (`--soft` keeps changes staged, `--hard` discards). **Committed and shared:** `git revert`.
+- If you ever think you've lost a commit, it is almost certainly still there: `git reflog` lists every commit `HEAD` recently pointed at, and `git switch -c rescue <hash>` brings one back.
+
+<!-- /dojo-reveal -->
+
+You've now covered the full loop (Lab 1) plus the most common "something went sideways" tools. See [README.md](README.md) for the quick reference.
 
 ---
 
