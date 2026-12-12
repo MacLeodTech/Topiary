@@ -296,7 +296,7 @@ ttl: 300
 
 **Conflicts are normal. Git stops instead of guessing.**
 
-<!-- Conflicts scare people, so show the markers calmly: the top half is yours, the bottom half is theirs, and you decide. Lab 5 has everyone resolve one. If time is short, make the point and move on. -->
+<!-- Conflicts scare people, so show the markers calmly: the top half is yours, the bottom half is theirs, and you decide. Lab 5 has everyone resolve one, and it opens by letting them try BEFORE any explanation. If the class has not done lab 5 yet, skip this slide here and show it after the opener, as the explanation of what they just saw. If time is short, make the point and move on. -->
 
 ---
 
@@ -461,6 +461,37 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 > Questions before we put hands on keyboards?
 
 <!-- Lab 1 is about 20 minutes and covers everything on this slide. Labs 2 to 5 are shorter and independent, about 45 minutes together. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
+
+---
+
+## These labs ask you to think
+
+<div class="small">
+
+1. **Predict** before you run: say what you expect, then check
+2. **Hints open one at a time**: try first, then hint 1, then 2, then 3
+3. **Decide** between options and say why: there is often more than one good answer
+4. **Fix something broken** on purpose, near the end of each lab
+
+</div>
+
+> Getting it wrong costs nothing. Skipping the prediction is the only way to waste a lab.
+
+<!-- Say this out loud before the labs start. The usual failure is students pasting the revealed command without trying. Walk the room and ask "what did you expect?" rather than "what did you type?". Lab 5 opens with a conflict BEFORE any explanation: let them struggle for about five minutes. -->
+
+---
+
+## Before you go: recall and transfer
+
+Close the tab. Without looking, answer:
+
+1. Where does your work live after `git add`? After `git commit`? After `git push`?
+2. A commit is already pushed and wrong. Which undo, and why not the other?
+3. You must switch branches mid-edit. Which of the three options would you pick today, and why?
+
+**Transfer:** a teammate committed an API key and pushed it. What do you do first, and what do you tell them?
+
+<!-- Show this after the last lab, as the recap. Take two or three answers aloud. There is no single right answer to the transfer question: look for "rotate the key" before "rewrite history". -->
 
 ---
 
