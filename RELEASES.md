@@ -9,6 +9,7 @@ WSL2 desktop stack at `http://localhost:8080`.
 
 ## Lab overhaul, git-fundamentals pilot (2026-12-12, branch `feat/lab-overhaul`, not merged)
 
+- Pass 2 tooling, first batch (tested locally unless noted): a prediction box under every "Predict" and "Check yourself" prompt in the lab reader (P4; kept in the browser's localStorage only, shown back above the answer reveal); `dojo sensei hint [N]` serves the labs' own Hint 1/2/3 reveals one tier at a time, and the facilitator's stuck radar flags a student on a last hint (P2, P5; unit-tested, hint output checked live); `dojo check` now lists every criterion with PASS or FAIL and a label (P1; unit-tested and the printing checked, not yet against a real failing student). Labs 7-8 milestones are bonus, not core, so the 80% certificate bar (27 core) never needs an optional lab.
 - Labs 1-5 rewritten so students predict, decide, modify, recall and reflect: warm-ups, fast lanes, three-tier hints in reveals, check questions, break-fix tasks and exits. Lab 4 is the INC-204 case; lab 5 opens with a try-first conflict.
 - `switch -c` replaces `checkout -b` in labs, cheat-sheets, sample repo and deck; deck gains "These labs ask you to think" and "recall and transfer" slides; FACILITATOR and lab index describe the new labs.
 - Sensei strips reveal blocks when deriving answers; `l1-rescue` matches widened. Bots follow the new labs.

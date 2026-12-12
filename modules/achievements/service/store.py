@@ -1132,7 +1132,7 @@ class Store:
                                 "hints": self.ledger.hints_used(user, cid), "points": pts})
             self._save()
         return {"passed": res["passed"], "already": pts is None and res["passed"], "points": pts,
-                "message": res["message"]}
+                "message": res["message"], "criteria": res.get("criteria", [])}
 
     def challenge_space(self, user, cid, action, runner, unavailable=()):
         """Start (create if missing) or reset (delete and re-create) the student's challenge

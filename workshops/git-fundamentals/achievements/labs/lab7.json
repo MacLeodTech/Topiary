@@ -4,7 +4,7 @@
       "id": "l7-interactive",
       "title": "Spring Cleaning",
       "joke": "Rewrote history before anyone saw the mess.",
-      "core": true,
+      "core": false,
       "when": "shell: `git rebase -i` (exit 0)",
       "match": {
         "source": "shell",
@@ -23,7 +23,7 @@
       "id": "l7-fixup",
       "title": "Fixer Upper",
       "joke": "Made a fix and told git which commit it belongs to.",
-      "core": true,
+      "core": false,
       "when": "shell: `git commit --fixup` (exit 0)",
       "match": {
         "source": "shell",
@@ -62,7 +62,7 @@
       "id": "l7-lease",
       "title": "On a Lease",
       "joke": "Forced a push, politely.",
-      "core": true,
+      "core": false,
       "when": "shell: `git push --force-with-lease` (exit 0)",
       "match": {
         "source": "shell",

@@ -122,7 +122,7 @@ with Forgejo, plus its own sha256: the service hashes the same file, so an edite
 Identity headers next to a token that belong to someone else cost -1 ("cheat-identity").
 A prompt hook in `/etc/zsh/zshrc` runs `dojo-check --echo` at most every 5 s and prints new
 unlocks in colour once; the echo never marks an unlock delivered, so the browser still toasts it.
-`dojo check ID` asks the service to check a challenge; `dojo challenge start|reset ID` (a link to
+`dojo check ID` asks the service to check a challenge (every `verify` assertion runs, and the reply's `criteria` lists each one's `label` (optional key on the assertion, else the verb) with PASS or FAIL, so a student sees what already holds; `message` stays the first failure's); `dojo challenge start|reset ID` (a link to
 the same file, so the hash matches) builds the student's own challenge repo and clones it into
 `~/lab`.
 

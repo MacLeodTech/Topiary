@@ -9,6 +9,8 @@
   dojo sensei inbox            replies to your hand-raises
   (dojo sensei notify, popup and watch are run for you: they announce the facilitator's replies; you don't call them)
   dojo sensei reply N "text"   answer the facilitator on request N (it goes back to the top of their queue)
+  dojo sensei hint             the goals in your current lab that have hints
+  dojo sensei hint N           the next hint on goal N (a nudge, then the steps, then the exact commands)
   dojo sensei check            your progress: which steps of the current lab are done and what's next
   dojo sensei status           where your pull request stands with Sensei
   dojo sensei review           which pull request to review next (peer review unlocks your own approval)
@@ -347,6 +349,33 @@ def reply(argv):
     return 0
 
 
+def hint(argv):
+    lab = _opt(argv, "--lab", "")
+    rest = [a for a in argv if a != "--lab" and a != lab]
+    ref = " ".join(rest).strip()
+    code, doc = call("/api/student/hint", {"ref": ref, "lab": lab})
+    if code != 200:
+        return fail(doc)
+    if doc.get("message"):
+        say(doc["message"])
+        return 1
+    if "goals" in doc:
+        say("goals with hints in %s (pick one: `dojo sensei hint N`):" % doc["lab"])
+        for g in doc["goals"]:
+            print("  %d. %s%s" % (g["n"], g["heading"], ("  -  " + clip(g["goal"].replace("**", ""), 110)) if g["goal"] else ""))
+        print("\n  Each call gives the next tier, up to %d. Try the goal yourself between hints." % max(g["tiers"] for g in doc["goals"]))
+        return 0
+    say("%s  (hint %d of %d)" % (doc["heading"], doc["tier"], doc["tiers"]))
+    print("  " + doc["title"] + "\n")
+    if not render(doc["markdown"]):
+        print(doc["markdown"])
+    if doc["last"]:
+        print("\n  That was the last hint. Still stuck? `dojo sensei hand \"...\"` asks the facilitator.")
+    else:
+        print("\n  Try it first. `dojo sensei hint %s%s` again for the next one." % (ref, (" --lab " + lab) if lab else ""))
+    return 0
+
+
 def check():
     code, doc = call("/api/student/check", {})
     if code != 200:
@@ -391,6 +420,8 @@ def main(argv):
         return watch()
     if cmd == "reply":
         return reply(argv[2:])
+    if cmd == "hint":
+        return hint(argv[2:])
     if cmd == "check":
         return check()
     if cmd == "status":

@@ -4,7 +4,7 @@
       "id": "l8-alias",
       "title": "Shortcut",
       "joke": "Typed it once, never again.",
-      "core": true,
+      "core": false,
       "when": "shell: `git config` that sets an `alias.` (exit 0)",
       "match": {
         "source": "shell",
@@ -17,7 +17,7 @@
       "id": "l8-worktree",
       "title": "Second Desk",
       "joke": "Two branches, two folders, one repo.",
-      "core": true,
+      "core": false,
       "when": "shell: `git worktree add` (exit 0)",
       "match": {
         "source": "shell",
@@ -29,7 +29,7 @@
       "id": "l8-submodule",
       "title": "Repo in a Repo",
       "joke": "Pinned another repo at one exact commit.",
-      "core": true,
+      "core": false,
       "when": "shell: `git submodule add` (exit 0)",
       "match": {
         "source": "shell",
@@ -53,7 +53,7 @@
       "id": "l8-hook",
       "title": "Gatekeeper",
       "joke": "A script now stands between you and a bad commit.",
-      "core": true,
+      "core": false,
       "when": "shell: makes a hook executable, or sets `core.hooksPath`",
       "match": {
         "any": [

@@ -41,6 +41,11 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
     (`support.Patterns`). The table is derived from the labs' own "You see | Cause / fix" tables, plus
     `modules/sensei/patterns/shared.json` (git and shell) and an optional `workshops/<name>/sensei/patterns.json`
     (`{"patterns": [{"id", "regex", "title", "explain", "fix", "where", "section"}]}`).
+  - `dojo sensei hint` / `dojo sensei hint N [--lab labN]`: tiered hints. `support.HintIndex` reads the labs' own "Hint 1/2/3"
+    reveals (grouped under their goal); with no number it lists the current lab's goals that have hints (the lab comes from
+    the student's achievements progress), with one it gives the next tier (nudge, steps, exact commands) and stops at the last.
+    `support.HintDesk` remembers each student's tier in memory only (a restart begins again at tier 1). A student who asks for a
+    last tier shows on the facilitator's stuck radar for 15 min ("asked for the last hint on ...").
   - `dojo sensei hand "..."` / `dojo sensei inbox`: raise a hand with the message and the last screen of output; the facilitator
     replies in the Sensei tab (Raised hands) and it shows under `dojo sensei inbox`. Three open at most, one per 20 s per
     student; a request also carries Sensei's own guess (the error it recognised, the lab section that covers it).

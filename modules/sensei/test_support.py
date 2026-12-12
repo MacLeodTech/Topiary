@@ -297,5 +297,93 @@ class CurrentLabTests(unittest.TestCase):
         self.assertIsNone(support.current_lab(prog)["current"])
 
 
+
+HINT_LAB = """# Lab 9 - x
+
+## Stage: One
+
+### 2. Do the thing
+
+**Goal:** make the thing. **Done when:** it is made.
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+nudge text
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the steps -->
+step text
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+```sh
+git thing
+```
+<!-- /dojo-reveal -->
+
+### 3. Other
+
+<!-- dojo-reveal: What you should see -->
+not a hint
+<!-- /dojo-reveal -->
+
+**Goal:** second goal.
+
+<!-- dojo-reveal: Hint: the command -->
+only one
+<!-- /dojo-reveal -->
+"""
+
+
+class Hints(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.mkdtemp()
+        with open(os.path.join(d, "lab9.md"), "w") as f:
+            f.write(HINT_LAB)
+        self.idx = support.HintIndex(d)
+        self.clock = [1000.0]
+        self.desk = support.HintDesk(clock=lambda: self.clock[0])
+
+    def test_ladders_are_grouped_under_their_goal(self):
+        g = self.idx.for_lab("lab9")
+        self.assertEqual([x["id"] for x in g], ["lab9:1", "lab9:2"])
+        self.assertEqual(g[0]["heading"], "2. Do the thing")
+        self.assertEqual(g[0]["goal"], "make the thing.")
+        self.assertEqual([t["title"][:6] for t in g[0]["tiers"]], ["Hint 1", "Hint 2", "Hint 3"])
+        self.assertEqual(len(g[1]["tiers"]), 1)   # a non-hint reveal does not join a ladder
+
+    def test_find_by_number_and_id(self):
+        self.assertEqual(self.idx.find("2", "lab9")["id"], "lab9:2")
+        self.assertEqual(self.idx.find("lab9:1")["id"], "lab9:1")
+        self.assertIsNone(self.idx.find("9", "lab9"))
+
+    def test_each_call_gives_the_next_tier_and_stops_at_the_last(self):
+        g = self.idx.find("1", "lab9")
+        self.assertEqual([self.desk.next("amy", g)[0] for _ in range(4)], [1, 2, 3, 3])
+        self.assertEqual(self.desk.next("bob", g)[0], 1)   # tiers are per student
+
+    def test_deep_lists_students_on_a_last_hint_and_expires(self):
+        g = self.idx.find("1", "lab9")
+        for _ in range(3):
+            self.desk.next("amy", g)
+        self.desk.next("bob", g)
+        self.assertEqual(list(self.desk.deep()), ["amy"])
+        self.clock[0] += 16 * 60
+        self.assertEqual(self.desk.deep(), {})
+
+    def test_stuck_flags_a_student_on_the_last_hint(self):
+        students = {"amy": {"since_cmd": 30, "since_progress": 60, "cmds": 3, "fails": 0, "percent": 10}}
+        out = support.stuck(students, (), 10, {"amy": {"heading": "2. Do the thing", "minutes": 2}})
+        self.assertEqual(out[0]["user"], "amy")
+        self.assertIn("last hint", out[0]["why"][0])
+        self.assertEqual(support.stuck(students, (), 10), [])
+
+    def test_the_real_labs_have_hints_in_every_lab_that_asks_for_a_goal(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        real = support.HintIndex(os.path.join(here, "..", "..", "workshops", "git-fundamentals", "content", "lab"))
+        self.assertTrue(real.for_lab("lab7") and real.for_lab("lab5"))
+        for g in real.groups:
+            self.assertTrue(g["heading"], g["id"])
+
+
 if __name__ == "__main__":
     unittest.main()

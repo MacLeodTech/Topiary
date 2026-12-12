@@ -659,6 +659,7 @@ step_gf_wrong_branch() {
 step_gf_c1() {
   narrate "Challenge c1 -- The Hotfix"
   gf_start c1 || return 1
+  run_cmd "dojo check c1"   # before any work: a student sees a FAIL line per criterion, not just "not yet"
   run_cmd "git switch -c hotfix-$BOT_USER"
   # Only the process is checked: change the line under my own name.
   run_cmd "sed -i '/^- name: $BOT_USER\$/{n;s/role: .*/role: Software Engineer/}' roster/team.yaml"

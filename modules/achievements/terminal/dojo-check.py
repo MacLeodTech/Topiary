@@ -168,7 +168,19 @@ def check(cid):
     if doc.get("step"):
         print("\033[1;32mHalfway:\033[0m %s" % doc.get("message", ""))
         return 1
-    print("\033[1;33mNot yet:\033[0m %s" % doc.get("message", ""))
+    crit = doc.get("criteria") or []
+    if len(crit) > 1:
+        # One line per thing the check looks at, so a student sees what is already right and what is not.
+        print("\033[1;33mNot yet.\033[0m Here is what the check looked at:")
+        for c in crit:
+            if c.get("passed"):
+                print("  \033[1;32mPASS\033[0m  %s" % c.get("label", ""))
+            else:
+                print("  \033[1;31mFAIL\033[0m  %s" % c.get("label", ""))
+                if c.get("message"):
+                    print("          %s" % c["message"])
+    else:
+        print("\033[1;33mNot yet:\033[0m %s" % doc.get("message", ""))
     print("(Checking again is free. Stuck? dojo check hint %s)" % challenge_id(cid))
     return 1
 

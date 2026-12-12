@@ -418,7 +418,97 @@ class HelpDesk:
 LEVELS = {"failing": 0, "stalled": 1, "quiet": 2}
 
 
-def stuck(students, helping=(), stuck_minutes=10):
+# -- tiered hints (`dojo sensei hint`) ------------------------------------------------------
+HINT_REVEAL = re.compile(r"^[ \t]*<!--[ \t]*dojo-reveal:[ \t]*(.+?)[ \t]*-->[ \t]*\n(.*?)^[ \t]*<!--[ \t]*/dojo-reveal[ \t]*-->[ \t]*$",
+                         re.M | re.S)
+HINT_TITLE = re.compile(r"^hint\b", re.I)
+HINT_FIRST = re.compile(r"^hint(\s*1\b|\s*:|\s*$)", re.I)
+GOAL_LINE = re.compile(r"^\*\*Goal:?\*\*:?\s*(.+)$")
+
+
+class HintIndex:
+    """The labs' own hint ladders, served one tier at a time. A ladder is the run of reveals titled
+    "Hint 1 ...", "Hint 2 ...", "Hint 3 ..." (or a single "Hint ...") under a goal. Each is read from the
+    lab files; nothing is stored. A group = {id, file, lab_id, heading, goal, tiers: [{title, body}]}."""
+
+    def __init__(self, lab_dir):
+        self.groups = []
+        if lab_dir and os.path.isdir(lab_dir):
+            for name in sorted(os.listdir(lab_dir)):
+                if name.endswith(".md") and not name.startswith("."):
+                    try:
+                        with open(os.path.join(lab_dir, name), encoding="utf-8") as f:
+                            self._add(name, f.read())
+                    except OSError:
+                        pass
+
+    def _add(self, name, text):
+        lab_id, heading, goal, fence, cur, pos, n = name[:-3], "", "", False, None, 0, 0
+        for m in HINT_REVEAL.finditer(text):
+            for line in text[pos:m.start()].splitlines():
+                if line.lstrip().startswith("```"):
+                    fence = not fence
+                    continue
+                if fence:
+                    continue
+                h = re.match(r"^#{2,3}\s+(.*\S)\s*$", line)
+                g = GOAL_LINE.match(line.strip())
+                if h:
+                    heading, goal, cur = h.group(1), "", None
+                elif g:
+                    goal = re.sub(r"\s*\*\*Done when:?\*\*.*$", "", g.group(1)).strip()
+            pos = m.end()
+            title, body = m.group(1).strip(), m.group(2).strip("\n")
+            if not HINT_TITLE.match(title):
+                cur = None
+                continue
+            if cur is None or HINT_FIRST.match(title):
+                n += 1
+                cur = {"id": "%s:%d" % (lab_id, n), "file": name, "lab_id": lab_id, "heading": heading,
+                       "goal": goal, "tiers": []}
+                self.groups.append(cur)
+            cur["tiers"].append({"title": title, "body": body})
+
+    def for_lab(self, lab_id):
+        return [g for g in self.groups if g["lab_id"] == lab_id]
+
+    def find(self, ref, lab_id=None):
+        """A group by id ("lab7:2"), by its number in the lab ("2", with lab_id), or None."""
+        ref = (ref or "").strip().lower()
+        if re.fullmatch(r"\d+", ref) and lab_id:
+            mine = self.for_lab(lab_id)
+            return mine[int(ref) - 1] if 0 < int(ref) <= len(mine) else None
+        return next((g for g in self.groups if g["id"] == ref), None)
+
+
+class HintDesk:
+    """Which hint tier each student has reached, per ladder. In memory: a restart starts everyone at tier 1 again."""
+
+    def __init__(self, clock=time.time):
+        self.clock, self.state, self.lock = clock, {}, threading.Lock()
+
+    def next(self, user, group):
+        """The next tier for this student on this ladder: (tier number from 1, tier, total, finished)."""
+        with self.lock:
+            st = self.state.setdefault(user, {})
+            have = st.get(group["id"], {"tier": 0})["tier"]
+            total = len(group["tiers"])
+            tier = min(have + 1, total)
+            st[group["id"]] = {"tier": tier, "at": self.clock(), "heading": group["heading"], "total": total}
+            return tier, group["tiers"][tier - 1], total, tier >= total
+
+    def deep(self, minutes=15):
+        """{user: {heading, minutes}} for students whose latest hint was the last tier of a ladder, within `minutes`."""
+        now, out = self.clock(), {}
+        with self.lock:
+            for user, st in self.state.items():
+                last = max(st.values(), key=lambda v: v["at"], default=None)
+                if last and last["tier"] >= last["total"] and now - last["at"] <= minutes * 60:
+                    out[user] = {"heading": last["heading"], "minutes": int((now - last["at"]) // 60)}
+        return out
+
+
+def stuck(students, helping=(), stuck_minutes=10, hints=None):
     """Who to look at, worst first: [{user, level, why: [..], percent, hand}].
 
     `students` is the achievements service's activity snapshot (times and exit codes, never commands).
@@ -448,6 +538,9 @@ def stuck(students, helping=(), stuck_minutes=10):
             flag("stalled", "no new milestone for %d min" % (since // 60))
         if idle >= 15 * 60:
             flag("quiet", "no command for %d min" % (idle // 60))
+        deep = (hints or {}).get(user)
+        if deep and idle < 15 * 60:
+            flag("stalled", "asked for the last hint on \"%s\" %d min ago" % (deep["heading"], deep["minutes"]))
         if level:
             out.append({"user": user, "level": level, "why": why, "percent": a.get("percent", 0),
                         "hand": user in helping})
@@ -508,5 +601,7 @@ def current_lab(progress):
     if now:
         cur = {"title": now["title"], "done": [m["title"] for m in now["milestones"] if m["done"]],
                "missing": [{"title": m["title"], "when": m["when"]} for m in now["milestones"] if not m["done"]]}
+    if cur and now:
+        cur["id"] = now.get("id", "")
     return {"labs": labs, "current": cur, "percent": progress["percent"], "complete": progress["complete"],
             "done": progress["done"], "total": progress["total"]}

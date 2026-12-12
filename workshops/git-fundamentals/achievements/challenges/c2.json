@@ -11,7 +11,8 @@
     {
       "verb": "branch_exists",
       "repo": "{user}/challenge-repo",
-      "branch": "case-{user}"
+      "branch": "case-{user}",
+      "label": "The branch case-{user} exists"
     },
     {
       "verb": "answer_names_commit",
@@ -22,7 +23,8 @@
         "branch": "main",
         "path": "config/settings.yaml",
         "text": "{target_line}"
-      }
+      },
+      "label": "answer.txt on that branch names the right commit"
     }
   ],
   "isolation": "read-only investigation of a private repo, one new branch.",

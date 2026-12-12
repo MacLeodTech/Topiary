@@ -124,22 +124,22 @@ structured `verify` assertion mentions `{user}`.
 
 | ID | Title | Joke | Pts | Core | When |
 |---|---|---|---|---|---|
-| l7-interactive | Spring Cleaning | "Rewrote history before anyone saw the mess." | 10 | yes | shell: `git rebase -i` (exit 0) |
-| l7-fixup | Fixer Upper | "Made a fix and told git which commit it belongs to." | 10 | yes | shell: `git commit --fixup` (exit 0) |
+| l7-interactive | Spring Cleaning | "Rewrote history before anyone saw the mess." | 10 | no | shell: `git rebase -i` (exit 0) |
+| l7-fixup | Fixer Upper | "Made a fix and told git which commit it belongs to." | 10 | no | shell: `git commit --fixup` (exit 0) |
 | l7-autosquash | Auto Pilot | "Let git arrange the fixups." | 10 | no | shell: `git rebase -i --autosquash` (exit 0) |
 | l7-orig-head | Rewind | "Undid a rewrite. ORIG_HEAD remembered." | 10 | no | shell: `git reset --hard ORIG_HEAD` (exit 0) |
-| l7-lease | On a Lease | "Forced a push, politely." | 10 | yes | shell: `git push --force-with-lease` (exit 0) |
+| l7-lease | On a Lease | "Forced a push, politely." | 10 | no | shell: `git push --force-with-lease` (exit 0) |
 | l7-stale | Stale Info | "The lease refused. A teammate's work lives." | 10 | no | shell: `git push --force-with-lease` rejected (non-zero exit) |
 
 ## Lab 8: the team toolkit
 
 | ID | Title | Joke | Pts | Core | When |
 |---|---|---|---|---|---|
-| l8-alias | Shortcut | "Typed it once, never again." | 10 | yes | shell: `git config` that sets an `alias.` (exit 0) |
-| l8-worktree | Second Desk | "Two branches, two folders, one repo." | 10 | yes | shell: `git worktree add` (exit 0) |
-| l8-submodule | Repo in a Repo | "Pinned another repo at one exact commit." | 10 | yes | shell: `git submodule add` (exit 0) |
+| l8-alias | Shortcut | "Typed it once, never again." | 10 | no | shell: `git config` that sets an `alias.` (exit 0) |
+| l8-worktree | Second Desk | "Two branches, two folders, one repo." | 10 | no | shell: `git worktree add` (exit 0) |
+| l8-submodule | Repo in a Repo | "Pinned another repo at one exact commit." | 10 | no | shell: `git submodule add` (exit 0) |
 | l8-submodule-update | Fill It In | "Submodule folders do not fill themselves." | 10 | no | shell: `git submodule update` (exit 0) |
-| l8-hook | Gatekeeper | "A script now stands between you and a bad commit." | 10 | yes | shell: makes a hook executable, or sets `core.hooksPath` |
+| l8-hook | Gatekeeper | "A script now stands between you and a bad commit." | 10 | no | shell: makes a hook executable, or sets `core.hooksPath` |
 | l8-shallow | Travelling Light | "Cloned the latest and left the history behind." | 10 | no | shell: `git clone --depth` (exit 0) |
 | l8-sparse | Only What I Need | "Checked out one folder of many." | 10 | no | shell: `git sparse-checkout` (exit 0) |
 | l8-clean | Sweep Up | "Dry run first. Good habit." | 10 | no | shell: `git clean` (exit 0) |
@@ -213,4 +213,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-34 core milestones (340 points) of 53 milestones (530) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1030 points.
+27 core milestones (270 points) of 53 milestones (530) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1030 points.

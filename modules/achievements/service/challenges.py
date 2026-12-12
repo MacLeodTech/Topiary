@@ -158,20 +158,27 @@ class Runner:
             raise NotCheckable(f"{ch['id']} can't be checked yet")
         vals = self.values(ch, user)
         ctx = {"user": user, "seed": seed or {}, "now": self.clock(), "challenge": ch["id"], "step_at": step_at}
+        # Every assertion runs, not just up to the first failure, so a student sees which criteria they
+        # already meet and which not. `message` stays the first failure's (older callers read only that).
+        criteria, first = [], None
         for a in assertions:
             if a.get("verb") not in self.verbs:
                 raise NotCheckable(f"{ch['id']}: no verifier '{a.get('verb')}' in this run")
-            args = fill_args({k: v for k, v in a.items() if k not in ("verb", "restart")}, vals)
+            args = fill_args({k: v for k, v in a.items() if k not in ("verb", "restart", "label")}, vals)
             # Isolation (A20): a check reads only the checking student's own space.
             for repo in repos_in(args):
                 if not repo.startswith(user + "/"):
                     raise NotCheckable(f"{ch['id']}: assertion reads {repo}, not the student's own space")
             fn, _ = self.verbs[a["verb"]]
             passed, message = fn(self.api, args, ctx)
-            if not passed:
+            label = self.render(ch, user, a.get("label") or a["verb"].replace("_", " "))
+            criteria.append({"label": label, "passed": bool(passed), "message": "" if passed else str(message)})
+            if not passed and first is None:
                 # restart (step 2 only): this failure can't be fixed from here, so step 1 starts over
-                return {"passed": False, "message": message, "restart": bool(a.get("restart"))}
-        return {"passed": True, "message": "passed"}
+                first = {"passed": False, "message": message, "restart": bool(a.get("restart"))}
+        if first:
+            return dict(first, criteria=criteria)
+        return {"passed": True, "message": "passed", "criteria": criteria}
 
     # -- seeding -----------------------------------------------------------------------
     def seed(self, ch, user, reset=False):

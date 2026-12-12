@@ -6,7 +6,7 @@
   POST /api/merge      {number}: merge anyway (skips the review; still resolves the roster conflict)
   POST /api/comment    {number, text}
   GET  /api/radar      who looks stuck (needs the achievements service)
-  POST /api/student/{ask,why,hand,inbox,notify,check,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
+  POST /api/student/{ask,why,hand,inbox,notify,check,hint,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
   POST /api/scan       look now
   POST /api/enabled    {on}: pause or resume the bot
 Identity headers count only with X-Gateway-Token (the route is facilitator-gated at Caddy).
@@ -40,6 +40,7 @@ PAGES = {"/": "admin.html", "/admin.js": "admin.js", "/style.css": "style.css"}
 sensei = None
 resolver = None
 index = patterns = answers = desk = None  # support.LabIndex, .Patterns, .Answers, .HelpDesk
+hints = hintdesk = None         # support.HintIndex, support.HintDesk
 achievements = None             # support.Achievements
 STUCK_MINUTES = int(os.environ.get("SENSEI_STUCK_MINUTES", "10") or 10)
 # RV7: no lock spans the whole service. A student's status/review/approve waits only on their own earlier call;
@@ -72,6 +73,34 @@ def why(text):
     m = patterns.match(text) if (patterns and text.strip()) else None
     return {"match": m, "message": "" if m else
             "I don't recognise an error in that output. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
+
+
+def hint(user, body):
+    """`dojo sensei hint [N]`: no number lists the lab's goals that have hints; a number gives the next tier on that goal.
+
+    The lab is the student's current one (from their progress), or `lab` in the request. Each call moves one
+    tier on: a nudge, then the steps, then the exact commands. The tier reached is remembered per student so
+    the facilitator's radar can show who is on a last hint."""
+    ref = str(body.get("ref", "")).strip()[:40]
+    lab_id = str(body.get("lab", "")).strip()[:20]
+    if not lab_id and achievements:
+        prog = achievements.progress(user)
+        cur = support.current_lab(prog)["current"] if prog else None
+        lab_id = (cur or {}).get("id", "")
+    groups = hints.for_lab(lab_id) if hints and lab_id else []
+    if not groups and hints and not lab_id:
+        return {"message": "I can't tell which lab you are on (maybe you have finished every step). Name one: `dojo sensei hint --lab lab3`."}
+    if not groups:
+        return {"message": "I have no hints for %s. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator." % (lab_id or "this lab")}
+    if not ref:
+        return {"lab": lab_id, "goals": [{"n": i + 1, "heading": g["heading"], "goal": g["goal"], "tiers": len(g["tiers"])}
+                                         for i, g in enumerate(groups)]}
+    g = hints.find(ref, lab_id)
+    if not g:
+        return {"message": "There is no goal %r with hints in %s. `dojo sensei hint` lists them." % (ref, lab_id)}
+    tier, t, total, last = hintdesk.next(user, g)
+    return {"lab": lab_id, "heading": g["heading"], "goal": g["goal"], "tier": tier, "tiers": total, "title": t["title"],
+            "markdown": t["body"], "last": last}
 
 
 class Handler(http.server.BaseHTTPRequestHandler):
@@ -118,6 +147,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             wait = body.get("wait", 0)
             wait = min(float(wait), 25.0) if isinstance(wait, (int, float)) else 0.0
             return self._json(200, {"replies": desk.notify(user, surface, wait)})
+        if action == "hint":
+            return self._json(200, hint(user, body))
         if action == "check":
             prog = achievements.progress(user) if achievements else None
             if not prog:
@@ -151,7 +182,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             students = achievements.activity() if achievements else None
             helping = {r["user"] for r in desk.snapshot() if r["status"] == "open"}
             return self._json(200, {"available": students is not None, "minutes": STUCK_MINUTES,
-                                    "students": support.stuck(students or {}, helping, STUCK_MINUTES)})
+                                    "students": support.stuck(students or {}, helping, STUCK_MINUTES,
+                                                              hintdesk.deep() if hintdesk else None)})
         if self.path == "/api/prs":
             return self._json(200, {"prs": sensei.snapshot(), "enabled": sensei.enabled, "repo": sensei.repo,
                                     "watching": WATCHING, "mode": sensei.mode,
@@ -218,10 +250,12 @@ def main():
     if not (admin and password):
         log("no Forgejo admin login: Sensei cannot act")
         sys.exit(1)
-    global WATCHING, resolver, index, patterns, answers, desk, achievements
+    global WATCHING, resolver, index, patterns, answers, desk, achievements, hints, hintdesk
     workshop = os.environ.get("WORKSHOP_DIR", "/opt/workshop")
     lab_dir = os.path.join(workshop, "content", "lab")
     index = support.LabIndex(lab_dir)
+    hints = support.HintIndex(lab_dir)
+    hintdesk = support.HintDesk()
     patterns = support.Patterns.load(lab_dir, [os.path.join(HERE, "patterns", "shared.json"),
                                               os.path.join(workshop, "sensei", "patterns.json")])
     answers = support.Answers.load([os.path.join(workshop, "sensei", "answers.json"),
