@@ -25,11 +25,11 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Git Fundamentals | Engineering & I
 
 Version control for Engineering & IT Operations
 
-**Talk ~30 min · Labs ~65 min (five labs) · wrap-up ~5 min · about 100 min total**
+**Session 1: talk and Labs 1 to 2 · Session 2: recap and Labs 3 to 5**
 
 <!--
 Welcome everyone and cover logistics. The lab runs entirely in the browser, so nobody needs Git or an editor installed.
-Timing: the talk is about 30 minutes (an estimate). The labs add up to about 65 minutes: Lab 1 ~20, Lab 2 ~10, Lab 3 ~8, Lab 4 ~15, Lab 5 ~12. Lab 1 is the core. If the room is short on time, do Lab 1 and pick from the rest. Labs 2 to 5 are independent of each other, and "dojo prep N" catches anyone up.
+This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 opens with a five-minute recap and then Labs 3 to 5. The talk is about 30 minutes and the labs now run longer than the old per-lab estimates because students predict, decide and fix things; time them in a dry run before you promise an end time. Lab 1 is the core. In a short slot, do Lab 1 and pick from the rest. Labs 2 to 5 are independent of each other, and "dojo prep N" catches anyone up.
 -->
 
 ---
@@ -460,7 +460,7 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 
 > Questions before we put hands on keyboards?
 
-<!-- Lab 1 is about 20 minutes and covers everything on this slide. Labs 2 to 5 are shorter and independent, about 45 minutes together. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
+<!-- Lab 1 covers everything on this slide. Labs 2 to 5 are shorter and independent. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
 
 ---
 
@@ -478,6 +478,19 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 > Getting it wrong costs nothing. Skipping the prediction is the only way to waste a lab.
 
 <!-- Say this out loud before the labs start. The usual failure is students pasting the revealed command without trying. Walk the room and ask "what did you expect?" rather than "what did you type?". Lab 5 opens with a conflict BEFORE any explanation: let them struggle for about five minutes. -->
+
+---
+
+## Session 2 opener: what do you remember?
+
+No notes. Talk to the person next to you:
+
+1. Name the four places a change can live between your editor and the shared repo
+2. You edited a file and want it back as it was. Which command, and is it reversible?
+3. You staged the wrong file. How do you unstage it without losing the edit?
+4. Why do we open a pull request instead of pushing to `main`?
+
+<!-- Use this at the start of the second session, for about five minutes. Cold recall after a break is the point: let them struggle, then ask two or three pairs to answer. Gaps here tell you what to revisit before Lab 3. Skip it if you run everything in one sitting. -->
 
 ---
 
@@ -536,12 +549,13 @@ git stash list     # See saved stashes
 | ----------------------------- | ----------------------------- |
 | Uncommitted edit              | `git restore <file>`          |
 | Staged, not committed         | `git restore --staged <file>` |
+| Committed, not pushed         | `git reset HEAD~1`            |
 | Fix your latest local commit  | `git commit --amend`          |
 | Undo an already shared commit | `git revert <commit>`         |
 
 > Once history is pushed and shared, prefer `revert`: it records the undo without rewriting history.
 
-<!-- Matches Labs 2 and 5. Read the table by situation, not by command. The rule of thumb: rewrite only what hasn't left your machine. -->
+<!-- Matches Labs 2 and 5. Read the table by situation, not by command. The rule of thumb: rewrite only what hasn't left your machine. `reset HEAD~1` keeps the edits unstaged; `--hard` throws them away. -->
 
 ---
 
@@ -592,7 +606,7 @@ dist/
 
 ```bash
 git status                    # Inspect current state
-git switch -c <branch>         # Create and enter a branch
+git switch -c <branch>        # Create and enter a branch
 git diff                      # Review unstaged changes
 git add <file>                # Stage selected changes
 git commit -m "<message>"     # Save a snapshot

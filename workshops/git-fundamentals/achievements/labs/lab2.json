@@ -68,6 +68,21 @@
           }
         ]
       }
+    },
+    {
+      "id": "l2-untrack",
+      "title": "Out of Sight, Not Off Disk",
+      "joke": "Stopped tracking the file without deleting it. Surgical.",
+      "core": false,
+      "when": "shell: `git rm --cached` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git rm",
+        "flags": [
+          "--cached"
+        ],
+        "exit": 0
+      }
     }
   ]
 }

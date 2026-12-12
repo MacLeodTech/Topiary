@@ -43,8 +43,6 @@ Set it up with what you already know (a branch off `main` for each side, a diffe
 | `conflict-a` | Senior Engineer |
 | `conflict-b` | Principal Engineer |
 
-**Predict first:** you're on `conflict-b` and run `git merge conflict-a`. Will git finish on its own?
-
 <!-- dojo-reveal: Hint 1: setting it up -->
 
 Both branches start from `main`, so switch back to `main` before you create the second one.
@@ -66,9 +64,11 @@ git add roster/team.yaml
 git commit -m "conflict-b: update Alice's role"
 ```
 
-**Prefer the terminal?** `sed -i 's/role: .*Engineer/role: Senior Engineer/' roster/team.yaml`, then `Principal Engineer` on the second branch.
+**Prefer the terminal?** `sed -i '/Alice Engineer/{n;s/role: .*/role: Senior Engineer/}' roster/team.yaml` (changes only the line after Alice's name), then `Principal Engineer` on the second branch.
 
 <!-- /dojo-reveal -->
+
+**Predict first:** you're on `conflict-b` and run `git merge conflict-a`. Will git finish on its own?
 
 ```sh
 git merge conflict-a
@@ -299,14 +299,14 @@ git branch -D undo-demo
 Your last commit changes a role to a typo, and you pushed it an hour ago. Make that situation yourself, on a throwaway branch of your own repo:
 
 ```sh
-git switch -c undo-fix
-sed -i 's/role: .*Engineer/role: Enginer/' roster/team.yaml
+git switch -c undo-fix-yourname
+sed -i '/Alice Engineer/{n;s/role: .*/role: Software Enginer/}' roster/team.yaml
 git add roster/team.yaml
-git commit -m "Update roles"
-git push -u origin undo-fix
+git commit -m "Update Alice's role"
+git push -u origin undo-fix-yourname
 ```
 
-**Goal:** undo that commit **without rewriting history**, and push the fix. **Done when:** `git log --oneline -3` shows both commits, `roster/team.yaml` has the original roles, and `git status` says the branch is up to date with `origin/undo-fix`.
+**Goal:** undo that commit **without rewriting history**, and push the fix. **Done when:** `git log --oneline -3` shows both commits, `roster/team.yaml` has Alice's original role, and `git status` says the branch is up to date with `origin/undo-fix-yourname`.
 
 Debug it like a problem: **reproduce**, **read** the state, **guess**, **try**, **verify**.
 
@@ -339,8 +339,8 @@ Clean up the branch here and on the server:
 
 ```sh
 git switch main
-git push origin --delete undo-fix
-git branch -D undo-fix
+git push origin --delete undo-fix-yourname
+git branch -D undo-fix-yourname
 ```
 
 ---

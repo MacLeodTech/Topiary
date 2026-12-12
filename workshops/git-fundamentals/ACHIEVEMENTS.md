@@ -64,7 +64,7 @@ structured `verify` assertion mentions `{user}`.
 | l1-prune | Tidy Desk | "Pruned the stale branches. Marie Kondo would nod." | 10 | yes | shell: `git fetch --prune` or `git fetch -p` |
 | l1-cleanup | Deleted Without Regrets | "Safe delete, no drama." | 10 | yes | shell: `git branch -d` (exit 0) |
 | l1-merged | Merged, Baby! | "Someone approved your work. Frame it." | 10 | yes | forgejo: PR merged |
-| l1-rescue | Wrong Branch, Right Fix | "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know." | 10 | yes | shell: `git reset --hard` while on `main` (exit 0) |
+| l1-rescue | Wrong Branch, Right Fix | "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know." | 10 | yes | shell: `git reset --hard` while on `main`, or `git branch -f main` (exit 0) |
 
 ## Lab 2: reviewing and undoing before you commit
 
@@ -73,6 +73,7 @@ structured `verify` assertion mentions `{user}`.
 | l2-restore | The Undo Button | "Ctrl+Z, but it's git." | 10 | yes | shell: `git restore <file>` (exit 0) |
 | l2-unstage | Never Mind | "Staged it, regretted it, unstaged it. Growth." | 10 | yes | shell: `git restore --staged` or `git reset` (exit 0) |
 | l2-ignore | Ignorance Is Bliss | "Some files are better left unseen." | 10 | yes | shell: a command that writes `.gitignore` |
+| l2-untrack | Out of Sight, Not Off Disk | "Stopped tracking the file without deleting it. Surgical." | 10 | no | shell: `git rm --cached` (exit 0) |
 
 ## Lab 3: stashing
 
@@ -80,6 +81,7 @@ structured `verify` assertion mentions `{user}`.
 |---|---|---|---|---|---|
 | l3-stash | Hide the Evidence | "Sweeping uncommitted work under the rug." | 10 | yes | shell: `git stash` (exit 0) |
 | l3-pop | Back From the Dead | "Your edit is back. Nobody noticed it was gone." | 10 | yes | shell: `git stash pop` or `git stash apply` (exit 0) |
+| l3-stash-pick | Pick a Stash | "Two on the shelf and you took the older one by name." | 10 | no | shell: `git stash pop` or `git stash apply` with a `stash@{N}` name (exit 0) |
 
 ## Lab 4: investigating history
 
@@ -89,6 +91,7 @@ structured `verify` assertion mentions `{user}`.
 | l4-show | Crime Scene Investigator | "One commit, every detail." | 10 | yes | shell: `git show` (exit 0) |
 | l4-blame | The Blame Game | "Someone wrote this line. Now you know who." | 10 | yes | shell: `git blame` (exit 0) |
 | l4-compare | Spot the Difference | "Two branches walk into a diff." | 10 | yes | shell: `git diff <a>..<b>` or `git log <a>..<b>` |
+| l4-pickaxe | The Pickaxe | "Searched history for the text itself. Digging pays off." | 10 | no | shell: `git log -S<text>` or `-G<regex>` (exit 0) |
 
 ## Lab 5: merge conflicts and undoing a change
 
@@ -171,4 +174,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-23 core milestones (230 points) of 23 milestones (230) · 8 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 730 points.
+23 core milestones (230 points) of 26 milestones (260) · 8 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 760 points.

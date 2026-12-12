@@ -24,6 +24,9 @@ Every command in the course, and the lab that teaches it. The sections below hav
 | `git stash` / `git stash pop` | Set uncommitted work aside, then bring it back | 3 |
 | `git log` / `git show <commit>` | Browse history / see exactly what one commit changed | 4 |
 | `git blame <file>` | Show who last changed each line, and in which commit | 4 |
+| `git log -S"text"` | Find the commits that added or removed some text | 4 |
+| `git fetch --prune` / `git branch -d <name>` | Forget deleted remote branches / delete a merged local branch | 1 |
+| `git rm --cached <file>` | Stop tracking a file but keep it on disk | 2 |
 | `git merge <branch>` | Combine another branch's commits into the current one | 5 |
 | `git revert <commit>` | Undo a commit by adding a new one (safe once pushed) | 5 |
 | `git reset --soft` / `--hard HEAD~1` | Undo your last *local* commit, keeping or discarding its changes (never after pushing) | 5 |

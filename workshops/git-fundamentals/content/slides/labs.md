@@ -105,8 +105,8 @@ everyone makes once: committing on `main` and moving it to a branch.
 
 - `git status` is your best friend: it always tells you where you are
   and what to do next.
-- Nothing here can break the shared `main` branch: you're always on your
-  own branch, and merges go through a reviewed pull request.
+- Nothing here can break the shared `main` branch: your changes reach it only
+  through a reviewed pull request.
 - Stuck more than a minute or two? Ask the facilitator.
 
 ---

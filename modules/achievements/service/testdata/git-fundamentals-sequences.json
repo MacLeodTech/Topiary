@@ -729,6 +729,20 @@
     "merging_after": false
    },
    "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git rm --cached config.env",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l2-untrack"
+   ]
   }
  ],
  "lab3": [
@@ -819,6 +833,20 @@
     "merging_after": false
    },
    "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "git stash pop stash@{1}",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l3-stash-pick"
+   ]
   }
  ],
  "lab4": [
@@ -948,6 +976,20 @@
    },
    "expect": [
     "f-leak"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git log -S\"timeout\" --format=%h",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l4-pickaxe"
    ]
   }
  ],

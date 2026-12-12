@@ -9,14 +9,20 @@ with the demo bots and the student-reset live pass; the per-lab times below are 
 (`content/lab/README.md`), written before the lab overhaul (labs now ask students to predict, decide and modify), not
 measured against a room. Expect each lab to run longer than before. Do the rehearsal and time it.
 
-## The session at a glance (about 100 minutes)
+## The sessions at a glance (two sessions, about 100 minutes in total, a guess until a dry run)
+
+Decided 2026-12-12: run it as two sittings. The times are the pre-overhaul estimates and will grow, so time both with a stopwatch before promising an end time.
 
 | Block | Minutes | What |
 | ----- | ------- | ---- |
-| Talk | ~30 (the *These labs ask you to think* slide closes it) | Why version control, the everyday workflow, pull requests. *A guess until a dry run.* |
+| **Session 1** Talk | ~30 (the *These labs ask you to think* slide closes it) | Why version control, the everyday workflow, pull requests. |
 | Lab 1 | ~20 | The core workflow: clone → branch → edit → commit → push → PR. Adds themselves to `roster/team.yaml`. Step 9 is a short drill: commit on `main` by mistake, move the commit to a branch, reset `main` |
-| Labs 2-5 | ~45 | 10 + 8 + 15 + 12. Reviewing/undoing, stashing, history (log/blame/show/-S on the `lab-history` practice repo), merge conflicts |
-| Recap | ~5-10 | The deck's *Before you go: recall and transfer* slide: three recall questions and the leaked-key transfer question; take two or three answers aloud. Then what surprised them (usual: rebase vs merge, what a PR really is) |
+| Lab 2 | ~10 | Reviewing and undoing before you commit: restore, unstage, `.gitignore`, and the secret that wouldn't ignore |
+| **Session 2** Recap | ~5 | The deck's *Session 2 opener* slide: four cold-recall questions in pairs. Gaps tell you what to revisit |
+| Labs 3-5 | ~35 | 8 + 15 + 12. Stashing, history (log/blame/show/-S on the `lab-history` practice repo), merge conflicts and undoing a pushed change |
+| Close | ~5-10 | The deck's *Before you go: recall and transfer* slide: three recall questions and the leaked-key transfer question; take two or three answers aloud. Then what surprised them (usual: rebase vs merge, what a PR really is) |
+
+If the room does everything in one sitting, skip the *Session 2 opener* slide. Anyone who missed a lab runs `dojo prep N` for the lab they start at; labs 2 to 5 do not depend on Lab 1's commit.
 
 **Every lab is mandatory and they build in order** (Lab 1 first, then 2-5 go deeper each). In a shorter
 slot, Lab 1 alone is the whole everyday workflow; drop from Lab 5 back. In a hard 60-minute slot, Lab 1

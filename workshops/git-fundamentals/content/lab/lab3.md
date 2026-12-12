@@ -226,9 +226,9 @@ Pop or reset between tries so you start from the same edit. Then write one line:
 - **WIP commit or branch** when the work should survive a lost terminal, be shared, or sit for more than a day. A stash is local and easy to forget.
 - Never leave a stash for a week. Nobody sees it and nothing reminds you.
 
-Clean up if you tried the other two: `git switch stash-demo`, `git reset HEAD~1` for a WIP commit, and `git branch -D wip` for the branch.
-
 <!-- /dojo-reveal -->
+
+**Clean up if you tried the other two** (do this before step 6): `git switch stash-demo`, then `git reset HEAD~1` to undo a WIP commit, and `git branch -D wip` to drop the branch.
 
 ---
 
@@ -330,7 +330,7 @@ git status
 
 <!-- /dojo-reveal -->
 
-The first edit was stashed first, so it sits at `stash@{1}`. The newest is always `stash@{0}`. Pop the other one too, then `git restore README.md roster/team.yaml` to clear both edits.
+The newest stash is always `stash@{0}`. Pop the other one too, then `git restore README.md roster/team.yaml` to clear both edits.
 
 ---
 
@@ -400,7 +400,7 @@ git status
 | `No local changes to save` | Nothing tracked was modified. A new untracked file needs `git stash -u`. |
 | `CONFLICT (content): Merge conflict in roster/team.yaml` after `pop` | The entry is **kept**. Resolve the markers, then `git stash drop`. |
 | `error: could not restore untracked files from stash` | A file with that name already exists. Move it away, then pop again. |
-| `git stash list` is empty and your edit is gone | You ran `pop` or `drop` already. Look in `git reflog`, or check `git stash list` before you pop. |
+| `git stash list` is empty and your edit is gone | You ran `pop` or `drop` already, and it is gone from the list. Check `git stash list` before you pop. A dropped stash can sometimes be recovered with `git fsck --unreachable`, which is a job for the facilitator. |
 
 ---
 

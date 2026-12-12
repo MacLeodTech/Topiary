@@ -212,13 +212,13 @@ step_lab5_conflict() {
 
   run_cmd "git switch main"
   run_cmd "git switch -C '$a'"
-  run_cmd "sed -i 's/role: .*Engineer/role: Senior Engineer/' roster/team.yaml 2>/dev/null || echo '  role: Senior Engineer' >> roster/team.yaml"
+  run_cmd "sed -i '/Alice/{n;s/role: .*/role: Senior Engineer/}' roster/team.yaml 2>/dev/null || echo '  role: Senior Engineer' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'conflict-a: update role'"
 
   run_cmd "git switch main"
   run_cmd "git switch -C '$b'"
-  run_cmd "sed -i 's/role: .*Engineer/role: Principal Engineer/' roster/team.yaml 2>/dev/null || echo '  role: Principal Engineer' >> roster/team.yaml"
+  run_cmd "sed -i '/Alice/{n;s/role: .*/role: Principal Engineer/}' roster/team.yaml 2>/dev/null || echo '  role: Principal Engineer' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'conflict-b: update role'"
 
@@ -264,7 +264,7 @@ step_lab5_undo() {
 
   # Break-fix: a pushed typo commit, undone with revert and a plain push.
   run_cmd "git switch -C '$fix'"
-  run_cmd "sed -i 's/role: .*Engineer/role: Enginer/' roster/team.yaml"
+  run_cmd "sed -i '/Alice/{n;s/role: .*/role: Enginer/}' roster/team.yaml"
   run_cmd "git add roster/team.yaml"
   run_cmd "git commit -m 'Update roles'"
   run_cmd "git push -u origin '$fix'" || return 1

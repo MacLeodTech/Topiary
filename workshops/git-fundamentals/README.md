@@ -1,6 +1,6 @@
 # Git Fundamentals: Session 1
 
-A lunch-and-learn of about 100 minutes (a 30-minute talk, about 65 minutes of labs and a short wrap-up): version control fundamentals + a hands-on lab,
+A two-session lunch-and-learn (session 1: a talk and Labs 1 to 2; session 2: a recap and Labs 3 to 5): version control fundamentals + hands-on labs,
 for engineering and IT operations staff with mixed git experience.
 
 ## Two delivery modes

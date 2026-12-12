@@ -4,7 +4,7 @@
 
 **Skills you build:** clone · branch · read your own diff · stage and commit · push with upstream · clean up after a merge
 
-**Level:** L1 (worked steps with predictions). Step 9 is L2: a goal with hints instead of a script.
+**Level:** L1 (worked steps with predictions). Steps 7 to 9 are L2: goals with hints instead of a script.
 
 > **Starting here?** Lab 1 starts from nothing, so there is nothing to prepare. Do the warm-up and begin at step 1.
 
@@ -64,7 +64,7 @@ Later labs say "your turn" and leave more and more of the command to you. The [c
 
 ### 1. Clone the sample repo
 
-`git clone` downloads the whole repository (every commit, every branch) to your machine. You get a full local copy, so you need the network only to share work, not to look at history or make commits.
+`git clone` downloads the whole repository (every commit, every branch) to your machine. You get a full local copy.
 
 ```text
 git clone <url>
@@ -223,7 +223,7 @@ After `git commit`, where does your commit exist?
 
 ### 6. Push
 
-Everything so far has been local: nobody else can see your branch or your commit. `git push` sends them to the shared server. Your branch exists only on your machine, so git has nowhere to send it yet.
+Everything so far has been local: nobody else can see your branch or your commit. `git push` sends them to the shared server.
 
 ```text
 git push -u origin <branch>
@@ -280,8 +280,6 @@ Base `main`, compare `add-yourname`, give it a title, **Create pull request**. S
 ### 8. Clean up after the merge
 
 **Goal:** get your clone matching the server again and delete the branch that has done its job. **Done when:** you're on `main` with your change in it, `git branch` lists only `main`, and `git branch -a` no longer shows `origin/add-yourname`.
-
-Three things are out of date: the branch you're on, git's memory of the server's branches, and your own local branch.
 
 <!-- dojo-reveal: Hint 1: a nudge -->
 

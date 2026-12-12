@@ -6,7 +6,7 @@
 
 **Level:** L1 for each new command, then the case is mostly your own (hints sit under each question). The branch comparison is L2.
 
-> **Starting here?** Run `dojo prep 4`. It builds the practice repo below, and it's safe to run even if you did the earlier labs.
+> **Starting here?** Run `dojo prep 4`. It builds the practice repo below by running `lab-history` for you, and it's safe to run even if you did the earlier labs.
 
 > **Fast lane.** Know `log`, `blame` and `-S`? Open the case file and answer the five questions without the hints. When `dojo sensei check` shows *Log*, *Show* and *Blame* as earned, jump to [Decide: which command?](#decide-which-command).
 
@@ -32,7 +32,7 @@ From Lab 3, no notes. Answers are below.
 
 ## The case
 
-The shared sample repo has only a couple of commits, which isn't much to investigate. This command builds a practice repo in your terminal instead. It's yours alone and is never pushed:
+The shared sample repo has no history worth investigating. This command builds a practice repo in your terminal instead. It's yours alone and is never pushed:
 
 ```sh
 lab-history
@@ -225,7 +225,7 @@ cat config/app.yaml
 
 **Predict first:** the file looks clean. Is the secret gone from the repo?
 
-Azure client secrets look like `abc8Q~...`, and this one started with `Dkx8Q~`. Find the commit that added it and the one that removed it.
+Azure client secrets contain a `Q~` marker. Find the commit that added it and the one that removed it.
 
 <!-- dojo-reveal: Hint 1: a nudge -->
 
@@ -274,7 +274,7 @@ Read the finding: the rule that matched, the file and line, and the commit and a
 
 ### Ticket question 5: who has made the most commits?
 
-**Predict first:** in `git log --oneline --graph`, Alice's name is on both merges. Does that change who "wins"?
+**Predict first:** look at who made the merge commits in `git log --oneline --graph`. Does a merge commit count as work?
 
 ```sh
 git shortlog -sn --no-merges

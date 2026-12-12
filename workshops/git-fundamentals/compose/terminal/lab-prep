@@ -11,7 +11,7 @@
 #         Nothing else carries over: Lab 1 ends on main with its branch deleted,
 #         and labs 3-5 each make (and delete) their own throwaway branches.
 #         No later lab needs Lab 1's commit, push or pull request.
-#   4     ~/lab/history-repo, built by `lab-history` (Lab 4 "Set up your practice history"; the whole lab runs there)
+#   4     ~/lab/history-repo, built by `lab-history` (Lab 4 "The case"; the whole lab runs there)
 set -euo pipefail
 . /usr/local/lib/dojo/lab-prep-lib.sh
 

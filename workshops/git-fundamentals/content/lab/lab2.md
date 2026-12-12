@@ -264,7 +264,7 @@ The file is called `.gitignore`, one pattern per line. `*` is a wildcard.
 
 <!-- dojo-reveal: Hint 3: the exact steps -->
 
-Create `.gitignore` in the repo root with the line `*.log` in your editor, or from the terminal:
+Create `.gitignore` in the repo root with the line `*.log`, from the terminal:
 
 ```sh
 echo "*.log" >> .gitignore

@@ -82,6 +82,20 @@ class Support(unittest.TestCase):
         self.assertIsNone(a.find("kubernetes ingress controller"))
         self.assertIsNone(a.find("what is a CNAME record"))
 
+    def test_git_fundamentals_answers_route_the_questions_its_labs_invite(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        a = support.Answers.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "answers.json"),
+                                  os.path.join(here, "answers", "shared.json")])
+        for q, want in [("how do I undo my last commit", "which-undo"), ("how do I undo a pushed change", "undo-pushed"),
+                        ("difference between stash pop and apply", "stash"), ("I committed on main by mistake", "wrong-branch"),
+                        ("how do I hide a file from git", "ignore"), ("who changed this line", "history"),
+                        ("how do I compare two branches", "compare"), ("what does git switch do", "switch-restore")]:
+            self.assertEqual((a.find(q) or {}).get("id"), want, q)
+        for e in a.items:  # every pointer must name a real heading in a real lab
+            if e.get("where"):
+                idx = support.LabIndex(os.path.join(here, "..", "..", "workshops", "git-fundamentals", "content", "lab"))
+                self.assertTrue(any(s["file"] == e["where"] and s["heading"] == e["section"] for s in idx.sections), e["id"])
+
     def test_workshop_answer_replaces_a_shared_one_with_the_same_id(self):
         a = support.Answers([{"id": "x", "match": ["foo"], "markdown": "workshop"},
                              {"id": "x", "match": ["foo"], "markdown": "shared"}, {"id": "bad", "match": ["("], "markdown": "m"}])

@@ -109,7 +109,7 @@ clone → branch → edit → status/diff → add → commit → push → pull r
 | Stage | `git add <file>` | Mark exactly which changes go into the next commit. |
 | Commit | `git commit -m "..."` | Save a snapshot of the staged changes, with a message explaining why. |
 | Push | `git push` | Upload your commits to the shared Forgejo server. |
-| Pull request | *(in Forgejo)* | Ask a teammate (here, the facilitator) to review before merging. |
+| Pull request | *(in Forgejo)* | Ask a teammate (here, the Sensei bot) to review before merging. |
 | Clean up | `git fetch --prune`, `git branch -d <name>` | Once merged, drop the stale remote-tracking branch and your local branch. |
 
 Lab 1 walks through every step of this loop once, in order. Once it clicks, the rest of the labs are about the "escape hatches", meaning what to do when you need to switch context, made a mistake, or need to understand history.
@@ -119,7 +119,7 @@ Lab 1 walks through every step of this loop once, in order. Once it clicks, the 
 ## Getting unstuck
 
 - `git status` is your best friend: it always tells you where you are and what to do next.
-- Nothing in these labs can break the shared `main` branch. You're always working on your own branch, and merges into `main` go through a pull request the facilitator reviews.
+- Nothing in these labs can break the shared `main` branch. Your changes reach `main` only through a pull request, and the one place you work on `main` directly is a local drill.
 - If a command errors and you're not sure why, read the error message out loud. Git's error messages usually say exactly what to do next (e.g. "use `git pull` before pushing again").
 - Stuck for more than a minute or two? Ask the facilitator. That's what they're walking the room for.
 

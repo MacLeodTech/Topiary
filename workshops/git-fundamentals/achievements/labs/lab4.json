@@ -51,6 +51,19 @@
         "regex": "\\S\\.\\.\\.?\\S",
         "exit": 0
       }
+    },
+    {
+      "id": "l4-pickaxe",
+      "title": "The Pickaxe",
+      "joke": "Searched history for the text itself. Digging pays off.",
+      "core": false,
+      "when": "shell: `git log -S<text>` or `-G<regex>` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git log",
+        "regex": "(^| )-[SG]",
+        "exit": 0
+      }
     }
   ]
 }
