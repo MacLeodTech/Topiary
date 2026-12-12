@@ -268,6 +268,22 @@ Plan and spike results: [`docs/plans/SRX-MIST-PLAN.md`](docs/plans/SRX-MIST-PLAN
 | 6.3.6 | netlab capstone record | S | The capstone verifies from the checker's in-memory record, so a checker restart means students re-run their checks |
 | 6.3.7 | netlab class ceiling (NETLAB-PLAN s9) | M | Rootless podman cannot hold a 240-container class (`kernel.keys.maxkeys` 200 per uid; stopped at 196): document the ceiling and size classes to it |
 
+### 6.5 Lab overhaul (`docs/plans/LAB-OVERHAUL-PLAN.md`)
+
+Rewrite the labs so students think at each step instead of copy/pasting. Research: `docs/workshop-best-practices.md`.
+Pilot on git-fundamentals; quality first, timing decided after (LO-D2); content before tooling (LO-D3).
+
+| # | Work | Effort | Description |
+|---|---|---|---|
+| LO0 | Branch | S | `feat/lab-overhaul` from `main`; carry over the research doc, its `docs/README.md` link and the plan (uncommitted on the paused AC branch) |
+| LO1 | Pattern render spike **[stack]** | S | Sample lab with every block; check the lab reader and sensei parsing with Playwright; `./dojo stop` after |
+| LO2 | Lab design contract **[you: review]** | S | New section in `docs/authoring.md` plus a rebuilt `workshops/assets/template/content/lab/lab1.md` |
+| LO3 | git-fundamentals design sheets **[you: review]** | M | One page per lab in `docs/plans/lab-overhaul/git-fundamentals.md`; the gate before any rewrite |
+| LO4 | Rewrite git-fundamentals labs 1-5 **[stack]** | L | One lab per commit; lab, milestones, bots, lab-prep, sensei tables; `--test 2 --fast` per lab |
+| LO5 | Slides, cheat-sheet, FACILITATOR | M | Split the deck into blocks between labs, add the struggle-first opener and the recall slide; overflow sweep |
+| LO6 | Student walk-through **[you]** | S | Beginner and fast-lane passes in a browser |
+| LO7 | Retro, timing decision, next-workshop order **[you: decision]** | S | Then one row per workshop, and Pass 2 tooling (plan step 8) |
+
 ### 6.4 On hold
 
 | ID | Work | Effort | Description |

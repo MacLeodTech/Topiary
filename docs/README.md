@@ -19,7 +19,7 @@ stay as the detailed references; these pages organise the whole picture and link
 | **A student** | [Student guide](student-guide.md), then your workshop's lab guide (it opens from the landing page) |
 | **A facilitator running a class** | [Concepts](concepts.md), [Facilitator guide](facilitator-guide.md), [CLI reference](cli-reference.md), [Operations and troubleshooting](operations.md), your workshop's own `FACILITATOR.md` |
 | **Standing up the platform** (first install, a VM, a home lab) | [Configuration](configuration.md), [CLI reference](cli-reference.md), [Operations](operations.md) |
-| **An author writing a workshop or module** | [Concepts](concepts.md), [Architecture](architecture.md), [Authoring guide](authoring.md), [Modules](modules.md), [Workshop catalog](workshops.md) |
+| **An author writing a workshop or module** | [Concepts](concepts.md), [Architecture](architecture.md), [Authoring guide](authoring.md), [Workshop best practices](workshop-best-practices.md), [Modules](modules.md), [Workshop catalog](workshops.md) |
 | **A contributor changing the engine** | [Architecture](architecture.md), [Data flows](data-flows.md), [Security model](security.md), [Development guide](development.md) |
 | **Reviewing the security posture** | [Security model](security.md), then [Architecture](architecture.md) |
 
@@ -39,6 +39,7 @@ stay as the detailed references; these pages organise the whole picture and link
 | [Workshop catalog](workshops.md) | The learning path, each workshop's labs, services and data flow, and the CTF series |
 | [Modules](modules.md) | The reusable building blocks (runner pool, Dojo Cloud, OpenBao, DNS gate, Sensei, achievements, CTF range...) |
 | [Authoring guide](authoring.md) | Creating a workshop pack or a module, the `extensions.json` manifest, lab-writing conventions, bots, tests |
+| [Workshop best practices](workshop-best-practices.md) | The learning-science research behind good labs (fading support, prediction, recall, feedback and hints), a lab design checklist, and how Topiary measures up |
 | [Development guide](development.md) | Repo layout, running the test suites, CI, git workflow and the project rules |
 
 ## Existing documents these pages build on

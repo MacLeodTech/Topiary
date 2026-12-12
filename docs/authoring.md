@@ -73,6 +73,11 @@ file declares it; this trips people up.
 
 ### Labs (`content/lab/labN.md`)
 
+> **Lab design is being overhauled.** The research on what makes a lab teach is in
+> [Workshop best practices](workshop-best-practices.md); the rollout plan, and the lab pattern a new lab should
+> follow, is [`plans/LAB-OVERHAUL-PLAN.md`](plans/LAB-OVERHAUL-PLAN.md). A full "Lab design contract" section
+> replaces this note once the plan's step 2 is done.
+
 - Each lab is self-contained, with a goal, numbered steps, expected output, checkpoints, and a **"You see | Cause / fix"**
   table whose first cell is the backticked message (Sensei's `why` derives its error table from these).
 - **Always tag code fences with a language** (`bash`, `sh`, `hcl`, `yaml`, `text` for output). The lab reader uses
