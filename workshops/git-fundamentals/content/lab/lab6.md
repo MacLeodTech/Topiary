@@ -494,7 +494,7 @@ git status
 | `You are currently rebasing` in `git status` | A rebase is paused. Finish with `git rebase --continue` or back out with `git rebase --abort`. |
 | `The previous cherry-pick is now empty` | The change is already on this branch. Skip it with `git cherry-pick --skip`. |
 | `error: could not apply <hash>... <message>` | The cherry-pick or rebase hit a conflict. Resolve it like Lab 5, then `git add` and `--continue`. |
-| `Updates were rejected because the tip of your current branch is behind` after a rebase | You rewrote commits that were already pushed. If nobody else uses the branch, `git push --force-with-lease`. Otherwise merge instead. |
+| `Updates were rejected because the tip of your current branch is behind` after a rebase | You rewrote commits that were already pushed. If nobody else uses the branch, `git push --force-with-lease` (Lab 7). Otherwise merge instead. |
 
 ---
 
@@ -516,6 +516,6 @@ Write three lines, in the chat or on paper:
 
 <!-- /dojo-reveal -->
 
-**Bonus:** squash your last few commits into one with `git rebase -i HEAD~3` (change `pick` to `squash` on the later ones), or force a merge commit even when a fast-forward is possible with `git merge --no-ff <branch>`.
+**Bonus:** force a merge commit even when a fast-forward is possible with `git merge --no-ff <branch>`.
 
-**Next:** back to the [README](README.md) for the quick reference, or the [cheat sheet](cheat-sheet.md).
+**Next:** [lab7.md](lab7.md): tidy a branch with `git rebase -i` and push the rewrite safely with `--force-with-lease`. Or back to the [README](README.md) for the quick reference.

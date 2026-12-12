@@ -27,6 +27,14 @@
     {
       "id": "lab6",
       "title": "how branches combine"
+    },
+    {
+      "id": "lab7",
+      "title": "tidying history and pushing it safely"
+    },
+    {
+      "id": "lab8",
+      "title": "the team toolkit"
     }
   ],
   "require_match": true

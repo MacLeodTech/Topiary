@@ -1,0 +1,113 @@
+{
+  "milestones": [
+    {
+      "id": "l8-alias",
+      "title": "Shortcut",
+      "joke": "Typed it once, never again.",
+      "core": true,
+      "when": "shell: `git config` that sets an `alias.` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git config",
+        "regex": "(^| )alias\\.\\S+",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-worktree",
+      "title": "Second Desk",
+      "joke": "Two branches, two folders, one repo.",
+      "core": true,
+      "when": "shell: `git worktree add` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git worktree add",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-submodule",
+      "title": "Repo in a Repo",
+      "joke": "Pinned another repo at one exact commit.",
+      "core": true,
+      "when": "shell: `git submodule add` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git submodule add",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-submodule-update",
+      "title": "Fill It In",
+      "joke": "Submodule folders do not fill themselves.",
+      "core": false,
+      "when": "shell: `git submodule update` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git submodule update",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-hook",
+      "title": "Gatekeeper",
+      "joke": "A script now stands between you and a bad commit.",
+      "core": true,
+      "when": "shell: makes a hook executable, or sets `core.hooksPath`",
+      "match": {
+        "any": [
+          {
+            "source": "shell",
+            "cmd": "chmod",
+            "regex": "hooks/(pre-commit|commit-msg|pre-push)",
+            "exit": 0
+          },
+          {
+            "source": "shell",
+            "cmd": "git config",
+            "regex": "(^| )core\\.hooksPath( |$)",
+            "exit": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "l8-shallow",
+      "title": "Travelling Light",
+      "joke": "Cloned the latest and left the history behind.",
+      "core": false,
+      "when": "shell: `git clone --depth` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git clone",
+        "regex": "(^| )--depth( |=)",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-sparse",
+      "title": "Only What I Need",
+      "joke": "Checked out one folder of many.",
+      "core": false,
+      "when": "shell: `git sparse-checkout` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git sparse-checkout",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l8-clean",
+      "title": "Sweep Up",
+      "joke": "Dry run first. Good habit.",
+      "core": false,
+      "when": "shell: `git clean` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git clean",
+        "exit": 0
+      }
+    }
+  ]
+}

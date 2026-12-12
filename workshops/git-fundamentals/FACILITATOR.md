@@ -9,9 +9,9 @@ with the demo bots and the student-reset live pass; the per-lab times below are 
 (`content/lab/README.md`), written before the lab overhaul (labs now ask students to predict, decide and modify), not
 measured against a room. Expect each lab to run longer than before. Do the rehearsal and time it.
 
-## The sessions at a glance (two sessions, about 130 minutes in total, a guess until a dry run)
+## The sessions at a glance (two sessions, about 180 minutes for Labs 1-6, plus about 50 for the optional Labs 7-8; all guesses until a dry run)
 
-Decided 2026-12-12: run it as two sittings. The times are guesses (pre-overhaul estimates, plus the Lab 6 and extra-step material added in the coverage pass), so time both with a stopwatch before promising an end time. If session 2 runs long, Lab 6 is the one to move to a short third slot: it reads on its own after Lab 5.
+Decided 2026-12-12: run it as two sittings. The times are guesses (pre-overhaul estimates, plus the Lab 6, Lab 7, Lab 8 and reflog material added in the coverage pass), so time both with a stopwatch before promising an end time. Labs 7 and 8 are optional: run them as a third slot, or let students do them self-paced. If session 2 runs long, move Lab 6 to that slot as well; it reads on its own after Lab 5.
 
 | Block | Minutes | What |
 | ----- | ------- | ---- |
@@ -19,12 +19,13 @@ Decided 2026-12-12: run it as two sittings. The times are guesses (pre-overhaul 
 | Lab 1 | ~25 | The core workflow: clone → branch → edit → commit → push → PR. Adds themselves to `roster/team.yaml`. Step 9 is a short drill: commit on `main` by mistake, move the commit to a branch, reset `main`. Ends with *Inside a commit* and a short section on `git config`, `git init` and `git remote` for their own machines |
 | Lab 2 | ~16 | Reviewing and undoing before you commit: restore, unstage, `git add -p`, `commit --amend`, `.gitignore`, and the secret that wouldn't ignore |
 | **Session 2** Recap | ~5 | The deck's *Session 2 opener* slide: four cold-recall questions in pairs. Gaps tell you what to revisit |
-| Labs 3-6 | ~75 | 8 + 25 + 12 + 20. Stashing; history (log/blame/show/-S on the `lab-history` practice repo, plus tags, detached HEAD and `bisect`); merge conflicts and undoing a pushed change; how branches combine (fast-forward, merge commit, rebase, cherry-pick, and what `pull` really does) |
+| Labs 3-6 | ~75 | 8 + 25 + 20 + 20 (guesses). Stashing; history (log/blame/show/-S on the `lab-history` practice repo, plus tags, detached HEAD and `bisect`); merge conflicts, undoing a pushed change and finding a lost commit with `reflog`; how branches combine (fast-forward, merge commit, rebase, cherry-pick, and what `pull` really does) |
+| Labs 7-8 (optional) | ~50 | 25 + 25. Lab 7: tidy history with `rebase -i`, `--fixup`/`--autosquash`, `ORIG_HEAD`, and `--force-with-lease` against a teammate clone. Lab 8: a tour of alias, `worktree`, `submodule`, a pre-commit hook, shallow and sparse clones, `git clean`. Labs 3-8 together are about 125 minutes, too long for one sitting: use a third slot or self-paced |
 | Close | ~5-10 | The deck's *Before you go: recall and transfer* slide: three recall questions and the leaked-key transfer question; take two or three answers aloud. Then what surprised them (usual: rebase vs merge, what a PR really is, that `pull` is two commands) |
 
-If the room does everything in one sitting, skip the *Session 2 opener* slide. Anyone who missed a lab runs `dojo prep N` for the lab they start at; labs 2 to 6 do not depend on Lab 1's commit.
+If the room does everything in one sitting, skip the *Session 2 opener* slide. Anyone who missed a lab runs `dojo prep N` for the lab they start at; labs 2 to 8 do not depend on Lab 1's commit.
 
-**Every lab is mandatory and they build in order** (Lab 1 first, then 2-6 go deeper each). In a shorter
+**Every lab is mandatory and they build in order** (Lab 1 first, then 2-6 go deeper each; 7-8 are optional). In a shorter
 slot, Lab 1 alone is the whole everyday workflow; drop from Lab 6 back. In a hard 60-minute slot, Lab 1
 step 9 (the wrong-branch drill) is the one piece to cut. Nothing later depends on it, and the recipe is
 in the cheat sheet under **Committed on the wrong branch** for them to read afterwards. Cutting it costs

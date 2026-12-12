@@ -1,0 +1,92 @@
+{
+  "milestones": [
+    {
+      "id": "l7-interactive",
+      "title": "Spring Cleaning",
+      "joke": "Rewrote history before anyone saw the mess.",
+      "core": true,
+      "when": "shell: `git rebase -i` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git rebase",
+        "regex": "(^| )(-i|--interactive)( |$)",
+        "flags_none": [
+          "--abort",
+          "--quit",
+          "--continue",
+          "--skip"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l7-fixup",
+      "title": "Fixer Upper",
+      "joke": "Made a fix and told git which commit it belongs to.",
+      "core": true,
+      "when": "shell: `git commit --fixup` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git commit",
+        "regex": "(^| )--fixup(=| )",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l7-autosquash",
+      "title": "Auto Pilot",
+      "joke": "Let git arrange the fixups.",
+      "core": false,
+      "when": "shell: `git rebase -i --autosquash` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git rebase",
+        "regex": "(^| )--autosquash( |$)",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l7-orig-head",
+      "title": "Rewind",
+      "joke": "Undid a rewrite. ORIG_HEAD remembered.",
+      "core": false,
+      "when": "shell: `git reset --hard ORIG_HEAD` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git reset",
+        "regex": "(^| )ORIG_HEAD( |$)",
+        "exit": 0
+      }
+    },
+    {
+      "id": "l7-lease",
+      "title": "On a Lease",
+      "joke": "Forced a push, politely.",
+      "core": true,
+      "when": "shell: `git push --force-with-lease` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git push",
+        "flags": [
+          "--force-with-lease"
+        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l7-stale",
+      "title": "Stale Info",
+      "joke": "The lease refused. A teammate's work lives.",
+      "core": false,
+      "when": "shell: `git push --force-with-lease` rejected (non-zero exit)",
+      "match": {
+        "source": "shell",
+        "cmd": "git push",
+        "flags": [
+          "--force-with-lease"
+        ],
+        "exit": "nonzero"
+      }
+    }
+  ]
+}

@@ -25,11 +25,11 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Git Fundamentals | Engineering & I
 
 Version control for Engineering & IT Operations
 
-**Session 1: talk and Labs 1 to 2 · Session 2: recap and Labs 3 to 6**
+**Session 1: talk and Labs 1 to 2 · Session 2: recap and Labs 3 to 8**
 
 <!--
 Welcome everyone and cover logistics. The lab runs entirely in the browser, so nobody needs Git or an editor installed.
-This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 opens with a five-minute recap and then Labs 3 to 6. The talk is about 30 minutes and the labs now run longer than the old per-lab estimates because students predict, decide and fix things; time them in a dry run before you promise an end time. Lab 1 is the core. In a short slot, do Lab 1 and pick from the rest. Labs 2 to 6 are independent of each other, and "dojo prep N" catches anyone up.
+This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 opens with a five-minute recap and then Labs 3 to 8. The talk is about 30 minutes and the labs now run longer than the old per-lab estimates because students predict, decide and fix things; time them in a dry run before you promise an end time. Lab 1 is the core. In a short slot, do Lab 1 and pick from the rest. Labs 2 to 8 are independent of each other, and "dojo prep N" catches anyone up. Labs 7 and 8 are optional: use a third slot or let people do them at their own pace.
 -->
 
 ---
@@ -40,7 +40,7 @@ This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 op
 2. **Part 2:** What Git is, and the words teams use for it
 3. **Part 3:** The everyday workflow
 4. **Part 4:** Hands-on practice
-5. Appendix: stash, undo, history, tags, `.gitignore` (reference, if time allows)
+5. Appendix: stash, undo, reflog, history, tags, rebase -i, team toolkit, `.gitignore` (reference, if time allows)
 
 > The goal: understand what Git is doing, then do it yourself.
 
@@ -539,7 +539,7 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 
 > Questions before we put hands on keyboards?
 
-<!-- Lab 1 covers everything on this slide. Labs 2 to 6 are shorter and independent. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
+<!-- Lab 1 covers everything on this slide. Labs 2 to 8 are shorter and independent; Labs 7 and 8 are optional. Tell people where to find the facilitator, and that stuck for more than a couple of minutes means ask. -->
 
 ---
 
@@ -579,9 +579,9 @@ Close the tab. Without looking, answer:
 
 1. Where does your work live after `git add`? After `git commit`? After `git push`?
 2. A commit is already pushed and wrong. Which undo, and why not the other?
-3. You must switch branches mid-edit. Which of the three options would you pick today, and why?
-
-4. Your branch and the server's branch both have new commits. What does `git pull` do, and what are your two choices?
+3. Switching branches mid-edit: stash, WIP commit or branch? Why?
+4. Both your branch and the server's have new commits. What does `git pull` do?
+5. You rebased a pushed branch. Why is `git push` rejected, and which force?
 
 **Transfer:** a teammate committed an API key and pushed it. What do you do first, and what do you tell them?
 
@@ -731,16 +731,84 @@ git bisect reset
 
 ---
 
+## Lost a commit? `git reflog`
+
+```bash
+git reflog                    # every place HEAD has been, newest first
+git show HEAD@{1}             # where HEAD was one move ago
+git switch -c rescued HEAD@{1}  # give that commit a branch again
+```
+
+After a `reset --hard` or a deleted branch the commits are **not gone**: only the label moved. The reflog is local and expires (about 90 days).
+
+<!-- Matches Lab 5. Say it before anyone panics: "git reflog first, then decide". It only covers your own machine, so it cannot rescue what was never committed. -->
+
+---
+
+## Tidy history: `git rebase -i`
+
+| Verb | What it does to that commit |
+| --- | --- |
+| `pick` | keep it as it is |
+| `reword` | keep it, change the message |
+| `squash` / `fixup` | fold it into the one above (`fixup` drops its message) |
+| `drop` | delete it |
+| `edit` | stop here so you can change it |
+
+```bash
+git commit --fixup <hash>           # mark a fix for an earlier commit
+git rebase -i --autosquash main     # git orders the fixups for you
+git reset --hard ORIG_HEAD          # changed your mind? back to before
+```
+
+<!-- Matches Lab 7. Same rule as any rebase: only commits nobody else has pulled. ORIG_HEAD is where HEAD was before the rebase started, so it is the undo button. -->
+
+---
+
+## Share a rewrite safely
+
+After a rebase or amend, a plain `git push` is rejected: your history and the server's have diverged on purpose.
+
+```bash
+git push --force-with-lease     # only if the server is still what I last saw
+git push --force                # overwrites whatever is there. Avoid.
+```
+
+The **lease** fails if a teammate pushed since your last fetch, so you cannot silently erase their work.
+
+> Force-push only branches that are yours alone. Never `main`.
+
+<!-- Matches Lab 7, which makes the lease fail on purpose with a teammate clone. If the lease refuses, fetch and look at what they added before you try again. -->
+
+---
+
+## The team toolkit
+
+```bash
+git worktree add ../hotfix main      # a second checkout, no stash needed
+git submodule add <url> libs/tools   # a repo inside a repo
+git submodule update --init          # fill in an empty submodule folder
+git config core.hooksPath .githooks  # share a pre-commit hook
+git clone --depth 1 <url>            # shallow: latest commit only
+git sparse-checkout set <folder>     # only some folders on disk
+git clean -n                         # preview untracked files to delete
+```
+
+Also worth knowing: LFS, `.gitattributes`, signed commits, `describe`, `archive`, `rerere`.
+
+<!-- Matches Lab 8, with a "know it exists" table for the last line. Always run git clean -n before git clean -fd: it cannot be undone. -->
+
+---
+
 ## What to learn next
 
-- `git rebase -i`: squash and reword local commits before a PR
-- `git push --force-with-lease`: the safer force, on branches only you use
-- `git reflog`: find commits you thought you lost
-- `git worktree`, `git submodule`: more than one checkout, repos inside repos
+- `git bisect run` with your own tests, and `git notes`
+- Git LFS and `.gitattributes` for large files and line endings
+- Signed commits and tags; `git maintenance` for big repos
 - Hooks and CI: run checks on every push (the next workshops)
 - Branching strategies: trunk-based development and short-lived branches
 
-<!-- A pointer, not a lesson. Ask the room which of these they have already run into. -->
+<!-- A pointer, not a lesson: rebase -i, reflog, worktree and submodule are now Labs 5, 7 and 8. Ask the room which of these they have already run into. -->
 
 ---
 
@@ -758,6 +826,9 @@ git restore <file>            # Discard an uncommitted edit
 git revert <commit>           # Safely undo shared history
 git pull --rebase             # Update your branch, keep history straight
 git merge <branch>            # Combine a branch into this one
+git reflog                    # Find a commit you lost
+git rebase -i <base>          # Tidy local commits
+git push --force-with-lease   # Safe push after a rewrite
 ```
 
 <!-- Same list as the cheat sheet. Leave it up while people ask questions. -->

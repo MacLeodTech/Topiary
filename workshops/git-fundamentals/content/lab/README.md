@@ -6,7 +6,7 @@ You are working in your own student account. Keep all lab work under this `~/lab
 
 ## What you'll do
 
-The session slides cover the *why*. This lab is the *how*: six self-contained labs. Each one asks you to predict, decide or modify before it shows you the answer, so expect to think, not just copy. Hints sit under each task; open them one at a time. **Every lab is part of the workshop.** Lab 1 covers the everyday workflow end to end; Labs 2-6 each go deeper on one topic, so work through them in order.
+The session slides cover the *why*. This lab is the *how*: eight self-contained labs. Each one asks you to predict, decide or modify before it shows you the answer, so expect to think, not just copy. Hints sit under each task; open them one at a time. **Every lab is part of the workshop.** Lab 1 covers the everyday workflow end to end; Labs 2-6 each go deeper on one topic, so work through them in order. Labs 7-8 are optional extras for when you have time or want to go further.
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
@@ -14,12 +14,14 @@ The session slides cover the *why*. This lab is the *how*: six self-contained la
 | [lab2.md](lab2.md) | Reviewing changes, choosing the right undo, staging part of a file (`add -p`), fixing the last commit (`--amend`), ignoring secrets | ~16 min |
 | [lab3.md](lab3.md) | Stashing: stash vs WIP commit vs new branch | ~8 min |
 | [lab4.md](lab4.md) | Investigating history: work case INC-204 with log, show, blame and `-S` (practice repo from `lab-history`), then tags, detached HEAD and `bisect` | ~25 min |
-| [lab5.md](lab5.md) | Merge conflicts, reset vs revert, undoing a pushed change | ~12 min |
+| [lab5.md](lab5.md) | Merge conflicts, reset vs revert, undoing a pushed change, finding a lost commit with `reflog` | ~20 min |
 | [lab6.md](lab6.md) | How branches combine: fast-forward, merge commit, rebase, cherry-pick, and what `git pull` really does | ~20 min |
+| [lab7.md](lab7.md) | Optional: tidy history with `rebase -i`, `--fixup` and `--autosquash`, undo a rewrite with `ORIG_HEAD`, share it with `--force-with-lease` | ~25 min |
+| [lab8.md](lab8.md) | Optional: the team toolkit: `alias`, `worktree`, `submodule`, a pre-commit hook, shallow and sparse clones, `git clean` | ~25 min |
 
 **Starting partway through?** Run `dojo prep <N>` in the terminal to set up what lab N needs from the earlier labs (for example `dojo prep 4`). It's safe to run more than once and never undoes your own work.
 
-Keep [cheat-sheet.md](cheat-sheet.md) open in a split pane or another tab while you work. It's a condensed reference to every command used across all six labs, with a short explanation of how each one works.
+Keep [cheat-sheet.md](cheat-sheet.md) open in a split pane or another tab while you work. It's a condensed reference to every command used across all eight labs, with a short explanation of how each one works.
 
 Your terminal can show several panes at once, which is how you can keep the cheat sheet beside your work. In the VS Code setup that is `tmux` (`Ctrl+b %`; see [tmux-guide.md](tmux-guide.md)); in the terminal workspace it is Zellij, whose key hints stay on screen along the bottom (see [zellij-guide.md](zellij-guide.md)). None of it is required for the labs. In the terminal workspace, `guide quick-start` lists the commands you will use most.
 

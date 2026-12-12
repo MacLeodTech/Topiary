@@ -2,7 +2,7 @@
 
 **Goal:** by the end of this lab you will resolve a merge conflict you caused, and undo a mistake the right way for where it lives (your machine only, or already shared).
 
-**Skills you build:** read conflict markers · resolve and finish a merge · reset (soft and hard) · revert · pick the right undo by where the commit is
+**Skills you build:** read conflict markers · resolve and finish a merge · reset (soft and hard) · recover a lost commit with `reflog` · revert · pick the right undo by where the commit is
 
 **Level:** the conflict opener is a goal with hints (L3); the explanation after it and the undo tools are worked examples (L1), with the revert-the-revert task at L2.
 
@@ -164,6 +164,7 @@ git branch -D conflict-a conflict-b
 | `git add` + `git commit` | Mark a conflict resolved and finish the merge |
 | `git reset --soft HEAD~1` | Undo the last commit, keeping its changes staged |
 | `git reset --hard HEAD~1` | Undo the last commit and discard its changes |
+| `git reflog` | List where `HEAD` has been, so a "lost" commit can be found and rescued |
 | `git revert <commit>` | Undo a commit by adding a new commit that reverses it |
 | `git log --oneline -n` | Show only the last `n` commits |
 
@@ -238,6 +239,52 @@ git status
 Clean tree, and the line is gone. `--hard` also discards any *other* uncommitted edits in your working directory, with no confirmation. Only use it when you are sure.
 
 <!-- /dojo-reveal -->
+
+### Lost a commit? Find it with the reflog
+
+That `--hard` reset felt final. For a **committed** change it is not: git keeps a private diary of everywhere `HEAD` has been, called the **reflog**, and the commit you stepped back over is still in the object store for weeks. (Uncommitted edits are different: the reset really does destroy those, because git never recorded them.)
+
+**Predict:** you just reset away the commit "Oops, wrong entry". Does `git log` still show it? Does `git reflog` still show it?
+
+```sh
+git log --oneline -3
+git reflog -5
+```
+
+<!-- dojo-reveal: What you should see -->
+
+`git log` no longer lists it. `git reflog` does: a line such as `abc1234 HEAD@{1}: commit: Oops, wrong entry` just under `HEAD@{0}: reset: moving to HEAD~1`. `HEAD@{n}` means "where `HEAD` was n moves ago".
+
+<!-- /dojo-reveal -->
+
+**Goal:** bring that commit back on a new branch called `rescued`, without touching `undo-demo`. **Done when:** `git log --oneline -1 rescued` shows "Oops, wrong entry".
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+A branch is just a label on a commit. Make a new one, and tell it which commit to point at, using the reflog to find the commit.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the steps -->
+
+`git switch -c <name> <commit>` creates a branch at any commit. The commit can be a hash from `git reflog`, or `HEAD@{1}` if the commit is the second line.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git switch -c rescued 'HEAD@{1}'
+git log --oneline -1
+git switch undo-demo
+git branch -D rescued
+```
+
+(Use the hash from your own `git reflog` if line 2 is not the commit you want.)
+
+<!-- /dojo-reveal -->
+
+The reflog is local to your clone, never pushed, and expires after a while (about 90 days for reachable, 30 for unreachable commits). It is the safety net behind `reset`, `rebase` and a lot of "I think I lost my work" moments.
 
 ### Committed and pushed: revert
 
@@ -385,7 +432,7 @@ Write these down, in the chat or on paper:
 
 You've now covered the full loop (Lab 1) plus the most common "something went sideways" tools.
 
-**Next:** [lab6.md](lab6.md): how branches combine (fast-forward, merge commit, rebase), copying one commit with cherry-pick, and what `git pull` really does. See [README.md](README.md) for the quick reference.
+**Next:** [lab6.md](lab6.md): how branches combine (fast-forward, merge commit, rebase), copying one commit with cherry-pick, and what `git pull` really does. Then [lab7.md](lab7.md) (tidy history) and [lab8.md](lab8.md) (the team toolkit). See [README.md](README.md) for the quick reference.
 
 ---
 

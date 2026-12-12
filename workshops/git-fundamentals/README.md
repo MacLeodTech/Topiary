@@ -1,6 +1,6 @@
 # Git Fundamentals: Session 1
 
-A two-session lunch-and-learn (session 1: a talk and Labs 1 to 2; session 2: a recap and Labs 3 to 6): version control fundamentals + hands-on labs,
+A two-session lunch-and-learn (session 1: a talk and Labs 1 to 2; session 2: a recap and Labs 3 to 8): version control fundamentals + hands-on labs,
 for engineering and IT operations staff with mixed git experience.
 
 ## Two delivery modes

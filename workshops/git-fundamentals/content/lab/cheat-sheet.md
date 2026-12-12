@@ -39,6 +39,18 @@ Every command in the course, and the lab that teaches it. The sections below hav
 | `git pull --rebase` / `--no-rebase` | Fetch, then replay or merge your commits onto the server's | 6 |
 | `git revert <commit>` | Undo a commit by adding a new one (safe once pushed) | 5 |
 | `git reset --soft` / `--hard HEAD~1` | Undo your last *local* commit, keeping or discarding its changes (never after pushing) | 5 |
+| `git reflog` / `git switch -c <name> HEAD@{1}` | List every place `HEAD` has been / bring a "lost" commit back on a new branch | 5 |
+| `git rebase -i <base>` | Edit your local commits: `pick`, `reword`, `squash`, `fixup`, `drop`, `edit` | 7 |
+| `git commit --fixup <hash>` / `git rebase -i --autosquash` | Mark a fix for an earlier commit / let git fold it in automatically | 7 |
+| `git reset --hard ORIG_HEAD` | Undo a rebase: go back to where `HEAD` was before it started | 7 |
+| `git push --force-with-lease` | Push rewritten history, but only if the server is what you last saw | 7 |
+| `git config --global alias.<name> "<cmd>"` | Your own shortcut for a long command | 8 |
+| `git worktree add <path> <branch>` | A second checkout of the repo, on another branch, at the same time | 8 |
+| `git submodule add <url> <path>` / `git submodule update --init` | Embed another repo at a pinned commit / fill in an empty submodule folder | 8 |
+| `git clone --recurse-submodules <url>` | Clone a repo and its submodules in one go | 8 |
+| `git config core.hooksPath <dir>` | Use a shared folder of hooks (such as `pre-commit`) | 8 |
+| `git clone --depth 1` / `git sparse-checkout set <dir>` | Latest commit only / only some folders on disk | 8 |
+| `git clean -n` / `git clean -fd` | Preview / delete untracked files (the second cannot be undone) | 8 |
 
 The pattern behind most of these: your work moves from the **working tree** (your files) to the **index** (the next commit's draft) to **HEAD** (your last commit) to the **remote** (the shared copy). Almost every command moves work one step along that line, or back. Lab 2 makes that picture concrete.
 
@@ -225,6 +237,16 @@ git revert <commit-hash>
 
 `revert` creates a *new* commit that undoes an earlier one, instead of erasing anything, so anyone who already pulled the original commit isn't left with a broken local history. Find the hash to revert with `git log --oneline`. **Never use `git reset` on a branch someone else might already have pulled from**. That's the line that matters, not whether you personally think it's safe.
 
+### Lost a commit? Look in the reflog
+
+```sh
+git reflog                          # every place HEAD has been, newest first
+git show HEAD@{1}                   # what HEAD pointed at one move ago
+git switch -c rescued HEAD@{1}      # give that commit a branch again
+```
+
+After a `reset --hard` or a deleted branch, the commits are still there until git cleans up (weeks later). The reflog is **local to your machine** and cannot bring back uncommitted edits. See [lab5.md](lab5.md).
+
 ---
 
 ## Combining Branches
@@ -256,6 +278,53 @@ git pull --no-rebase        # merge them (a merge commit)
 git pull --ff-only          # refuse unless it is a fast-forward
 git config --global pull.rebase false   # or true / pull.ff only: choose a default once
 ```
+
+---
+
+## Tidying History (Before You Share It)
+
+See [lab7.md](lab7.md). Only for commits nobody else has pulled:
+
+```sh
+git rebase -i main                  # edit the commits since main in your editor
+git commit --fixup <hash>           # a fix labelled for an earlier commit
+git rebase -i --autosquash main     # git puts each fixup next to its target
+git rebase --abort                  # stop in the middle and go back
+git reset --hard ORIG_HEAD          # undo a finished rebase
+git push --force-with-lease         # push the rewrite, safely
+```
+
+| Verb | Effect |
+| --- | --- |
+| `pick` | keep the commit as it is |
+| `reword` | keep it, edit the message |
+| `squash` | fold into the commit above, combine the messages |
+| `fixup` | fold into the commit above, drop this message |
+| `drop` | delete the commit |
+| `edit` | pause at this commit so you can change it, then `git rebase --continue` |
+
+`--force-with-lease` refuses if someone pushed since your last `git fetch`, so it cannot erase their work. Plain `--force` overwrites whatever is there. Use either only on a branch that is yours alone, never on `main`.
+
+---
+
+## The Team Toolkit
+
+See [lab8.md](lab8.md).
+
+```sh
+git config --global alias.lg "log --oneline --graph --all"   # then: git lg
+git worktree add ../hotfix main      # second checkout; remove with: git worktree remove ../hotfix
+git submodule add <url> libs/tools   # a repo inside a repo, pinned to one commit
+git submodule update --init          # fill in the folder after a plain clone
+git clone --recurse-submodules <url> # or do it at clone time
+git config core.hooksPath .githooks  # hooks (pre-commit) from a shared folder
+git clone --depth 1 <url>            # shallow: latest commit only
+git sparse-checkout set <folder>     # only this folder on disk
+git clean -n                         # preview untracked files to delete
+git clean -fd                        # delete them (cannot be undone)
+```
+
+Know it exists: **Git LFS** (big files), `.gitattributes` (line endings, how files are treated), signed commits, `git describe`, `git archive`, `git gc` / `git maintenance`, `git rerere` (remember conflict fixes), `git notes`.
 
 ---
 
@@ -390,6 +459,18 @@ Deleting a branch on the server doesn't touch your local remote-tracking branche
 
 The remote has commits you don't have locally yet. `git fetch`, then `git pull --rebase` (or `--no-rebase`) to bring them in (resolve a conflict if one comes up), then push again. If git says `Need to specify how to reconcile divergent branches`, that is the same situation: pick one. See [lab6.md](lab6.md).
 
+**"My push was rejected after a rebase"**
+
+You rewrote commits that were already on the server, so the histories diverged on purpose. Use `git push --force-with-lease`, not plain `--force`. If the lease refuses, a teammate pushed: `git fetch`, look at what they added, rebase again, then retry. See [lab7.md](lab7.md).
+
+**"I lost a commit"**
+
+`git reflog`, find the entry, then `git switch -c rescued <hash>` (or `HEAD@{n}`). See [lab5.md](lab5.md).
+
+**"My submodule folder is empty"**
+
+`git submodule update --init` (after a plain `git clone`). Next time use `git clone --recurse-submodules <url>`. See [lab8.md](lab8.md).
+
 **"I want only one commit from another branch"**
 
 ```sh
@@ -425,6 +506,12 @@ You've checked out a specific commit or tag instead of a branch. `git switch mai
 - **Revert:** a new commit that undoes an earlier one. It's safe on shared branches.
 - **Reset:** moves your branch pointer backward, rewriting local history. It's only safe before pushing.
 - **HEAD:** shorthand for "the commit you're currently on."
+- **Reflog:** your local log of every place `HEAD` has been; how you find a commit you thought was lost.
+- **Worktree:** an extra working folder for the same repo, on a different branch.
+- **Submodule:** another repo embedded in yours, pinned to one specific commit.
+- **Hook:** a script git runs at a set moment, such as `pre-commit` before each commit.
+- **Lease:** the check in `--force-with-lease`: push only if the remote branch is what you last fetched.
+- **Shallow clone:** a clone with only recent history (`--depth`).
 
 ---
 

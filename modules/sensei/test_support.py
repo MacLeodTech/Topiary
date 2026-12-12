@@ -95,7 +95,12 @@ class Support(unittest.TestCase):
                         ("how do I cherry-pick one commit", "cherry-pick"), ("I'm in detached HEAD state", "detached-head"),
                         ("how do I tag a release", "tag"), ("which commit broke the build", "bisect"),
                         ("how do I commit only part of a file", "add-patch"), ("how do I amend my last commit", "amend"),
-                        ("git commit says please tell me who you are", "git-setup"), ("what does git pull do", "pull-diverged")]:
+                        ("git commit says please tell me who you are", "git-setup"), ("what does git pull do", "pull-diverged"),
+                        ("I lost a commit after reset hard", "reflog"), ("how do I squash commits", "squash"),
+                        ("how do I use force with lease", "force-push"), ("undo a rebase", "orig-head"),
+                        ("how do I use git worktree", "worktree"), ("my submodule folder is empty", "submodule"),
+                        ("how do I add a pre-commit hook", "hooks"), ("my clone is huge, can I do a shallow clone", "shallow-sparse"),
+                        ("how do I delete untracked files", "clean"), ("how do I make a git alias", "alias")]:
             self.assertEqual((a.find(q) or {}).get("id"), want, q)
         for e in a.items:  # every pointer must name a real heading in a real lab
             if e.get("where"):

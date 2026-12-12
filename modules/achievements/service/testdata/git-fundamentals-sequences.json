@@ -1375,6 +1375,20 @@
    "expect": [
     "l5-revert"
    ]
+  },
+  {
+   "shell": {
+    "cmd": "git reflog -5",
+    "exit": 0,
+    "branch": "undo-demo",
+    "branch_before": "undo-demo",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l5-reflog"
+   ]
   }
  ],
  "lab6": [
@@ -1494,6 +1508,218 @@
    },
    "expect": [
     "l6-pull-choice"
+   ]
+  }
+ ],
+ "lab7": [
+  {
+   "shell": {
+    "cmd": "git switch -c tidy",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "GIT_SEQUENCE_EDITOR=\"sed -i -e '2s/^pick/fixup/' -e '3s/^pick/drop/'\" git rebase -i main",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-interactive"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git commit --fixup abc1234",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-fixup"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-autosquash"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git reset --hard ORIG_HEAD",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-orig-head"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git push --force-with-lease",
+    "exit": 1,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-stale"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git push --force-with-lease",
+    "exit": 0,
+    "branch": "tidy",
+    "branch_before": "tidy",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l7-lease"
+   ]
+  }
+ ],
+ "lab8": [
+  {
+   "shell": {
+    "cmd": "git config --global alias.lg \"log --oneline --graph --decorate --all\"",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-alias"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git worktree add ../app-review -b review-fix main",
+    "exit": 0,
+    "branch": "feature",
+    "branch_before": "feature",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-worktree"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git -c protocol.file.allow=always submodule add ~/lab/toolkit/lib.git vendor/lib",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-submodule"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git -c protocol.file.allow=always submodule update --remote vendor/lib",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-submodule-update"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "chmod +x .git/hooks/pre-commit",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-hook"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git clone --depth 1 --sparse file://$HOME/lab/sample-training-repo slim",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-shallow"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git sparse-checkout set roster",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-sparse"
+   ]
+  },
+  {
+   "shell": {
+    "cmd": "git clean -nd",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l8-clean"
    ]
   }
  ],
@@ -1667,8 +1893,7 @@
     "merging_after": false
    },
    "expect": [
-    "f-force",
-    "f-rejected"
+    "f-force"
    ]
   },
   {

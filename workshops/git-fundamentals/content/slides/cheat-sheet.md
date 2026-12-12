@@ -15,7 +15,7 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Git Fundamentals | Cheat Sheet'
 
 # Cheat Sheet
 
-## Every command from Labs 1-6, in one place
+## Every command from Labs 1-8, in one place
 
 Keep this open in a split pane or another tab while you work. You don't
 need to memorize any of it.
@@ -137,6 +137,37 @@ Rebase your own unpushed work. Merge anything shared.
 
 ---
 
+## Lost it? Tidy it? Share it
+
+```sh
+git reflog                        # every place HEAD has been
+git switch -c rescued HEAD@{1}    # bring a lost commit back
+git rebase -i <base>              # pick reword squash fixup drop edit
+git commit --fixup <hash>         # then: git rebase -i --autosquash <base>
+git reset --hard ORIG_HEAD        # undo a rebase
+git push --force-with-lease       # safe push after a rewrite
+```
+
+Rewrite only commits nobody else has. The lease refuses if a teammate pushed first.
+
+---
+
+## Team toolkit
+
+```sh
+git config --global alias.lg "log --oneline --graph"
+git worktree add ../hotfix main       # second checkout
+git submodule add <url> <path>        # repo inside a repo
+git submodule update --init           # empty folder? run this
+git clone --recurse-submodules <url>
+git config core.hooksPath .githooks   # shared hooks
+git clone --depth 1 <url>             # shallow clone
+git sparse-checkout set <folder>      # only some folders
+git clean -n                          # preview, then -fd
+```
+
+---
+
 ## Merge conflicts
 
 ```text
@@ -204,6 +235,10 @@ git commit --amend --no-edit
 **"detached HEAD state"**
 `git switch main` gets you back. Made commits? `git switch -c <name>` first.
 
+**"I lost a commit"**: `git reflog`, then `git switch -c rescued <hash>`.
+**"push rejected after a rebase"**: `git push --force-with-lease`.
+**"my submodule folder is empty"**: `git submodule update --init`.
+
 ---
 
 ## Glossary
@@ -222,6 +257,12 @@ git commit --amend --no-edit
 - **Revert:** a new commit undoing an earlier one: safe.
 - **Reset:** moves your branch pointer back: only safe pre-push.
 - **HEAD:** the commit you're currently on.
+- **Reflog:** local log of where HEAD has been.
+- **Worktree:** a second checkout of the repo.
+- **Submodule:** a repo pinned inside a repo.
+- **Hook:** a script git runs, e.g. before a commit.
+- **Lease:** push only if the server is as you last saw it.
+- **Shallow:** a clone with limited history.
 
 </div>
 

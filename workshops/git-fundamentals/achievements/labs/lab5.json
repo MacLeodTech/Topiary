@@ -74,6 +74,18 @@
         ],
         "exit": 0
       }
+    },
+    {
+      "id": "l5-reflog",
+      "title": "Time Traveller",
+      "joke": "Looked at where HEAD has been. It remembers everything.",
+      "core": false,
+      "when": "shell: `git reflog` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git reflog",
+        "exit": 0
+      }
     }
   ]
 }

@@ -98,12 +98,12 @@ class ShellEvents(unittest.TestCase):
         idx = lg.build_index(load(), lg.Config())
         m = mt.Matcher(idx)
         # a rejected push after a good commit: the push is rejected, the commit is not "nothing"
-        got = m.match(shell('git commit -m "x"; git push', 1, in_repo=True))
-        self.assertIn("f-rejected", got)
+        got = m.match(shell('git commit -m "x"; git push --force-with-lease', 1, in_repo=True))
+        self.assertIn("l7-stale", got)
         self.assertNotIn("f-nothing", got)
         # the push failed but the line ends on echo: no failure is known for anyone
-        got = m.match(shell("git push; echo $?", 0, in_repo=True))
-        self.assertNotIn("f-rejected", got)
+        got = m.match(shell("git push --force-with-lease; echo $?", 0, in_repo=True))
+        self.assertNotIn("l7-stale", got)
         # a pipe still counts as a success for the command before it
         self.assertIn("l4-log", m.match(shell("git log --oneline --all | head", 0, in_repo=True)))
 
@@ -214,7 +214,7 @@ class RecordedSequences(unittest.TestCase):
 
     def test_labs_in_order_unlock_every_milestone(self):
         ledger = None
-        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6"):
+        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"):
             with self.subTest(lab=lab):
                 ledger = self.replay(SEQUENCES[lab], ledger)
         all_milestones = {m["id"] for m in catalog.milestones(load())}
@@ -228,7 +228,7 @@ class RecordedSequences(unittest.TestCase):
     def test_funny_unlocks(self):
         ledger = self.replay(SEQUENCES["funny"])
         funny = {f["id"] for f in load()["funny"] if not f.get("retired")}
-        # f-amend and f-detached are retired: Labs 2 and 4 now teach them (l2-amend, l4-detach), so those fire instead.
+        # f-amend, f-detached and f-rejected are retired: Labs 2, 4, 6 and 7 now teach them, so l2-amend, l4-detach and l7-stale fire instead.
         self.assertEqual(funny - ledger.unlocked_ids("amy"), set())
 
 

@@ -1,5 +1,5 @@
 # Workshop bot steps for git-fundamentals (see engine/web-terminal/bot-runner.sh's BOT_STEPS_FILE).
-# Walks Labs 1-6 (step_lab1_* .. step_lab6_*, below), using the engine's shared steps (step_ensure_clone,
+# Walks Labs 1-8 (step_lab1_* .. step_lab8_*, below), using the engine's shared steps (step_ensure_clone,
 # step_sync_main, step_wrap_round), and adds two things on top:
 #   * Lab 1 step 9's wrong-branch drill (step_gf_wrong_branch), right after the Lab 1 PR step. It is
 #     the only step that earns `l1-rescue`, so without it a --test run leaves every bot one core
@@ -10,7 +10,7 @@
 # Each challenge step ends with `dojo check ID`, so the result is in the bot's log (~/.dojo-bot.log)
 # and in `dojo check status` for that account.
 
-# -- Labs 1-6 -------------------------------------------------------------------------------------
+# -- Labs 1-8 -------------------------------------------------------------------------------------
 step_lab1_branch_and_edit() {
   cd "$REPO_DIR" || return 1
   local branch; branch="$(branch_name "add-${BOT_USER}")"
@@ -292,6 +292,12 @@ step_lab5_undo() {
   run_cmd "git commit -m 'Oops, wrong entry'"
   run_cmd "git reset --hard HEAD~1"
   run_cmd "git status"
+  # Lab 5: the commit just reset away is still in the reflog.
+  run_cmd "git reflog -5"
+  run_cmd "git switch -c rescued 'HEAD@{1}'"
+  run_cmd "git log --oneline -1"
+  run_cmd "git switch '$branch'"
+  run_cmd "git branch -D rescued"
 
   run_cmd "echo '- name: Reverted Later' >> roster/team.yaml"
   run_cmd "git add roster/team.yaml"
@@ -430,6 +436,123 @@ step_lab6_combine() {
   unset GIT_EDITOR
 }
 
+step_lab7_tidy() {
+  # Follows lab7.md: a messy branch, rebase -i (squash/drop/reword), a fixup + autosquash, undo with ORIG_HEAD,
+  # then push the rewrite with --force-with-lease, including the stale-info refusal against a teammate clone.
+  cd "$REPO_DIR" || return 1
+  narrate "Lab 7 -- tidy your history, then share it safely"
+  local tb="tidy-$BOT_USER" tm="$HOME/lab/teammate"
+  git rebase --abort >/dev/null 2>&1
+  git switch main >/dev/null 2>&1
+  git branch -D tidy "$tb" >/dev/null 2>&1
+  git push origin --delete "$tb" >/dev/null 2>&1
+  rm -rf "$tm"
+  export GIT_EDITOR=true
+
+  run_cmd "git switch -c tidy" || return 1
+  run_cmd "echo '# Project notes' > tidy-notes.txt && git add tidy-notes.txt && git commit -m 'Add notes file'"
+  run_cmd "echo 'Runs on port 8080' >> tidy-notes.txt && git commit -am 'wip'"
+  run_cmd "echo \"print('here')\" > debug.txt && git add debug.txt && git commit -m 'debug print, remove me'"
+  run_cmd "echo 'Tests: run make test' >> tidy-notes.txt && git commit -am 'Add testing notes'"
+  run_cmd "git log --oneline main..tidy"
+  run_cmd "GIT_SEQUENCE_EDITOR=\"sed -i -e '2s/^pick/fixup/' -e '3s/^pick/drop/'\" git rebase -i main" || return 1
+  run_cmd "git log --oneline main..tidy"
+  run_cmd "GIT_SEQUENCE_EDITOR=\"sed -i '1s/^pick/reword/'\" git rebase -i main" || return 1
+  run_cmd "sed -i '1s/.*/# Project Notes/' tidy-notes.txt && git add tidy-notes.txt"
+  run_cmd "git commit --fixup \"\$(git rev-list --reverse main..tidy | head -1)\"" || return 1
+  run_cmd "git log --oneline main..tidy"
+  run_cmd "GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main" || return 1
+  run_cmd "git log --oneline main..tidy"
+  run_cmd "git reset --hard ORIG_HEAD"
+  run_cmd "git log --oneline main..tidy"
+  run_cmd "GIT_SEQUENCE_EDITOR=true git rebase -i --autosquash main" || return 1
+
+  narrate "steps 7-8 -- push the rewrite, then let a teammate collide with it"
+  run_cmd "git branch -m tidy '$tb'"
+  run_cmd "git push -u origin HEAD" || return 1
+  run_cmd "git commit --amend -m 'Add testing notes (reviewed)'"
+  run_cmd "git push"
+  run_cmd "git push --force-with-lease" || return 1
+  cd "$HOME/lab" || return 1
+  run_cmd "git clone http://${BOT_USER}@${GIT_SERVER}/${FORGEJO_ORG}/${FORGEJO_REPO}.git teammate" || return 1
+  cd "$tm" || return 1
+  git config user.name "$BOT_USER"; git config user.email "$BOT_USER@example.com"
+  run_cmd "git switch '$tb'" || return 1
+  run_cmd "echo 'Teammate was here' > teammate.txt && git add teammate.txt && git commit -m \"Teammate's commit\""
+  run_cmd "git push" || return 1
+  cd "$REPO_DIR" || return 1
+  run_cmd "echo 'Reviewed by the team' > review.txt && git add review.txt && git commit --amend --no-edit"
+  run_cmd "git push --force-with-lease"
+  run_cmd "git fetch"
+  run_cmd "git rebase 'origin/$tb'" || return 1
+  run_cmd "git push --force-with-lease" || return 1
+  run_cmd "git log --oneline 'origin/$tb' -5"
+
+  narrate "step 9 -- clean up"
+  run_cmd "git switch main"
+  run_cmd "git push origin --delete '$tb'"
+  run_cmd "git branch -D '$tb'"
+  run_cmd "rm -rf '$tm'"
+  unset GIT_EDITOR
+}
+
+step_lab8_toolkit() {
+  # Follows lab8.md: alias, worktree, submodule (local file repos), a pre-commit hook, shallow + sparse clone, clean.
+  cd "$REPO_DIR" || return 1
+  narrate "Lab 8 -- the team toolkit"
+  local tk="$HOME/lab/toolkit"
+  rm -rf "$tk"
+  run_cmd "git config --global alias.lg 'log --oneline --graph --decorate --all'"
+  run_cmd "git lg -5"
+  run_cmd "git config --global --get-regexp '^alias\\.'"
+
+  run_cmd "mkdir -p '$tk' && cd '$tk' && git init -b main app && cd app" || return 1
+  run_cmd "echo '# App' > README.md && git add README.md && git commit -m 'Start the app'"
+  run_cmd "git switch -c feature"
+  run_cmd "echo 'work in progress' > feature.txt && git add feature.txt && git commit -m 'Start the feature'"
+  run_cmd "git worktree add ../app-review -b review-fix main" || return 1
+  run_cmd "git worktree list"
+  run_cmd "cd ../app-review && echo fixed > fix.txt && git add fix.txt && git commit -m 'A fix, made in the second folder' && cd ../app"
+  run_cmd "git switch review-fix"
+  run_cmd "git merge review-fix -m 'Take the review fix'"
+  run_cmd "git worktree remove ../app-review"
+  run_cmd "git branch -d review-fix"
+
+  run_cmd "cd '$tk' && git init -q --bare -b main lib.git && git clone -q lib.git lib-work"
+  run_cmd "cd lib-work && git config user.name '$BOT_USER' && git config user.email '$BOT_USER@example.com' && echo 'version 1' > lib.txt && git add lib.txt && git commit -m 'Library v1' && git push -q origin main && cd ../app"
+  run_cmd "git -c protocol.file.allow=always submodule add '$tk/lib.git' vendor/lib" || return 1
+  run_cmd "git diff --cached --stat"
+  run_cmd "cat .gitmodules"
+  run_cmd "git ls-files -s vendor/lib"
+  run_cmd "git commit -m 'Add the library as a submodule'"
+  run_cmd "git -C ../lib-work commit --allow-empty -m 'Library v2' && git -C ../lib-work push -q origin main"
+  run_cmd "git -c protocol.file.allow=always submodule update --remote vendor/lib" || return 1
+  run_cmd "git status"
+  run_cmd "git add vendor/lib && git commit -m 'Move to library v2'"
+  run_cmd "git clone -q '$tk/app' '$tk/app-copy'"
+  run_cmd "git -C '$tk/app-copy' -c protocol.file.allow=always submodule update --init" || return 1
+
+  run_cmd "printf '#!/bin/sh\nif git diff --cached | grep -q \"DO NOT COMMIT\"; then echo blocked >&2; exit 1; fi\n' > .git/hooks/pre-commit"
+  run_cmd "chmod +x .git/hooks/pre-commit" || return 1
+  run_cmd "echo 'DO NOT COMMIT this' > scratch.txt && git add scratch.txt"
+  run_cmd "git commit -m 'Add scratch notes'"
+  run_cmd "echo 'a harmless line' > scratch.txt && git add scratch.txt && git commit -m 'Add scratch notes'"
+
+  run_cmd "cd '$tk' && git clone --depth 1 --sparse 'file://$REPO_DIR' slim" || return 1
+  run_cmd "cd slim && git log --oneline | wc -l && ls"
+  run_cmd "git sparse-checkout set roster" || return 1
+  run_cmd "ls"
+  run_cmd "git sparse-checkout disable && git fetch --unshallow"
+
+  run_cmd "cd '$tk/app' && echo junk > temp.log && mkdir tmpdir && echo junk > tmpdir/a.txt"
+  run_cmd "git clean -nd" || return 1
+  run_cmd "git clean -fd"
+
+  cd "$REPO_DIR" || return 1
+  run_cmd "rm -rf '$tk'"
+  run_cmd "git config --global --unset alias.lg"
+}
+
 # How far into the curriculum each persona gets per round -- this, plus the
 # delay ranges set above, is what makes the expert visibly "further along"
 # than the novice over the course of a demo: the novice's round never even
@@ -452,6 +575,8 @@ case "$PERSONA" in
       step_lab5_conflict
       step_lab5_undo
       step_lab6_combine
+      step_lab7_tidy
+      step_lab8_toolkit
       step_wrap_round
     )
     ;;

@@ -108,6 +108,7 @@ structured `verify` assertion mentions `{user}`.
 | l5-resolved | The Peacemaker | "You picked a side. Or both. Diplomat." | 10 | yes | shell: `git commit` completes a merge (conflict resolved) |
 | l5-revert | Time Traveller | "Undid a commit the polite way." | 10 | yes | shell: `git revert` (exit 0) |
 | l5-reset | Nuclear Option | "Used reset. Hopefully on purpose." | 10 | yes | shell: `git reset --hard` on a branch other than `main` (exit 0) |
+| l5-reflog | Time Traveller | "Looked at where HEAD has been. It remembers everything." | 10 | no | shell: `git reflog` (exit 0) |
 
 ## Lab 6: how branches combine
 
@@ -119,6 +120,30 @@ structured `verify` assertion mentions `{user}`.
 | l6-pull-choice | Reconciled | "Told git how to reconcile. Git was relieved." | 10 | yes | shell: `git pull --rebase` or `--no-rebase` (exit 0) |
 | l6-rebase-fix | Rebase Rescue | "Conflict mid-rebase, and you finished it anyway." | 10 | no | shell: `git rebase --continue` (exit 0) |
 
+## Lab 7: tidying history and pushing it safely
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l7-interactive | Spring Cleaning | "Rewrote history before anyone saw the mess." | 10 | yes | shell: `git rebase -i` (exit 0) |
+| l7-fixup | Fixer Upper | "Made a fix and told git which commit it belongs to." | 10 | yes | shell: `git commit --fixup` (exit 0) |
+| l7-autosquash | Auto Pilot | "Let git arrange the fixups." | 10 | no | shell: `git rebase -i --autosquash` (exit 0) |
+| l7-orig-head | Rewind | "Undid a rewrite. ORIG_HEAD remembered." | 10 | no | shell: `git reset --hard ORIG_HEAD` (exit 0) |
+| l7-lease | On a Lease | "Forced a push, politely." | 10 | yes | shell: `git push --force-with-lease` (exit 0) |
+| l7-stale | Stale Info | "The lease refused. A teammate's work lives." | 10 | no | shell: `git push --force-with-lease` rejected (non-zero exit) |
+
+## Lab 8: the team toolkit
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l8-alias | Shortcut | "Typed it once, never again." | 10 | yes | shell: `git config` that sets an `alias.` (exit 0) |
+| l8-worktree | Second Desk | "Two branches, two folders, one repo." | 10 | yes | shell: `git worktree add` (exit 0) |
+| l8-submodule | Repo in a Repo | "Pinned another repo at one exact commit." | 10 | yes | shell: `git submodule add` (exit 0) |
+| l8-submodule-update | Fill It In | "Submodule folders do not fill themselves." | 10 | no | shell: `git submodule update` (exit 0) |
+| l8-hook | Gatekeeper | "A script now stands between you and a bad commit." | 10 | yes | shell: makes a hook executable, or sets `core.hooksPath` |
+| l8-shallow | Travelling Light | "Cloned the latest and left the history behind." | 10 | no | shell: `git clone --depth` (exit 0) |
+| l8-sparse | Only What I Need | "Checked out one folder of many." | 10 | no | shell: `git sparse-checkout` (exit 0) |
+| l8-clean | Sweep Up | "Dry run first. Good habit." | 10 | no | shell: `git clean` (exit 0) |
+
 ## Funny unlocks (0 points, any time; shown in the student's Moments table)
 
 | ID | Title | Joke | Pts | When |
@@ -127,7 +152,6 @@ structured `verify` assertion mentions `{user}`.
 | f-nothing | Empty Handed | "Nothing to commit. Existential." | 0 | shell: `git commit` exits 1 with nothing staged |
 | f-main | Living Dangerously | "You committed straight to `main`. The facilitator saw that." | 0 | shell: `git commit` (exit 0) while on `main` |
 | f-force | With Great Power | "You tried `--force`. Growth opportunity." | 0 | shell: `git push --force` (or `-f`), any exit |
-| f-rejected | Rejected! | "The server said no. It's not personal." | 0 | shell: `git push` exits non-zero, "rejected" |
 | f-leak | Metal Detector | "You swept every commit and found buried treasure. Sadly, it was a credential." | 0 | shell: `gitleaks git` (or `detect`) exits 1, meaning it found a leak |
 
 (The cheating and "bumped into your neighbour" unlocks are shared across every workshop, so they live with the module, not here.)
@@ -189,4 +213,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-27 core milestones (270 points) of 38 milestones (380) · 6 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 880 points.
+34 core milestones (340 points) of 53 milestones (530) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1030 points.

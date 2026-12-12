@@ -62,8 +62,10 @@ Content only; the engine exactly as is. Pure git against Forgejo.
 | 2 | Reviewing and undoing changes before you commit | ~10 min |
 | 3 | Stashing | ~8 min |
 | 4 | Investigating history: log, blame, show | ~10 min |
-| 5 | Merge conflicts and safely undoing a shared change | ~12 min |
+| 5 | Merge conflicts, safely undoing a shared change, `reflog` | ~20 min |
 | 6 | How branches combine: fast-forward, merge commit, rebase, cherry-pick, what `pull` does | ~20 min |
+| 7 | Tidy history (`rebase -i`, `--autosquash`, `--force-with-lease`); optional | ~25 min |
+| 8 | Team toolkit (alias, worktree, submodule, hooks, shallow/sparse clone); optional | ~25 min |
 
 - **Seed repo**: `training/sample-training-repo` with `roster/team.yaml`. Lab 1: add yourself to the roster, open a
   PR; **Sensei** reviews and merges it.
