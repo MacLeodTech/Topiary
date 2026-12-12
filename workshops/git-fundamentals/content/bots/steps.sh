@@ -420,8 +420,11 @@ step_lab4_history() {
   run_cmd "lab-history"
   cd "$HOME/lab/history-repo" || return 1
   git config user.name "$BOT_USER"; git config user.email "$BOT_USER@example.com"
+  run_cmd "cat CASE.md"
   run_cmd "git log --oneline --graph --all"
+  run_cmd "git log --merges --oneline"
   run_cmd "git log --oneline --author=Bob"
+  run_cmd "git log --oneline --author=Bob -- config/app.yaml"
   run_cmd "git log --oneline --since=2026-08-07"
   run_cmd "git log --stat --oneline -4"
   local db; db="$(git log --format=%h --grep='Add database settings' -1)"
@@ -433,15 +436,20 @@ step_lab4_history() {
   local added; added="$(git log -S'Dkx8Q~' --format=%h | tail -1)"
   run_cmd "git show $added"
   command -v gitleaks >/dev/null 2>&1 && run_cmd "gitleaks git -v --no-banner ."
+  run_cmd "git shortlog -sn --no-merges HEAD"
+  run_cmd "git shortlog -sn HEAD"
+  run_cmd "echo 'INC-204: Bob lowered the timeout; the secret went in with $added' >> ~/lab/case-notes.txt"
 
   local branch; branch="$(branch_name "lab4-explore")"
-  run_cmd "git checkout -b '$branch'"
+  run_cmd "git switch -c '$branch'"
   run_cmd "sed -i 's/port: 8080/port: 9090/' config/app.yaml"
   run_cmd "git add config/app.yaml"
   run_cmd "git commit -m 'Lab 4: branch comparison example'"
   run_cmd "git diff main..$branch"
-  run_cmd "git checkout main"
+  run_cmd "git diff $branch..main"
+  run_cmd "git switch main"
   run_cmd "git branch -D '$branch'"
+  run_cmd "git status"
   cd "$REPO_DIR" || return 1
 }
 

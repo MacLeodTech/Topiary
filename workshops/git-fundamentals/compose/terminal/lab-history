@@ -94,4 +94,21 @@ sed -i 's/timeout: 5/timeout: 30/' config/app.yaml
 commit alice "2026-08-10T14:30:00" "Revert timeout to 30 seconds: 5 broke slow checkouts"
 
 git branch -q -d feature/logging feature/healthcheck
+# The case file Lab 4 starts from. It is a ticket, not a commit: untracked, and
+# hidden from `git status` so the practice repo stays clean.
+cat > CASE.md <<'CASE'
+# INC-204: the slow-checkout incident
+
+Last Friday a deploy broke: requests timed out after five seconds.
+Separately, security says a client secret from this project showed up in a scan.
+
+Answer in ~/lab/case-notes.txt, one line each, from this repo's history alone:
+
+1. Which two features were merged, and in what order?
+2. Who lowered the request timeout, and in which commit?
+3. Who owns the `timeout` line today, and is it the same person?
+4. Is a credential in this repo? Which commit added it, and which removed it?
+5. Who has made the most commits (not counting merges)?
+CASE
+echo CASE.md >> .git/info/exclude
 echo "    built $REPO ($(git rev-list --count HEAD) commits on main)"
