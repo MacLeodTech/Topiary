@@ -317,18 +317,32 @@ No running for this one. Match each question to the command that answers it best
 
 ### Practice: compare two branches
 
-`git diff <a>..<b>` shows everything that differs between two branches, effectively the diff a pull request would show a reviewer. To have something to compare, make a branch with a change on it:
+`git diff <a>..<b>` shows everything that differs between two branches, effectively the diff a pull request would show a reviewer.
+
+**Goal:** make a branch called `lab4-explore` that differs from `main` by exactly one changed line in `config/app.yaml` (the port, 8080 to 9090). **Done when:** `git diff main..lab4-explore` shows that one line.
+
+<!-- dojo-reveal: Hint 1: where to start -->
+
+You need a new branch, an edit, and a commit. Branches are made with the same command you used in lab 1.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the commands -->
+
+`git switch -c` for the branch, any editor for the edit, then `git add` and `git commit`.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the whole thing -->
 
 ```sh
 git switch -c lab4-explore
-```
-
-Open `config/app.yaml`, change `port: 8080` to `port: 9090`, and save. **Prefer the terminal?** `sed -i 's/port: 8080/port: 9090/' config/app.yaml`. Then commit it:
-
-```sh
+sed -i 's/port: 8080/port: 9090/' config/app.yaml
 git add config/app.yaml
 git commit -m "Lab 4: branch comparison example"
 ```
+
+<!-- /dojo-reveal -->
 
 **Predict first:** `git diff main..lab4-explore`. Will your change show as added or deleted? Then run it, and predict the other direction before you run `git diff lab4-explore..main`.
 

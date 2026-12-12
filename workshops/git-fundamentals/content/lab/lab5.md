@@ -4,7 +4,7 @@
 
 **Skills you build:** read conflict markers · resolve and finish a merge · reset (soft and hard) · revert · pick the right undo by where the commit is
 
-**Level:** the branch-and-commit loop is yours (L3); the conflict is L1 after you've tried it; the undo tools are L2.
+**Level:** the conflict opener is a goal with hints (L3); the explanation after it and the undo tools are worked examples (L1), with the revert-the-revert task at L2.
 
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 5` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone, on `main`. This lab creates its own throwaway branches and deletes them again.
 
