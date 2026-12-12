@@ -1,0 +1,339 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/sample.architecture.json",
+  "title": "Sample: orders platform",
+  "description": "Uses every control in the library",
+  "nodes": [
+    {
+      "unique-id": "user",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "Browser user"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "WAF",
+      "description": "Edge web application firewall"
+    },
+    {
+      "unique-id": "web",
+      "node-type": "webclient",
+      "name": "Web UI",
+      "description": "Front end",
+      "controls": {
+        "layering": {
+          "description": "UI must not reach the data layer",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-layer-01.requirement.json",
+              "config": {
+                "control-id": "SEC-LAYER-01",
+                "name": "Layer boundary",
+                "description": "UI code never touches the database layer",
+                "from-layer": "ui",
+                "must-not-depend-on": "db",
+                "enforcement": [
+                  {
+                    "check": "forbid-pattern",
+                    "paths": [
+                      "src/ui/**/*.py"
+                    ],
+                    "regex": "^\\s*(from|import)\\s+(src\\.)?db\\b",
+                    "message": "UI must not import the db layer"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "Orders API",
+      "description": "Business API",
+      "controls": {
+        "authn": {
+          "description": "Callers must authenticate",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-authn-01.requirement.json",
+              "config": {
+                "control-id": "SEC-AUTHN-01",
+                "name": "Authentication required",
+                "description": "Every handler is wrapped",
+                "method": "oidc",
+                "enforcement": [
+                  {
+                    "check": "require-pattern",
+                    "paths": [
+                      "src/api/**/*.py"
+                    ],
+                    "regex": "@require_auth",
+                    "message": "API handlers must use @require_auth"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "audit": {
+          "description": "Audit trail",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-log-01.requirement.json",
+              "config": {
+                "control-id": "SEC-LOG-01",
+                "name": "Audit logging",
+                "description": "Security events are logged",
+                "audit-events": [
+                  "login",
+                  "order-create",
+                  "order-delete"
+                ],
+                "retention-days": 90,
+                "log-destination": "siem",
+                "enforcement": [
+                  {
+                    "check": "require-pattern",
+                    "paths": [
+                      "src/api/**/*.py"
+                    ],
+                    "regex": "audit_log\\(",
+                    "message": "API must call audit_log() for security events"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "db",
+      "node-type": "database",
+      "name": "Orders DB",
+      "description": "PostgreSQL",
+      "controls": {
+        "data": {
+          "description": "Data store is private",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-data-01.requirement.json",
+              "config": {
+                "control-id": "SEC-DATA-01",
+                "name": "Private data tier",
+                "description": "The data tier is not reachable from the internet",
+                "enforcement": [
+                  {
+                    "check": "tf-attribute",
+                    "resource-type": "azurerm_container_group",
+                    "address": "azurerm_container_group.api",
+                    "attribute": "ip_address_type",
+                    "equals": "Private",
+                    "message": "The data tier must use a private IP address"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "orders-system",
+      "node-type": "system",
+      "name": "Orders platform",
+      "description": "The whole system",
+      "controls": {
+        "secrets": {
+          "description": "No secrets in source",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-secret-01.requirement.json",
+              "config": {
+                "control-id": "SEC-SECRET-01",
+                "name": "No secrets in source",
+                "description": "Nothing sensitive is committed",
+                "enforcement": [
+                  {
+                    "check": "forbid-pattern",
+                    "paths": [
+                      "**/*"
+                    ],
+                    "exclude": [
+                      ".git/**",
+                      "architecture/**",
+                      "governance/**"
+                    ],
+                    "regex": "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}",
+                    "message": "Private key or cloud access key committed"
+                  },
+                  {
+                    "check": "forbid-file",
+                    "paths": [
+                      "**/.env",
+                      "**/*.pem"
+                    ],
+                    "message": "Secret-bearing file committed"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "supply-chain": {
+          "description": "Images are pinned",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
+              "config": {
+                "control-id": "SEC-PIN-01",
+                "name": "Pinned images",
+                "description": "Container images are on the approved list",
+                "enforcement": [
+                  {
+                    "check": "tf-attribute",
+                    "resource-type": "azurerm_container_group",
+                    "attribute": "container.image",
+                    "in": [
+                      "dojo/hello:2.0"
+                    ],
+                    "message": "Image must be on the approved list"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "network": {
+          "description": "Internet traffic is inspected",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-net-01.requirement.json",
+              "config": {
+                "control-id": "SEC-NET-01",
+                "name": "Mandatory inspection points",
+                "description": "Every path crosses the WAF",
+                "inspection-node-types": [
+                  "net:waf"
+                ],
+                "enforcement": [
+                  {
+                    "check": "paths-must-traverse",
+                    "from": "user",
+                    "to": "db",
+                    "must-pass-type": [
+                      "net:waf"
+                    ],
+                    "message": "Every path from the customer to the database must cross the WAF"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "r-user-waf",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "user"
+          },
+          "destination": {
+            "node": "waf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-waf-web",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "waf"
+          },
+          "destination": {
+            "node": "web"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-web-api",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web"
+          },
+          "destination": {
+            "node": "api"
+          }
+        }
+      },
+      "controls": {
+        "transport": {
+          "description": "Encrypted in transit",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-tls-01.requirement.json",
+              "config": {
+                "control-id": "SEC-TLS-01",
+                "name": "Encryption in transit",
+                "description": "TLS 1.2 or higher, verification never disabled",
+                "minimum-tls-version": "1.2",
+                "mutual-tls": false,
+                "enforcement": [
+                  {
+                    "check": "forbid-pattern",
+                    "paths": [
+                      "src/**/*.py"
+                    ],
+                    "regex": "verify\\s*=\\s*False|InsecureSkipVerify\\s*:\\s*true|rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*[\\\"']?0",
+                    "message": "TLS certificate verification must not be disabled"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "r-api-db",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "db"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "c-sys",
+      "relationship-type": {
+        "composed-of": {
+          "container": "orders-system",
+          "nodes": [
+            "web",
+            "api",
+            "db"
+          ]
+        }
+      }
+    }
+  ]
+}

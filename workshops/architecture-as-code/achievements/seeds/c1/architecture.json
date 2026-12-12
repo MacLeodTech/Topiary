@@ -1,0 +1,139 @@
+{
+  "nodes": [
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "idp",
+      "node-type": "system",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "web",
+      "node-type": "service",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "orders-db",
+      "node-type": "database",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    },
+    {
+      "unique-id": "audit-log",
+      "node-type": "data-asset",
+      "name": "[[ NAME ]]",
+      "description": "[[ DESCRIPTION ]]"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "r-customer-waf",
+      "protocol": "HTTPS",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer"
+          },
+          "destination": {
+            "node": "waf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-waf-web",
+      "protocol": "HTTPS",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "waf"
+          },
+          "destination": {
+            "node": "web"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-web-api",
+      "protocol": "HTTPS",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web"
+          },
+          "destination": {
+            "node": "api"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-api-db",
+      "protocol": "JDBC",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "orders-db"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-api-idp",
+      "protocol": "HTTPS",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "idp"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-api-audit",
+      "protocol": "TLS",
+      "description": "[[ DESCRIPTION ]]",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "api"
+          },
+          "destination": {
+            "node": "audit-log"
+          }
+        }
+      }
+    }
+  ],
+  "$schema": "https://patterns.example.invalid/sample-app.skeleton.pattern.json"
+}

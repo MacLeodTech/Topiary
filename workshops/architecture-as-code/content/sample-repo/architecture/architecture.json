@@ -1,0 +1,92 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/orders.architecture.json",
+  "title": "Orders platform",
+  "description": "CHANGE ME: one sentence on what the system does",
+  "nodes": [
+    {
+      "unique-id": "orders-platform",
+      "node-type": "system",
+      "name": "Orders platform",
+      "description": "CHANGE ME: one sentence on the whole system",
+      "controls": {
+        "secrets": {
+          "description": "No secrets in source",
+          "requirements": [
+            {
+              "requirement-url": "https://controls.example.invalid/security/sec-secret-01.requirement.json",
+              "config": {
+                "control-id": "SEC-SECRET-01",
+                "name": "No secrets in source",
+                "description": "Nothing sensitive is committed",
+                "enforcement": [
+                  {
+                    "check": "forbid-pattern",
+                    "paths": [
+                      "**/*"
+                    ],
+                    "exclude": [
+                      ".git/**",
+                      "architecture/**",
+                      "governance/**",
+                      "tools/**"
+                    ],
+                    "regex": "-----BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY-----|AKIA[0-9A-Z]{16}",
+                    "message": "Private key or cloud access key committed"
+                  },
+                  {
+                    "check": "forbid-file",
+                    "paths": [
+                      "**/.env",
+                      "**/*.pem"
+                    ],
+                    "message": "Secret-bearing file committed"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "customer",
+      "node-type": "actor",
+      "name": "Customer",
+      "description": "CHANGE ME: who uses the system"
+    },
+    {
+      "unique-id": "api",
+      "node-type": "service",
+      "name": "Orders API",
+      "description": "CHANGE ME: what the API does"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "c-platform",
+      "relationship-type": {
+        "composed-of": {
+          "container": "orders-platform",
+          "nodes": [
+            "api"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "r-customer-api",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "customer"
+          },
+          "destination": {
+            "node": "api"
+          }
+        }
+      }
+    }
+  ]
+}

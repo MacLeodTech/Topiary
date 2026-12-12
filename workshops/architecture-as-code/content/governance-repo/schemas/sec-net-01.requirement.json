@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/sec-net-01.requirement.json",
+  "title": "SEC-NET-01 Mandatory inspection points",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-NET-01"
+    },
+    "name": {
+      "const": "Mandatory inspection points"
+    },
+    "description": {
+      "type": "string"
+    },
+    "inspection-node-types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "minItems": 1
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "const": "paths-must-traverse"
+              },
+              "must-pass-type": {
+                "type": "array",
+                "minItems": 1
+              }
+            },
+            "required": [
+              "check",
+              "must-pass-type"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "inspection-node-types",
+    "enforcement"
+  ]
+}

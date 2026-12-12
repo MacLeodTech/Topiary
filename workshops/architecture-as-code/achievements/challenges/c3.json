@@ -1,0 +1,40 @@
+{
+  "id": "c3",
+  "title": "Explain the Drift",
+  "after": "after Lab 9 (drift against the cloud)",
+  "space": "the student's own repo `{user}/challenge-c3` (cloned to `~/lab/challenge-c3`); nothing in the cloud is touched",
+  "goal": "`refresh.json` is a recorded refresh-only plan and `architecture.json` is the model. One container group has drifted. Run the drift check on them, then fill the three lines of `answer.txt` (`node:`, `attribute:`, `deployed:`) with the group that moved, the attribute path and the value the cloud now holds. Push `main`.",
+  "constraints": "in `{user}/challenge-c3`; `answer.txt` on `main` has exactly the lines `node: {drift_node}`, `attribute: container.image` and `deployed: {drifted}` (whitespace around the value is ignored)",
+  "verify_text": "forgejo `file_contains` on `answer.txt` on `main` of `{user}/challenge-c3`: a `node:` line naming `{drift_node}`, an `attribute:` line `container.image`, and a `deployed:` line `{drifted}`. The model is not checked, and nothing reads the cloud: the plan is a recorded file.",
+  "isolation": "a recorded plan in the student's own repo, with a per-student node and image; no cloud call, so no quota and no clash.",
+  "hints": [
+    "`tools/drift.py` takes the model and the plan: `python3 ~/lab/architecture-as-code/tools/drift.py --arch architecture.json --terraform refresh.json`.",
+    "Read the DRIFT line: it names the node, the attribute and both values. The deployed one is the value the cloud returned, not the one the model says."
+  ],
+  "seed": "`dojo challenge start c3` creates `{user}/challenge-c3` from `seeds/c3.json`: the lab 9 model, a recorded refresh-only plan in which one group (`{drift_node}`) runs a different image, and an `answer.txt` of TODOs.",
+  "seed_plan": "c3.json",
+  "verify": [
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c3",
+      "ref": "main",
+      "path": "answer.txt",
+      "regex": "^node:\\s*{drift_node}\\s*$"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c3",
+      "ref": "main",
+      "path": "answer.txt",
+      "regex": "^attribute:\\s*container\\.image\\s*$"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c3",
+      "ref": "main",
+      "path": "answer.txt",
+      "regex": "^deployed:\\s*{drifted}\\s*$"
+    }
+  ],
+  "answer": "`dojo challenge start c3`, `cd ~/lab/challenge-c3`, `python3 ~/lab/architecture-as-code/tools/drift.py --arch architecture.json --terraform refresh.json` prints `DRIFT  node '{drift_node}': container.image is '{drifted}' deployed, model says 'dojo/hello:2.0'`. Write `node: {drift_node}`, `attribute: container.image`, `deployed: {drifted}` in `answer.txt`, `git add answer.txt`, `git commit -m 'Explain the drift'`, `git push origin main`, `dojo check c3`."
+}

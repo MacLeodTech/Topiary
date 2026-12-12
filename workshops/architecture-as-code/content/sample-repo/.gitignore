@@ -1,0 +1,7 @@
+governance/
+*.tfplan
+.terraform/
+out/
+generated.json
+infra/refresh.json
+infra/refresh.log

@@ -1,0 +1,20 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-tls-01.requirement.json",
+  "config": {
+    "control-id": "SEC-TLS-01",
+    "name": "Encryption in transit",
+    "description": "TLS 1.2 or higher, verification never disabled",
+    "minimum-tls-version": "1.2",
+    "mutual-tls": false,
+    "enforcement": [
+      {
+        "check": "forbid-pattern",
+        "paths": [
+          "src/**/*.py"
+        ],
+        "regex": "verify\\s*=\\s*False|InsecureSkipVerify\\s*:\\s*true|rejectUnauthorized\\s*:\\s*false|NODE_TLS_REJECT_UNAUTHORIZED\\s*=\\s*[\\\"']?0",
+        "message": "TLS certificate verification must not be disabled"
+      }
+    ]
+  }
+}

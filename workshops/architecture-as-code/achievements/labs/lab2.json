@@ -1,0 +1,41 @@
+{
+  "milestones": [
+    {
+      "id": "ac2-validate",
+      "title": "Valid on Paper",
+      "joke": "Your first model passes `calm validate`.",
+      "core": true,
+      "when": "shell: `./check.sh` (exit 0) after the model is written",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "check\\.sh",
+        "in_repo": true
+      }
+    },
+    {
+      "id": "ac2-docify",
+      "title": "Drawn by Machine",
+      "joke": "A site generated from the model.",
+      "core": true,
+      "when": "shell: `calm docify` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "calm docify",
+        "exit": 0
+      }
+    },
+    {
+      "id": "ac2-push",
+      "title": "Model Committed",
+      "joke": "The model is in git where it belongs.",
+      "core": true,
+      "when": "forgejo: a push to the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "push",
+        "repo": "{user}/architecture-as-code"
+      }
+    }
+  ]
+}

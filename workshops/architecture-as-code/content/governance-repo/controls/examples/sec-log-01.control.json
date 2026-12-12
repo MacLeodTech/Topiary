@@ -1,0 +1,25 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-log-01.requirement.json",
+  "config": {
+    "control-id": "SEC-LOG-01",
+    "name": "Audit logging",
+    "description": "Security events are logged",
+    "audit-events": [
+      "login",
+      "order-create",
+      "order-delete"
+    ],
+    "retention-days": 90,
+    "log-destination": "siem",
+    "enforcement": [
+      {
+        "check": "require-pattern",
+        "paths": [
+          "src/api/**/*.py"
+        ],
+        "regex": "audit_log\\(",
+        "message": "API must call audit_log() for security events"
+      }
+    ]
+  }
+}

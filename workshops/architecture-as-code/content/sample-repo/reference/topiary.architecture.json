@@ -1,0 +1,286 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/topiary.architecture.json",
+  "title": "Topiary: lab stack",
+  "description": "The lab stack as it runs: networks, trust boundaries and the request flow. Read it in Lab 1",
+  "nodes": [
+    {
+      "unique-id": "browser",
+      "node-type": "actor",
+      "name": "Browser",
+      "description": "Student or facilitator"
+    },
+    {
+      "unique-id": "public",
+      "node-type": "network",
+      "name": "public network",
+      "description": "The only network with published ports"
+    },
+    {
+      "unique-id": "lab",
+      "node-type": "network",
+      "name": "workshop_lab (internal)",
+      "description": "Internal network: no route out; where the lab lives"
+    },
+    {
+      "unique-id": "web-lab",
+      "node-type": "network",
+      "name": "web_lab (internal)",
+      "description": "Internal network: slides only"
+    },
+    {
+      "unique-id": "gateway",
+      "node-type": "service",
+      "name": "gateway (Caddy)",
+      "description": "TLS, /login gate, routing, identity headers"
+    },
+    {
+      "unique-id": "allocator",
+      "node-type": "service",
+      "name": "allocator",
+      "description": "Slots, /auth-check, landing page, /admin"
+    },
+    {
+      "unique-id": "web-terminal",
+      "node-type": "service",
+      "name": "web-terminal",
+      "description": "Per-student code-server and terminal. No internet, no docker.sock"
+    },
+    {
+      "unique-id": "git-server",
+      "node-type": "service",
+      "name": "git-server (Forgejo)",
+      "description": "Repos, PRs, Actions, OIDC"
+    },
+    {
+      "unique-id": "modules",
+      "node-type": "service",
+      "name": "Module and workshop services",
+      "description": "DNS, CA, cloud-api, OpenBao ..."
+    },
+    {
+      "unique-id": "presentation",
+      "node-type": "service",
+      "name": "presentation (Marp)",
+      "description": "Slide decks as HTML"
+    },
+    {
+      "unique-id": "sandbox",
+      "node-type": "system",
+      "name": "Sandbox networks",
+      "description": "runner_net, cloud_net, ctf_net (internal, one door each)"
+    },
+    {
+      "unique-id": "runner",
+      "node-type": "service",
+      "name": "runner-pool",
+      "description": "CI runners"
+    },
+    {
+      "unique-id": "cloud",
+      "node-type": "service",
+      "name": "cloud-host",
+      "description": "Practice cloud"
+    },
+    {
+      "unique-id": "ctf",
+      "node-type": "service",
+      "name": "ctf-range",
+      "description": "CTF targets"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "c-public",
+      "relationship-type": {
+        "composed-of": {
+          "container": "public",
+          "nodes": [
+            "gateway"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "c-lab",
+      "relationship-type": {
+        "composed-of": {
+          "container": "lab",
+          "nodes": [
+            "allocator",
+            "web-terminal",
+            "git-server",
+            "modules"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "c-web",
+      "relationship-type": {
+        "composed-of": {
+          "container": "web-lab",
+          "nodes": [
+            "presentation"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "c-sand",
+      "relationship-type": {
+        "composed-of": {
+          "container": "sandbox",
+          "nodes": [
+            "runner",
+            "cloud",
+            "ctf"
+          ]
+        }
+      }
+    },
+    {
+      "unique-id": "b-gw",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "browser"
+          },
+          "destination": {
+            "node": "gateway"
+          }
+        }
+      },
+      "protocol": "HTTPS",
+      "description": "PUBLIC_BASE_URL"
+    },
+    {
+      "unique-id": "gw-al",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "gateway"
+          },
+          "destination": {
+            "node": "allocator"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "gw-wt",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "gateway"
+          },
+          "destination": {
+            "node": "web-terminal"
+          }
+        }
+      },
+      "protocol": "HTTP",
+      "description": "after allocator auth-check"
+    },
+    {
+      "unique-id": "gw-git",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "gateway"
+          },
+          "destination": {
+            "node": "git-server"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "gw-pr",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "gateway"
+          },
+          "destination": {
+            "node": "presentation"
+          }
+        }
+      },
+      "protocol": "HTTP"
+    },
+    {
+      "unique-id": "gw-mod",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "gateway"
+          },
+          "destination": {
+            "node": "modules"
+          }
+        }
+      },
+      "protocol": "HTTP",
+      "description": "manifest routes"
+    },
+    {
+      "unique-id": "al-wt",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "allocator"
+          },
+          "destination": {
+            "node": "web-terminal"
+          }
+        }
+      },
+      "protocol": "HTTP",
+      "description": "control API"
+    },
+    {
+      "unique-id": "wt-git",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "web-terminal"
+          },
+          "destination": {
+            "node": "git-server"
+          }
+        }
+      },
+      "protocol": "HTTP",
+      "description": "git clone / push"
+    },
+    {
+      "unique-id": "mod-run",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "modules"
+          },
+          "destination": {
+            "node": "runner"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "mod-cloud",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "modules"
+          },
+          "destination": {
+            "node": "cloud"
+          }
+        }
+      }
+    }
+  ]
+}

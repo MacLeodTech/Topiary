@@ -1,0 +1,75 @@
+{
+  "id": "capstone",
+  "title": "Every Path Inspected",
+  "badge_tier": "capstone",
+  "space": "the student's own fork `{user}/architecture-as-code` (lab 10's work, on its `main`)",
+  "goal": "Lab 10's end state in your own fork: a `network/paths-rule.sh` that asserts every path from the internet to `orders-db` passes both the WAF and the firewall, and a network model with the bypass closed. Push `main`, then `dojo check capstone`.",
+  "constraints": "in `{user}/architecture-as-code` on `main`; `network/paths-rule.sh` runs `paths.py` with `--must-pass-type net:waf` and `--must-pass-type net:firewall` from `internet` to `orders-db`; in `network/network.architecture.json` relationship `a8` no longer starts at `internet`, and `a5`, `a6`, `a7` are still there",
+  "seed": "nothing: the lab 10 starter model is already in the fork (`network/network.architecture.json`, with the bypass).",
+  "verify_text": "forgejo `file_contains` on `{user}/architecture-as-code` `main`: `network/paths-rule.sh` mentions `paths.py`, `--must-pass-type net:waf`, `--must-pass-type net:firewall` and `orders-db`; `network/network.architecture.json` has no relationship `a8` whose source node is `internet`, and still has `a5`, `a6`, `a7`. Not checked: that the rule is run, or that nothing else was changed.",
+  "isolation": "reads only the student's own fork on `main`; nothing is written.",
+  "hints": [
+    "The rule is one `python3 tools/paths.py ...` command; `--must-pass-type` can be given twice.",
+    "The bypass is the relationship that leaves `internet` for something other than the WAF. Re-route it through the firewall or delete it."
+  ],
+  "verify": [
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/paths-rule.sh",
+      "regex": "paths\\.py"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/paths-rule.sh",
+      "regex": "--must-pass-type[ =]net:waf"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/paths-rule.sh",
+      "regex": "--must-pass-type[ =]net:firewall"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/paths-rule.sh",
+      "regex": "orders-db"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/network.architecture.json",
+      "regex": "\"unique-id\":\\s*\"a8\"[\\s\\S]{0,300}?\"source\":\\s*\\{\\s*\"node\":\\s*\"internet\"",
+      "absent": true
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/network.architecture.json",
+      "regex": "\"unique-id\":\\s*\"a5\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/network.architecture.json",
+      "regex": "\"unique-id\":\\s*\"a6\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/architecture-as-code",
+      "ref": "main",
+      "path": "network/network.architecture.json",
+      "regex": "\"unique-id\":\\s*\"a7\""
+    }
+  ],
+  "answer": "In `~/lab/architecture-as-code`: `network/paths-rule.sh` holds `python3 tools/paths.py --arch network/network.architecture.json --from internet --to orders-db --must-pass-type net:waf --must-pass-type net:firewall`. In the model, relationship `a8` (internet to reports) becomes `firewall` to `reports`, or is deleted. Commit and push `main`, then `dojo check capstone`."
+}

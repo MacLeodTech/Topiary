@@ -1,0 +1,19 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
+  "config": {
+    "control-id": "SEC-PIN-01",
+    "name": "Pinned images",
+    "description": "Container images are on the approved list",
+    "enforcement": [
+      {
+        "check": "tf-attribute",
+        "resource-type": "azurerm_container_group",
+        "attribute": "container.image",
+        "in": [
+          "dojo/hello:2.0"
+        ],
+        "message": "Image must be on the approved list"
+      }
+    ]
+  }
+}

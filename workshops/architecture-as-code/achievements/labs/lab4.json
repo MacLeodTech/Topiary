@@ -1,0 +1,59 @@
+{
+  "milestones": [
+    {
+      "id": "ac4-add",
+      "title": "Control Attached",
+      "joke": "A rule bolted onto the model.",
+      "core": true,
+      "when": "shell: `tools/add_control.py` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "python3",
+          "python"
+        ],
+        "exit": 0,
+        "regex": "add_control\\.py"
+      }
+    },
+    {
+      "id": "ac4-violation",
+      "title": "Caught in the Act",
+      "joke": "A control said no, with a file and a line.",
+      "core": true,
+      "when": "shell: `./check.sh` fails with a nonzero exit",
+      "match": {
+        "source": "shell",
+        "exit": "nonzero",
+        "regex": "check\\.sh"
+      }
+    },
+    {
+      "id": "ac4-green",
+      "title": "Controls Satisfied",
+      "joke": "Every control now has its proof.",
+      "core": true,
+      "when": "shell: `./check.sh` passes after a failure",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "check\\.sh",
+        "requires": "ac4-violation"
+      }
+    },
+    {
+      "id": "ac4-refused",
+      "title": "Not Your Rule",
+      "joke": "governance/ is read-only for a reason.",
+      "core": true,
+      "when": "shell: `git push` to the security team's repo is refused (nonzero exit)",
+      "match": {
+        "source": "shell",
+        "cmd": "git push",
+        "exit": "nonzero",
+        "in_repo": true,
+        "regex": "^git push"
+      }
+    }
+  ]
+}

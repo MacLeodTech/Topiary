@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/team/sec-own-01.requirement.json",
+  "title": "SEC-OWN-01 Named owner",
+  "type": "object",
+  "allOf": [
+    { "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json" }
+  ],
+  "properties": {
+    "control-id": { "const": "SEC-OWN-01" },
+    "name": { "const": "Named owner" },
+    "description": { "type": "string" },
+    "owner": { "type": "string", "pattern": "^[a-z][a-z0-9.-]+$" },
+    "cost-centre": { "type": "string", "pattern": "^CC-[0-9]{4}$" }
+  },
+  "required": ["control-id", "name", "description", "owner", "cost-centre"]
+}

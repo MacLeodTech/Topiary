@@ -1,0 +1,153 @@
+#!/usr/bin/env bash
+# dojo-summary: catch your workspace up to where a lab starts: dojo prep N (safe to repeat)
+# dojo prep <lab>: bring this student's workspace to the state lab <lab> starts
+# from, so someone joining late can resume there instead of redoing every earlier
+# lab. Each step checks before it acts, so running it twice is safe. It only moves
+# forward: it never deletes your work and never runs destroy.
+#
+# What each lab needs (keep in step with content/lab/*.md when a lab changes):
+#   0     your fork of platform-team/architecture-as-code (you make it in the UI),
+#         then `dojo prep 0` saves your Dojo Cloud login as CI secrets on the fork,
+#         protects main, clones the fork to ~/lab/architecture-as-code and the
+#         security team's rules to its governance/ (git-ignored, read-only)
+#   1+    the same, plus the end state of each earlier lab from
+#         /opt/workshop-content/solutions/lab1 .. lab(N-1), stacked in lab order
+#         (the files are copied over the top: your edits to those files are replaced)
+set -euo pipefail
+. /usr/local/lib/dojo/lab-prep-lib.sh
+
+GIT_SERVER=http://git-server:3000
+API=$GIT_SERVER/api/v1
+TEAM_REPO=platform-team/architecture-as-code
+GOV_REPO=security-team/aac-governance
+FORK=$USER/architecture-as-code
+REPO_DIR=$HOME/lab/architecture-as-code
+SOLUTIONS=${LAB_SOLUTIONS:-/opt/workshop-content/solutions}
+CHECK_CONTEXT="architecture / check (pull_request)"
+LAST_LAB=10
+
+usage() {
+  cat <<EOT
+Usage: dojo prep <lab>       (0-$LAST_LAB)
+
+dojo prep 0    after you fork the repo in the UI: save your Dojo Cloud login as
+              CI secrets on your fork, protect main, clone the fork and the
+              security team's governance/ rules
+dojo prep 5    ...and bring your files to where lab 5 starts (the end of lab 4)
+dojo prep 9    ...everything up to the end of lab 8
+
+Safe to run more than once. It never runs destroy.
+EOT
+}
+
+ensure_cloud_creds() {
+  if [ -z "${ARM_CLIENT_ID:-}" ] && [ -x /usr/local/bin/dojo-env ]; then
+    eval "$(/usr/local/bin/dojo-env 2>/dev/null)" || true
+  fi
+  [ -n "${ARM_CLIENT_ID:-}" ] ||
+    die "no Dojo Cloud credentials for $USER yet. Wait a minute and try again, or ask the facilitator."
+}
+
+fork_exists() { [ "$(curl -s -o /dev/null -w '%{http_code}' --netrc "$API/repos/$FORK")" = 200 ]; }
+
+need_fork() {
+  say "Lab 0: your fork $FORK"
+  fork_exists || die "no fork yet. In Forgejo, open $TEAM_REPO and press Fork (Lab 0 step 1), then run dojo prep 0 again."
+  done_ "fork exists"
+}
+
+put_secret() {   # name value
+  local tmp code
+  tmp=$(mktemp)
+  python3 -c 'import json,sys; print(json.dumps({"data": sys.argv[1]}))' "$2" > "$tmp"
+  code=$(curl -s -o /dev/null -w '%{http_code}' --netrc -X PUT -H 'Content-Type: application/json' \
+    -d @"$tmp" "$API/repos/$FORK/actions/secrets/$1")
+  rm -f "$tmp"
+  case "$code" in 201|204) echo "    secret $1 saved" ;; *) die "saving secret $1 failed (HTTP $code)" ;; esac
+}
+
+ci_secrets() {
+  say "Lab 0: save your Dojo Cloud login as Actions secrets on $FORK"
+  ensure_cloud_creds
+  for n in ARM_CLIENT_ID ARM_CLIENT_SECRET ARM_SUBSCRIPTION_ID ARM_TENANT_ID; do
+    put_secret "$n" "${!n}"
+  done
+}
+
+protect_main() {
+  say "Lab 0: protect main on $FORK (merging needs the '$CHECK_CONTEXT' check)"
+  local tmp code
+  tmp=$(mktemp)
+  # Pushes stay open (early labs push to main); a pull request cannot merge until the check is green.
+  cat > "$tmp" <<JSON
+{
+  "rule_name": "main",
+  "enable_push": true,
+  "enable_status_check": true,
+  "status_check_contexts": ["$CHECK_CONTEXT"],
+  "required_approvals": 0
+}
+JSON
+  curl -s -o /dev/null --netrc -X DELETE "$API/repos/$FORK/branch_protections/main" || true
+  code=$(curl -s -o /dev/null -w '%{http_code}' --netrc -X POST -H 'Content-Type: application/json' \
+    -d @"$tmp" "$API/repos/$FORK/branch_protections")
+  rm -f "$tmp"
+  case "$code" in 200|201) echo "    main protected" ;; *) die "protecting main failed (HTTP $code)" ;; esac
+}
+
+clone() {
+  say "Lab 0: clone the fork to ~/lab/architecture-as-code"
+  if [ -d "$REPO_DIR/.git" ]; then done_ "$REPO_DIR exists"; return; fi
+  mkdir -p "$HOME/lab"
+  (cd "$HOME/lab" && run git clone "$GIT_SERVER/$FORK.git")
+}
+
+governance() {
+  say "Lab 0: clone the security team's rules into governance/ (read-only)"
+  if [ -d "$REPO_DIR/governance/.git" ]; then
+    git -C "$REPO_DIR/governance" pull -q --ff-only 2>/dev/null || true
+    done_ "governance/ exists"
+  else
+    run git clone -q "$GIT_SERVER/$GOV_REPO.git" "$REPO_DIR/governance"
+  fi
+  # governance/ is theirs, not yours: keep it out of your commits.
+  touch "$REPO_DIR/.gitignore"
+  grep -qx 'governance/' "$REPO_DIR/.gitignore" || printf 'governance/\n' >> "$REPO_DIR/.gitignore"
+}
+
+# Stack the end state of labs 1..$1 (highest lab last, so later files win). A top-level README.md is
+# a note for authors, not a repo file.
+stack_solutions() {
+  local k
+  for k in $(seq 1 "$1"); do
+    [ -d "$SOLUTIONS/lab$k" ] || continue
+    tar -C "$SOLUTIONS/lab$k" --exclude=./README.md -cf - . | tar -C "$REPO_DIR" -xf -
+  done
+  return 0
+}
+
+# -----------------------------------------------------------------------------
+lab_arg "$@"
+
+need_fork
+ci_secrets
+protect_main
+clone
+governance
+
+if [ "$lab" -eq 0 ]; then
+  echo; echo "    Lab 0 is set up: open lab0.md and carry on."
+  exit 0
+fi
+
+say "Lab $lab: your files as they stand at the end of lab $((lab - 1))"
+stack_solutions $((lab - 1))
+done_ "solutions up to lab $((lab - 1)) laid down (labs without a solution change nothing)"
+
+cd "$REPO_DIR"
+say "Ready for Lab $lab"
+echo "    cd ~/lab/architecture-as-code    then open lab$lab.md"
+if [ -n "$(git status --short)" ]; then
+  echo "    Files changed so far (git status):"
+  git status --short | sed 's/^/      /'
+fi
