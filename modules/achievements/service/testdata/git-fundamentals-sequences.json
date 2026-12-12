@@ -115,9 +115,7 @@
     "merging": false,
     "merging_after": false
    },
-   "expect": [
-    "l4-log"
-   ]
+   "expect": []
   },
   {
    "shell": {
@@ -872,7 +870,9 @@
     "merging": false,
     "merging_after": false
    },
-   "expect": []
+   "expect": [
+    "l4-log"
+   ]
   },
   {
    "shell": {
@@ -1256,9 +1256,7 @@
     "merging": false,
     "merging_after": false
    },
-   "expect": [
-    "l4-log"
-   ]
+   "expect": []
   },
   {
    "shell": {

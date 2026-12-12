@@ -105,7 +105,7 @@ class ShellEvents(unittest.TestCase):
         got = m.match(shell("git push; echo $?", 0, in_repo=True))
         self.assertNotIn("f-rejected", got)
         # a pipe still counts as a success for the command before it
-        self.assertIn("l4-log", m.match(shell("git log --oneline | head", 0, in_repo=True)))
+        self.assertIn("l4-log", m.match(shell("git log --oneline --all | head", 0, in_repo=True)))
 
     def test_rescue_accepts_moving_main_without_reset(self):
         m = mt.Matcher(lg.build_index(load(), lg.Config()))

@@ -87,7 +87,7 @@ structured `verify` assertion mentions `{user}`.
 
 | ID | Title | Joke | Pts | Core | When |
 |---|---|---|---|---|---|
-| l4-log | Historian | "Reading the group chat of the repo." | 10 | yes | shell: `git log` (exit 0) |
+| l4-log | Historian | "Reading the group chat of the repo." | 10 | yes | shell: `git log` with `--all`, `--merges`, `--author`, `--since` or `--grep` (exit 0) |
 | l4-show | Crime Scene Investigator | "One commit, every detail." | 10 | yes | shell: `git show` (exit 0) |
 | l4-blame | The Blame Game | "Someone wrote this line. Now you know who." | 10 | yes | shell: `git blame` (exit 0) |
 | l4-compare | Spot the Difference | "Two branches walk into a diff." | 10 | yes | shell: `git diff <a>..<b>` or `git log <a>..<b>` |

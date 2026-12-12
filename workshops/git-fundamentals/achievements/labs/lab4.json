@@ -5,10 +5,11 @@
       "title": "Historian",
       "joke": "Reading the group chat of the repo.",
       "core": true,
-      "when": "shell: `git log` (exit 0)",
+      "when": "shell: `git log` with `--all`, `--merges`, `--author`, `--since` or `--grep` (exit 0)",
       "match": {
         "source": "shell",
         "cmd": "git log",
+        "regex": "(^| )--(all|merges|no-merges|author|since|until|grep)\\b",
         "exit": 0
       }
     },
