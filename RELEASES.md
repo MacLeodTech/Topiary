@@ -7,6 +7,14 @@ and verified, it moves here in a line or two. Detail behind older entries (desig
 Entries are grouped by what reached `main`. Dates are commit or merge dates; "locally" means tested on the
 WSL2 desktop stack at `http://localhost:8080`.
 
+## Lab overhaul, git-fundamentals pilot (2026-12-12, branch `feat/lab-overhaul`, not merged)
+
+- Labs 1-5 rewritten so students predict, decide, modify, recall and reflect: warm-ups, fast lanes, three-tier hints in reveals, check questions, break-fix tasks and exits. Lab 4 is the INC-204 case; lab 5 opens with a try-first conflict.
+- `switch -c` replaces `checkout -b` in labs, cheat-sheets, sample repo and deck; deck gains "These labs ask you to think" and "recall and transfer" slides; FACILITATOR and lab index describe the new labs.
+- Sensei strips reveal blocks when deriving answers; `l1-rescue` matches widened. Bots follow the new labs.
+- Tested locally: `--test 2 --fast` bots earn every core milestone (testuser2 skips lab 5's reset by design); every slide fits 16:9; a scripted browser pass found no hint leaked outside a reveal and no mobile overflow. Not tested: a person working the hints and Decide tasks, or lab timing.
+- Decisions: LO-D2 two sessions; next workshop tofu-basics; Pass 2 planned without `engine/` edits.
+
 ## OpenTofu 1.13, item 6.3.1 (2026-11-24)
 
 - `tofu-basics`, `cloud-policy-as-code` and `dojo-introduction` pin OpenTofu 1.13.10 (was 1.12.8), with the new SHA256s for amd64 and arm64 in the Dockerfiles; the version text in the tofu-basics lab, slides and mock changed to match.

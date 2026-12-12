@@ -275,14 +275,10 @@ Pilot on git-fundamentals; quality first, timing decided after (LO-D2); content 
 
 | # | Work | Effort | Description |
 |---|---|---|---|
-| LO0 | Branch | S | `feat/lab-overhaul` from `main`; carry over the research doc, its `docs/README.md` link and the plan (uncommitted on the paused AC branch) |
-| LO1 | Pattern render spike **[stack]** | S | Sample lab with every block; check the lab reader and sensei parsing with Playwright; `./dojo stop` after |
-| LO2 | Lab design contract **[you: review]** | S | New section in `docs/authoring.md` plus a rebuilt `workshops/assets/template/content/lab/lab1.md` |
-| LO3 | git-fundamentals design sheets **[you: review]** | M | One page per lab in `docs/plans/lab-overhaul/git-fundamentals.md`; the gate before any rewrite |
-| LO4 | Rewrite git-fundamentals labs 1-5 **[stack]** | L | One lab per commit; lab, milestones, bots, lab-prep, sensei tables; `--test 2 --fast` per lab |
-| LO5 | Slides, cheat-sheet, FACILITATOR | M | Split the deck into blocks between labs, add the struggle-first opener and the recall slide; overflow sweep |
-| LO6 | Student walk-through **[you]** | S | Beginner and fast-lane passes in a browser |
-| LO7 | Retro, timing decision, next-workshop order **[you: decision]** | S | Then one row per workshop, and Pass 2 tooling (plan step 8) |
+| LO6 | Hand review of git-fundamentals **[you]** | S | Beginner and fast-lane passes in a browser; read every hint tier and Decide task; settle the open nits (labs 4/5 fading, lab 3's WIP-commit and new-branch options have no bot cover). Done so far: scripted browser pass (no hint leaks, no mobile overflow) |
+| LO7 | Time git-fundamentals as two sessions | S | LO-D2: session 1 talk + labs 1-2, session 2 recap + labs 3-5. Dry-run with a stopwatch, then replace the pre-overhaul times in the lab README, `labs.md` and FACILITATOR |
+| LO8 | tofu-basics overhaul | L | Next workshop through the pattern (design sheets, rewrite, bots, slides); then vault-fundamentals, dns-as-code, cert-autorenewal, cloud-policy-as-code, the CTF series |
+| LO9 | Pass 2 tooling | L | `docs/plans/lab-overhaul/pass2.md`. The `/admin` progress view is an `engine/` edit: ask first |
 
 ### 6.4 On hold
 

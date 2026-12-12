@@ -22,6 +22,8 @@ Open tasks are tracked in [`ROADMAP.md`](../../ROADMAP.md) §6.5.
 |---|---|---|
 | LO-D1 | git-fundamentals is the pilot. Other workshops follow once its pattern has been through a review. | 2026-12-12 |
 | LO-D2 | **Quality first; time is not a constraint for now.** Design the best labs, then decide on timing: one session, several, or a trim. | 2026-12-12 |
+| LO-D2a | **Resolved 2026-12-12:** git-fundamentals runs as two sessions (talk + labs 1-2; recap + labs 3-5). Times still need a stopwatch dry run. | 2026-12-12 |
+| LO-D6 | Next workshop through the pattern: tofu-basics, then vault-fundamentals, dns-as-code, cert-autorenewal, cloud-policy-as-code, the CTF series. | 2026-12-12 |
 | LO-D3 | **Content first, tooling after.** Pass 1 uses only what exists today: `<!-- dojo-reveal -->` blocks, achievement milestones, `dojo check` challenges, sensei, `dojo prep N`. Tiered-hint commands, a prediction box in the lab reader, checks that teach and an `/admin` progress view come in Pass 2. | 2026-12-12 |
 | LO-D4 | **Assume a mixed room.** Worked steps for beginners. A "fast lane" lets experienced students test out of a section, and harder bonus work keeps them busy. | 2026-12-12 |
 | LO-D5 | The paused architecture-as-code workshop (RV39) gets the pattern when it resumes, not now. | 2026-12-12 |
