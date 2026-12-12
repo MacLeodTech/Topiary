@@ -1,0 +1,35 @@
+# quiz module: the pre/post quiz service (server.py). Relative paths resolve against engine/.
+services:
+  quiz:
+    build:
+      context: ../modules/quiz
+    image: topiary/quiz:${WORKSHOP_SLUG:-local}
+    container_name: workshop_quiz
+    entrypoint: ["python3", "-B", "/opt/quiz/server.py"]
+    environment:
+      - GATEWAY_TOKEN=${GATEWAY_TOKEN_QUIZ:-}
+      - FACILITATOR_USERNAME=${FACILITATOR_USERNAME:-root}
+      - FORGEJO_URL=http://git-server:3000
+      - DATA_DIR=/data
+      - WORKSHOP_DIR=/opt/workshop
+    volumes:
+      - ../modules/quiz:/opt/quiz:ro
+      # Reuses the achievements service's Forgejo token resolver (service/identity.py).
+      - ../modules/achievements:/opt/achievements:ro
+      - ${WORKSHOP_CONTENT_DIR:?Set WORKSHOP_CONTENT_DIR in .env or dojo.toml}/..:/opt/workshop:ro
+      - quiz_data:/data
+    user: "0:0"
+    cap_drop:
+      - ALL
+    networks:
+      - workshop_lab
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/healthz"]
+      interval: 15s
+      timeout: 3s
+      retries: 3
+    mem_limit: ${QUIZ_MEM_LIMIT:-64m}
+    restart: unless-stopped
+
+volumes:
+  quiz_data:

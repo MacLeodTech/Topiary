@@ -369,6 +369,16 @@ class StoreTests(unittest.TestCase):
         self.assertEqual(self.s.admin_state()["students"], [])
         self.assertEqual([e["action"] for e in self.s.admin_state()["log"]], ["award", "reset"])
 
+    def test_admin_state_has_a_per_lab_progress_grid(self):
+        self.s.event(None, self.ev("a", "l1-clone"))
+        st = self.s.admin_state()
+        labs = {l["id"]: l for l in st["labs"]}
+        self.assertTrue(labs and all(l["total"] > 0 for l in labs.values()))
+        by = st["students"][0]["by_lab"]
+        self.assertEqual(set(by), set(labs))
+        self.assertEqual(sum(by.values()), 1)
+        self.assertLessEqual(by["lab1"], labs["lab1"]["total"])
+
     def test_export_rows(self):
         self.s.event(None, self.ev("a", "l1-clone"))
         self.s.admin_award("a", 5, "helped out")

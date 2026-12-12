@@ -502,6 +502,8 @@ git status
 
 ## Exit
 
+Run `dojo quiz post`: the same ten questions as at the start. It shows each answer, why, and how your score changed.
+
 Write three lines, in the chat or on paper:
 
 1. Something I predicted wrongly today was…

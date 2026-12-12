@@ -1,0 +1,125 @@
+{
+ "title": "Git fundamentals quiz",
+ "questions": [
+  {
+   "id": "diff",
+   "q": "You edited a file and want to see exactly which lines changed before you stage anything. Which command?",
+   "choices": [
+    "git stash",
+    "git diff",
+    "git status",
+    "git log"
+   ],
+   "answer": 1,
+   "why": "`git status` lists files; `git diff` shows the lines."
+  },
+  {
+   "id": "move-off-main",
+   "q": "You committed on main by mistake and have not pushed. You want the work on its own branch and main put back. What is the safest approach?",
+   "choices": [
+    "git branch fix, then git reset --hard origin/main while on main",
+    "git push --force",
+    "Delete the folder and clone again",
+    "git revert HEAD"
+   ],
+   "answer": 0,
+   "why": "The new branch keeps your commit; the reset moves main back to match the server."
+  },
+  {
+   "id": "markers",
+   "q": "Git stops a merge and your file has <<<<<<<, ======= and >>>>>>> lines. What do they mean?",
+   "choices": [
+    "Both sides changed the same lines; the two versions are shown for you to choose",
+    "The file is corrupted",
+    "They are comments Git added to explain the merge",
+    "Those lines were deleted"
+   ],
+   "answer": 0,
+   "why": "The markers fence the two competing versions. You edit the file to the result you want, remove the markers, then add and commit."
+  },
+  {
+   "id": "revert",
+   "q": "A commit with a bug is already pushed and teammates have pulled it. What is the safest way to undo it?",
+   "choices": [
+    "Delete the branch on the server",
+    "git commit --amend",
+    "git reset --hard, then force-push",
+    "git revert <hash>"
+   ],
+   "answer": 3,
+   "why": "`git revert` adds a new commit that undoes the old one, so nobody's history changes."
+  },
+  {
+   "id": "stash",
+   "q": "What does `git stash` do?",
+   "choices": [
+    "Commits your changes to a hidden branch on the server",
+    "Deletes your uncommitted changes",
+    "Sets uncommitted changes aside and gives you a clean working tree to come back to",
+    "Uploads your changes to a teammate"
+   ],
+   "answer": 2,
+   "why": "The changes are saved locally; `git stash pop` brings them back."
+  },
+  {
+   "id": "fetch",
+   "q": "What is the difference between `git fetch` and `git pull`?",
+   "choices": [
+    "pull downloads only; fetch merges",
+    "fetch works on files, pull on branches",
+    "None; they are aliases",
+    "fetch downloads new commits without changing your branch; pull also merges them in"
+   ],
+   "answer": 3,
+   "why": "Fetch is the safe look-first step. Pull is fetch plus merge."
+  },
+  {
+   "id": "reflog",
+   "q": "You ran `git reset --hard` and a commit seems to be gone. Where can you find it?",
+   "choices": [
+    "git reflog, which lists where HEAD has been",
+    "The server keeps every commit",
+    "git status",
+    "It is gone for good"
+   ],
+   "answer": 0,
+   "why": "The reflog records every place HEAD pointed, so the hash is still there for a while."
+  },
+  {
+   "id": "pr",
+   "q": "What is a pull request for?",
+   "choices": [
+    "Downloading a teammate's changes to your machine",
+    "Proposing your branch's changes for review and discussion before they are merged",
+    "Deleting a branch on the server",
+    "Undoing a pushed commit"
+   ],
+   "answer": 1,
+   "why": "A pull request is the conversation (review, comments, checks) that happens before a branch is merged."
+  },
+  {
+   "id": "ignore",
+   "q": "You added debug.log to .gitignore, but `git status` still shows changes to it. Why?",
+   "choices": [
+    "The file is already tracked, and .gitignore only affects untracked files",
+    "The pattern must be written in capitals",
+    "gitignore needs a restart",
+    "Git ignores .gitignore on Fridays"
+   ],
+   "answer": 0,
+   "why": "Run `git rm --cached debug.log` to stop tracking it, then commit."
+  },
+  {
+   "id": "head",
+   "q": "What does HEAD mean?",
+   "choices": [
+    "The commit (and branch) you currently have checked out",
+    "The branch called main",
+    "The newest commit on the server",
+    "The first commit ever made"
+   ],
+   "answer": 0,
+   "why": "HEAD is your current position. Many commands default to it."
+  }
+ ]
+}

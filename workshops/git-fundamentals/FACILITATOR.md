@@ -104,6 +104,9 @@ file a student has already edited is never overwritten.
 
 ## After the session
 
+- **Quiz results** (the **Quiz** tab, before `./dojo stop`): average before and after, % right per question (the low
+  ones are what to reteach) and a CSV export. Students take `dojo quiz pre` at the top of Lab 1 and `dojo quiz post` at
+  the end of Lab 6. Ungraded; use it to judge the labs, not the students. A student can retake if you click **Let them retake**.
 - `./dojo stop` wipes everything: every container and volume, all accounts and repos. Nothing is kept.
 - If you learned something (a lab step that confused people, a timing that was wrong, a failure not in the
   table above), note it in `ROADMAP.md` (Manual checks) and fix the lab.

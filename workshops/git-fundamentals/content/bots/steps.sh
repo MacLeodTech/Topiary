@@ -680,6 +680,7 @@ step_gf_c2() {
   # challenge text puts it: it used to be a "Goal: " line, now it is under "## Goal".
   line="$(printf '%s\n' "$GF_OUT" | sed -n 's/.*introduced `\([^`]*\)`.*/\1/p' | head -1)"
   [ -n "$line" ] || { narrate "could not read the target line from the goal"; return 1; }
+  run_cmd "dojo check c2"   # check-solve-check: nothing done yet, so FAIL lines
   run_cmd "git log -S'$line' --format='%h %an' -- config/settings.yaml"
   hash="$(git log -S"$line" --format=%h -- config/settings.yaml | tail -1)"
   who="$(git log -S"$line" --format=%an -- config/settings.yaml | tail -1)"
@@ -687,6 +688,7 @@ step_gf_c2() {
   run_cmd "echo '$hash $who' > answer.txt"
   run_cmd "git add answer.txt"
   run_cmd "git commit -m 'Case closed'"
+  run_cmd "dojo check c2"   # committed but not pushed: a partial result, so some PASS and some FAIL
   run_cmd "git push -u origin case-$BOT_USER"
   run_cmd "dojo check c2"
 }
@@ -694,6 +696,7 @@ step_gf_c2() {
 step_gf_capstone() {
   narrate "Capstone -- The Great Merge"
   gf_start capstone || return 1
+  run_cmd "dojo check capstone"   # check-solve-check: before any work
   run_cmd "git switch -c release-$BOT_USER"
   run_cmd "git merge origin/feature-a"
   run_cmd "git merge origin/feature-b"   # conflicts in CHANGELOG.md: expected
@@ -782,14 +785,30 @@ step_lab4_history() {
   cd "$REPO_DIR" || return 1
 }
 
+# The pre/post quiz (modules/quiz): a guessing bot before the labs, the right answers after. The letters match
+# workshops/git-fundamentals/quiz/questions.json; skipped quietly where the quiz module is not running.
+step_gf_quiz_pre() {
+  narrate "Pre quiz -- guessing, as a beginner might"
+  dojo quiz status >/dev/null 2>&1 || { narrate "no quiz service here"; return 0; }
+  run_cmd "dojo quiz pre --answers cccccccccc"
+}
+
+step_gf_quiz_post() {
+  dojo quiz status >/dev/null 2>&1 || return 0
+  narrate "Post quiz -- after the labs"
+  run_cmd "dojo quiz post --answers baadcdabaa"
+  run_cmd "dojo quiz status"
+}
+
 # The wrong-branch drill follows the Lab 1 PR step (every persona reaches Lab 1, so every bot runs
 # it); the challenges go after the labs, just before the round ends, and only where dojo challenge
 # exists (achievements off = no challenges).
 gf_challenges=0
 command -v dojo challenge >/dev/null 2>&1 && gf_challenges=1
-gf_steps=()
+gf_steps=(step_gf_quiz_pre)
 for s in "${STEPS[@]}"; do
   [ "$s" = step_wrap_round ] && [ "$gf_challenges" = 1 ] && gf_steps+=(step_gf_c1 step_gf_c2 step_gf_capstone)
+  [ "$s" = step_wrap_round ] && gf_steps+=(step_gf_quiz_post)
   gf_steps+=("$s")
   [ "$s" = step_lab1_push_and_pr ] && gf_steps+=(step_gf_wrong_branch step_lab1_own_machine)
 done
