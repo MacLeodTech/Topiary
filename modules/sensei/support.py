@@ -27,6 +27,7 @@ import urllib.request
 STOP = set("""a an and are as at be but by can do does for from how i if in is it its me my of on or so that the
 their them then there these this to up was we what when where which who why will with you your should would could
 have has had not no yes get got make made use using run running want need like into out about""".split())
+REVEAL_BLOCK = re.compile(r"^[ \t]*<!--[ \t]*dojo-reveal:.*?-->[ \t]*\n.*?^[ \t]*<!--[ \t]*/dojo-reveal[ \t]*-->[ \t]*$", re.M | re.S)
 SKIP_HEADINGS = re.compile(r"challenge|capstone", re.I)
 TABLE_HEAD = re.compile(r"^(you see|if you see|if it says|symptom|error|message|problem|what you see)", re.I)
 PLACEHOLDER = re.compile(r"\.\.\.|…|<[^>]*>")
@@ -88,6 +89,9 @@ class LabIndex:
                 self.df[t] = self.df.get(t, 0) + 1
 
     def _add(self, name, text):
+        # Click-to-reveal blocks hold answers and hints; keeping them out of the index stops
+        # `dojo sensei ask` from handing a student the answer to a prediction or a hint tier.
+        text = REVEAL_BLOCK.sub("", text)
         entries, fence = [], False  # every heading of the file: [level, heading, body lines]
         for line in text.splitlines():
             if line.lstrip().startswith("```"):

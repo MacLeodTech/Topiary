@@ -63,6 +63,15 @@ class Support(unittest.TestCase):
         self.assertNotIn("other", md)
         self.assertEqual(idx.search("zebra")[0]["heading"], "Parent")
 
+    def test_reveal_blocks_stay_out_of_the_index(self):
+        idx = support.LabIndex(self.dir)
+        idx._add("r.md", "# Lab\n\n## Step\n\nPredict the output of quokka.\n\n"
+                         "<!-- dojo-reveal: Show the answer -->\n\nhidden walrus answer\n\n<!-- /dojo-reveal -->\n\nafter text\n")
+        sec = [s for s in idx.sections if s["heading"] == "Step"][0]
+        self.assertNotIn("walrus", sec["full"])
+        self.assertNotIn("dojo-reveal", sec["full"])
+        self.assertIn("after text", sec["full"])
+
     def test_ready_answers_match_common_questions(self):
         a = support.Answers.load([os.path.join(os.path.dirname(os.path.abspath(__file__)), "answers", "shared.json")])
         for q, want in [("how do I undo a pushed change", "undo-pushed"), ("revert my last push", "undo-pushed"),
