@@ -90,6 +90,23 @@ step_lab2_review_and_undo() {
   run_cmd "git status"
   run_cmd "rm -f scratch.log .gitignore"
   run_cmd "git status"
+
+  # Lab 2 break-fix: a tracked file that .gitignore can't hide; stop tracking it, keep it on disk.
+  local fix; fix="$(branch_name "ignore-demo")"
+  run_cmd "git switch -C '$fix'" || return 1
+  run_cmd "echo 'API_KEY=not-a-real-key' > config.env"
+  run_cmd "git add config.env"
+  run_cmd "git commit -m 'Add config'"
+  run_cmd "echo config.env >> .gitignore"
+  run_cmd "echo 'API_KEY=changed' > config.env"
+  run_cmd "git status"
+  run_cmd "git rm --cached config.env"
+  run_cmd "git commit -m 'Stop tracking config.env'"
+  run_cmd "git ls-files config.env"
+  run_cmd "rm -f config.env .gitignore"
+  run_cmd "git switch main"
+  run_cmd "git branch -D '$fix'"
+  run_cmd "git status"
 }
 
 step_lab3_stash() {
