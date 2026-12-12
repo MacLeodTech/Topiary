@@ -1,10 +1,54 @@
 # Lab 3: Stashing
 
-Scenario: you're halfway through an edit, and you suddenly need to switch branches (check something on `main`, or help debug another branch) but you're not ready to commit what you have. `git stash` is the "set this aside for a minute" escape hatch.
+**Goal:** by the end of this lab you will be able to park unfinished work, switch branches, and bring the work back, and you will know when a stash is the wrong tool.
 
-Do this from your `sample-training-repo` clone. Lab 1 deleted your old branch, so you'll make a fresh one for this lab in step 1 and delete it again at the end.
+**Skills you build:** set work aside · switch with a clean tree · bring work back (`pop` or `apply`) · choose stash, WIP commit or branch · pick one entry from several
 
-> **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 3` to set that up; it's safe to run even if you did the earlier labs.
+**Level:** L2 for the setup (a goal with hints), L1 for `stash`, then L2 for choosing between tools.
+
+> **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 3` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone, on `main`. Everything you create here is local and you delete it at the end.
+
+> **Fast lane.** Know `git stash`? Make an edit, stash it, switch to `main` and back, then pop it. When `dojo sensei check` shows *Stashed* and *Popped* as earned, jump to the [decide task](#decide-stash-wip-commit-or-branch).
+
+---
+
+## Warm-up
+
+From Lab 2, no notes. Answers are below.
+
+1. Which command removes an edit that was never staged?
+2. What does `git restore --staged <file>` leave untouched?
+3. Which of the three places (working tree, index, HEAD) holds an edit you have made but not staged?
+
+<!-- dojo-reveal: Show the answers -->
+
+1. `git restore <file>`. It copies from the index, so the edit is gone for good.
+2. The file on disk. It only copies HEAD into the index.
+3. Only the working tree.
+
+<!-- /dojo-reveal -->
+
+---
+
+## The idea: a shelf beside your branches
+
+Your unfinished edit lives only in the working tree, which is the one place git does not protect. When you need to leave it for a while, you have a few options, and you will compare them later. The built-in "set this aside" is **`git stash`**.
+
+```mermaid
+flowchart LR
+  WT["Working tree<br/>and index"]
+  BR["Your branches<br/>main, stash-demo, ..."]
+  ST["Stash<br/>a shelf of saved edits<br/>newest is stash@{0}"]
+  WT -->|"git stash"| ST
+  ST -->|"git stash pop / apply"| WT
+  WT -->|"git commit"| BR
+```
+
+A stash is saved inside your repo but **outside every branch**. Three things to remember:
+
+- It is **local**: a stash is never pushed, and nobody else can see it.
+- It belongs to the **repo, not to a branch**: you can stash on one branch and apply on another.
+- By default it saves **tracked files only**. A brand-new, untracked file stays where it is (`git stash -u` includes those).
 
 ---
 
@@ -13,59 +57,56 @@ Do this from your `sample-training-repo` clone. Lab 1 deleted your old branch, s
 | Command | What it does |
 |---|---|
 | `git stash` | Save your uncommitted changes on a stack and reset the working tree to HEAD |
-| `git stash list` | Show everything on the stash stack |
-| `git checkout <branch>` | Switch to an existing branch |
-| `git stash pop` | Re-apply the newest stash and remove it from the stack |
-| `git stash apply` | Re-apply the newest stash but keep it on the stack |
+| `git stash list` | Show everything on the stack, newest first |
+| `git switch <branch>` | Switch to an existing branch (`git switch -` goes back to the previous one) |
+| `git stash pop` | Re-apply the newest stash **and** remove it from the stack |
+| `git stash apply` | Re-apply the newest stash but **keep** it on the stack |
 | `git stash drop` | Remove a stash entry without applying it |
-| `git restore <file>` | Discard uncommitted edits (Lab 2), used here for cleanup |
 
 ---
 
-## The idea: why you can't just switch branches
+## Stage: Get up to date
 
-Git won't let you switch branches if doing so would overwrite uncommitted work. You have two honest options: commit it (a half-finished commit nobody wants), or **stash** it.
+### 1. Get on a branch with a commit of its own
 
-A stash is a stack of saved snapshots, kept inside your repo but outside every branch. `git stash` takes your uncommitted changes to tracked files (staged and unstaged), saves them on top of the stack, and resets your working tree to match HEAD. Three things to remember:
+To see a stash do something useful, you need two branches that differ.
 
-- It is **local**: a stash is never pushed, and nobody else can see it.
-- It belongs to the **repo, not to a branch**: you can create a stash on one branch and apply it on another.
-- By default it saves **tracked files only**. A brand-new, untracked file stays in your working tree (`git stash -u` includes those).
+**Goal:** be on a branch called `stash-demo` that has one commit `main` doesn't have (an added line in `roster/team.yaml` is fine). **Done when:** `git branch --show-current` prints `stash-demo` and `git log --oneline main..HEAD` shows one commit.
 
----
+<!-- dojo-reveal: Hint 1: a nudge -->
 
-## 1. Start on your own branch
+A new branch starts from where you are. Where should you be when you create it?
 
-The scenario needs two branches that differ. Lab 1 cleaned up its branch, so make a fresh one from an up-to-date `main` and give it a change of its own.
+<!-- /dojo-reveal -->
 
-`git branch --show-current` prints the branch you are on.
+<!-- dojo-reveal: Hint 2: the commands to use -->
 
-**Your turn:** go to `main`, create a branch called `stash-demo`, and check you are on it. Predict what the last command prints.
+`git switch main`, then one command that creates a branch and switches to it. Then edit, `git add`, `git commit`.
 
-```sh
-git checkout main
-git checkout -b stash-demo
-git branch --show-current
-```
+<!-- /dojo-reveal -->
 
-Now give the branch a change of its own. Open `roster/team.yaml` in your editor, add your own entry at the bottom (for example `- name: Your Name`), and save. If you did Lab 1 you already have one; add another.
-
-**Prefer the terminal?**
+<!-- dojo-reveal: Hint 3: the exact commands -->
 
 ```sh
+git switch main
+git switch -c stash-demo
 echo "- name: Your Name" >> roster/team.yaml
-```
-
-Commit it, so your branch now differs from `main`:
-
-```sh
 git add roster/team.yaml
 git commit -m "Add my entry"
+git log --oneline main..HEAD
 ```
 
-## 2. Make an uncommitted edit
+(`git checkout -b` is the older spelling of `git switch -c`; you will see it in a lot of docs.)
 
-`roster/team.yaml` is a tracked file, so any edit to it is exactly what a stash would save. Open it in your editor again, add a line such as `- name: Work In Progress` at the bottom, and save. Don't stage or commit it: this is deliberately unfinished work.
+<!-- /dojo-reveal -->
+
+---
+
+## Stage: Make the change
+
+### 2. Make an uncommitted edit
+
+`roster/team.yaml` is a tracked file, so any edit to it is exactly what a stash would save. Open it in your editor, add a line such as `- name: Work In Progress` at the bottom, and save. Don't stage or commit it: this is deliberately unfinished work.
 
 **Prefer the terminal?**
 
@@ -79,93 +120,132 @@ echo "- name: Work In Progress" >> roster/team.yaml
 git status
 ```
 
-- `roster/team.yaml` shows as modified.
+<!-- dojo-reveal: What you should see -->
 
-## 3. Try to switch with unfinished work
-
-Now the interruption: you need to look at something on `main`.
-
-**Your turn:** try to switch to `main`. Predict: will git let you?
-
-```sh
-git checkout main
-git branch --show-current
-```
-
-- Git refuses with `Your local changes to the following files would be overwritten by checkout: roster/team.yaml`, and you are still on your own branch.
-- It refuses because `main` and your branch have different versions of `team.yaml`, and switching would overwrite your unsaved edit. That is the problem stash solves.
-
-## 4. Stash it
-
-The command that does this is plain `git stash`, and `git stash list` shows the stack.
-
-```text
-git stash
-git stash list
-```
-
-**Your turn:** stash your edit. Before you run it, predict: what will `git status` say afterwards, and what will `git stash list` show?
-
-```sh
-git stash
-git status
-git stash list
-```
-
-- `git status` reports a clean tree, as if you'd never touched the file. Your committed entry is still there; only the unfinished edit was set aside.
-- The edit isn't lost: `git stash list` shows one entry, something like `stash@{0}: WIP on stash-demo: ...`. The `{0}` is its position on the stack; the newest is always `0`.
-
-## 5. Switch branches and come back
-
-With a clean tree you can move freely between branches. This is the whole point of stashing: no throwaway commit needed just to context-switch.
-
-**Your turn:** try the switch again, look around, and come back. Predict: will git let you switch this time, and will your commit from step 1 be visible on `main`?
-
-```sh
-git checkout main
-git status
-git log --oneline -3
-git checkout stash-demo
-```
-
-- The switch succeeds with no complaint, and `git status` on `main` is clean.
-- `main`'s log does not include your "Add my entry" commit; it lives only on your branch.
-
-**Check yourself:** the stash belongs to the repo, not to a branch. If you ran `git stash pop` while you were on `main`, what would happen?
-
-<!-- dojo-reveal: Show the answer -->
-
-Git would apply your stashed edit to `main`'s working tree, as long as it doesn't conflict with what's there. It doesn't remember which branch it came from; the "WIP on stash-demo" label is only a note. That's handy when you realise you started work on the wrong branch, and a trap if you pop on the wrong one without looking at `git branch` first.
+`roster/team.yaml` shows as modified, not staged. Your edit exists in the working tree only.
 
 <!-- /dojo-reveal -->
 
-## 6. Bring your edit back
+---
 
-A stash has two jobs when you bring it back: **re-apply** the saved changes to your working tree, and then either **keep** or **remove** the entry on the stack. The two commands differ only in that second part:
+## Stage: Record it, or set it aside
+
+### 3. Try to switch with unfinished work
+
+The interruption: you need to look at something on `main`.
+
+**Your turn:** predict: will git let you switch with this edit in place? Then try.
+
+```sh
+git switch main
+git branch --show-current
+```
+
+<!-- dojo-reveal: What you should see -->
+
+Git refuses with `error: Your local changes to the following files would be overwritten by checkout: roster/team.yaml`, and you are still on `stash-demo`. `main` and your branch hold different versions of `team.yaml`, so switching would overwrite your unsaved edit.
+
+<!-- /dojo-reveal -->
+
+**Investigate:** git did not refuse *every* switch. Edit `README.md` instead (undo the `team.yaml` edit first with `git restore`, or stash it), then try `git switch main` again. Why does this one work, and what comes with you?
+
+<!-- dojo-reveal: Answer -->
+
+`main` and `stash-demo` have the same `README.md`, so there is nothing to overwrite. Git carries your edit across, and you will see it on `main`. Git only refuses when the two branches differ in a file you have changed. That makes "can I switch?" depend on the branches, which is why a stash is the safe habit. Come back with `git switch -`, then `git restore README.md`.
+
+<!-- /dojo-reveal -->
+
+Make sure the `team.yaml` edit from step 2 is in place and `README.md` is clean before you continue.
+
+### 4. Stash it
+
+`git stash` saves the edit and resets the tree to HEAD. `git stash list` shows the stack.
+
+**Your turn:** before you run it, predict what `git status` will say, and what `git stash list` will show.
+
+```sh
+git stash
+git status
+git stash list
+```
+
+<!-- dojo-reveal: What you should see -->
+
+`git status` is clean, as if you'd never touched the file. Your committed entry is still there; only the unfinished edit was set aside. `git stash list` shows one entry, such as `stash@{0}: WIP on stash-demo: ...`. The `{0}` is its place on the stack; the newest is always `0`.
+
+<!-- /dojo-reveal -->
+
+**Check yourself:** you run `git stash` while on `feature-x`, switch to `main`, then run `git stash pop`. What happens?
+
+- A. Git refuses: the stash belongs to `feature-x`.
+- B. The edit is applied to `main`'s working tree.
+- C. The edit is applied to `feature-x` anyway.
+- D. The stash is deleted without applying.
+
+<!-- dojo-reveal: Answer -->
+
+**B.** A stash is not attached to a branch, so it applies to whatever you have checked out (as long as it doesn't conflict). The "WIP on feature-x" label is only a note. A thinks a stash belongs to a branch. C thinks it remembers where it came from. D confuses `pop` with `drop`. Run `git branch --show-current` before you pop.
+
+<!-- /dojo-reveal -->
+
+### 5. Switch and come back
+
+With a clean tree you can move freely.
+
+**Your turn:** predict: will the switch work this time, and will your "Add my entry" commit be visible on `main`?
+
+```sh
+git switch main
+git status
+git log --oneline -3
+git switch stash-demo
+```
+
+<!-- dojo-reveal: What you should see -->
+
+The switch works and `main` is clean. `main`'s log does not include your commit: it lives only on `stash-demo`.
+
+<!-- /dojo-reveal -->
+
+---
+
+## Decide: stash, WIP commit or branch
+
+Your manager asks you to look at something on `main` for ten minutes, and you are mid-edit. Stash is one answer. Compare it with the other two by **trying at least two** on your `team.yaml` edit:
+
+| Option | Try it | What to notice |
+|---|---|---|
+| Stash | `git stash`, `git switch main`, look, `git switch -`, `git stash pop` | Clean and reversible. Nothing in history. |
+| WIP commit | `git commit -am "WIP"`, `git switch main`, look, `git switch -` | Works, but a half-finished commit is now in your history, and could be pushed. |
+| New branch | `git switch -c wip`, `git commit -am "WIP"`, `git switch main` | Safest for work you want to keep, with more to clean up. |
+
+Pop or reset between tries so you start from the same edit. Then write one line: "I'd use ___ when ___."
+
+<!-- dojo-reveal: Compare your line -->
+
+- **Stash** for short, throwaway interruptions you will finish today.
+- **WIP commit or branch** when the work should survive a lost terminal, be shared, or sit for more than a day. A stash is local and easy to forget.
+- Never leave a stash for a week. Nobody sees it and nothing reminds you.
+
+Clean up if you tried the other two: `git switch stash-demo`, `git reset --soft HEAD~1` for a WIP commit, and `git branch -D wip` for the branch.
+
+<!-- /dojo-reveal -->
+
+---
+
+## Stage: Undo safely
+
+### 6. Bring your edit back
+
+A stash has two jobs when it comes back: **re-apply** the saved changes, and then either **keep** or **remove** the entry. The commands differ only in that second part.
 
 | Command | Re-applies the changes | The stash entry | Use it when |
 |---|---|---|---|
-| `git stash pop` | yes | **removed** from the stack | you're done with the stash: the normal "back to work" |
-| `git stash apply` | yes | **kept** on the stack | you might need the same changes again |
-| `git stash drop` | no | removed | you applied it earlier and the entry is just clutter now |
+| `git stash pop` | yes | **removed** | you're done with the stash: the normal "back to work" |
+| `git stash apply` | yes | **kept** | you might need the same changes again |
+| `git stash drop` | no | removed | you applied it earlier and the entry is clutter |
 
-```text
-git stash pop
-git stash apply
-git stash drop
-```
-
-**`pop` is the everyday one.** You stashed to deal with an interruption, the interruption is over, and you want your work back with nothing left behind. This is what you'll use nine times out of ten.
-
-**`apply` is for when one copy isn't enough.** Some real examples:
-
-- **The same change on two branches.** You made a fix on `main` by mistake, or a config tweak that two branches both need. `git stash` it, `git checkout` the first branch and `git stash apply`, then check out the second branch and `git stash pop`. With `pop` on the first branch the stash would already be gone.
-- **A safety net.** You're about to try something risky with the changes (a big refactor, a messy merge). `apply` puts them back but keeps the stash, so if it goes wrong you can `git restore .` and apply the entry again.
-- **A stash that might not fit.** If the branch you're on has changed the same lines, the changes can conflict. Either command stops and marks the conflict, and git then **keeps the entry** even for `pop`, so a conflicted `pop` can never lose your work. Resolve the conflict, then `git stash drop` to clear the entry yourself.
-
-When there is more than one entry, `git stash list` numbers them, newest first. Name one to target it, such as `git stash pop stash@{1}`, and `git stash show -p stash@{1}` previews what is in it first.
-
-**Your turn:** you're back on `stash-demo`. First use the **keeping** form. Predict: will your edit come back, and will `git stash list` still show the entry?
+**Your turn:** make sure you are on `stash-demo` with your edit stashed (`git stash list` has one entry). First use the **keeping** form. Predict: will your edit come back, and will the entry still be listed?
 
 ```sh
 git stash apply
@@ -173,10 +253,13 @@ git status
 git stash list
 ```
 
-- Your edit is back in `roster/team.yaml`, exactly as you left it.
-- `git stash list` still shows `stash@{0}`: `apply` doesn't remove the entry.
+<!-- dojo-reveal: What you should see -->
 
-**Your turn:** now compare with the removing form. Throw the edit away again, then bring it back with `pop`. Predict: what will `git stash list` show this time?
+Your edit is back in `roster/team.yaml`, and `git stash list` still shows `stash@{0}`. `apply` doesn't remove the entry.
+
+<!-- /dojo-reveal -->
+
+**Your turn:** now the removing form. Throw the edit away again, then bring it back with `pop`. Predict what `git stash list` shows this time.
 
 ```sh
 git restore roster/team.yaml
@@ -185,34 +268,161 @@ git diff
 git stash list
 ```
 
-- The edit is back again, the same as before.
-- `git stash list` is now empty: `pop` re-applied the changes **and** removed the entry.
+<!-- dojo-reveal: What you should see -->
 
-**Check yourself:** you run `git stash pop` on a branch where the same line of `team.yaml` has been changed, and git reports a conflict. Is your stash still on the stack? What do you do next?
-
-<!-- dojo-reveal: Show the answer -->
-
-Yes, it's still there. When `pop` hits a conflict, git applies what it can, marks the conflict in the file, and **leaves the entry on the stack** so nothing is lost. Resolve the markers in the file (the same way as a merge conflict, which Lab 5 covers), then run `git stash drop` to remove the entry by hand once you're happy.
+The edit is back again, and `git stash list` is empty: `pop` re-applied the changes **and** removed the entry.
 
 <!-- /dojo-reveal -->
 
-Clean up before moving on to the next lab. Discard the edit, go back to `main` and delete the practice branch (`-D`, because its commit was never merged):
+**Check yourself:** you run `git stash pop` on a branch where the same line of `team.yaml` was changed, and git reports a conflict. Is your stash still on the stack? What do you do next?
+
+<!-- dojo-reveal: Answer -->
+
+Yes, it is still there. When `pop` hits a conflict, git applies what it can, marks the conflict in the file, and **leaves the entry on the stack** so nothing is lost. Resolve the markers (Lab 5 covers this), then run `git stash drop` yourself.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Where apply earns its keep -->
+
+- **The same change on two branches.** Stash it, `git switch` to the first branch and `git stash apply`, then switch to the second and `git stash pop`. Popping on the first would have used the entry up.
+- **A safety net.** You are about to try something risky. `apply` puts the changes back but keeps the stash, so if it goes wrong you can `git restore .` and apply again.
+
+<!-- /dojo-reveal -->
+
+Clean up the edit before you carry on: `git restore roster/team.yaml`.
+
+---
+
+## Modify: two stashes, take the older one
+
+**Your turn:** make two separate edits and stash each one in turn, so the stack holds two entries.
 
 ```sh
-git restore roster/team.yaml
-git checkout main
-git branch -D stash-demo
+echo "first edit" >> README.md
+git stash
+echo "- name: Second Edit" >> roster/team.yaml
+git stash
+git stash list
+```
+
+**Predict:** you want the **first** edit back. Which entry is it, and what do you type? Then look inside before you pop with `git stash show -p stash@{1}`.
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+`git stash list` numbers entries newest first. Which one did you make first?
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the form -->
+
+Name an entry with `stash@{n}`: `git stash pop stash@{n}`.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git stash show -p stash@{1}
+git stash pop stash@{1}
+git status
+git stash pop
+git status
+```
+
+<!-- /dojo-reveal -->
+
+The first edit was stashed first, so it sits at `stash@{1}`. The newest is always `stash@{0}`. Pop the other one too, then `git restore README.md roster/team.yaml` to clear both edits.
+
+---
+
+## Break-fix: the edit on the wrong branch
+
+You started editing on `main` without noticing. Make the situation yourself:
+
+```sh
+git switch main
+echo "wrong place" >> README.md
+git status
+git branch --show-current
+```
+
+**Goal:** move that edit onto a new branch called `stash-fix`, committed there, with `main` clean. **Done when:** `git log --oneline main..stash-fix` shows one commit, and `git status` on `main` is clean.
+
+Debug it like a problem: **reproduce**, **read** the state, **guess**, **try**, **verify** against the "done when".
+
+<!-- dojo-reveal: Hint 1: a nudge -->
+
+The edit is uncommitted, so it isn't tied to `main`. What lets you carry an uncommitted edit to another branch safely?
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 2: the order -->
+
+Stash it, create the new branch, then bring it back there.
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Hint 3: the exact commands -->
+
+```sh
+git stash
+git switch -c stash-fix
+git stash pop
+git add README.md
+git commit -m "Move edit off main"
+git switch main
+git status
+```
+
+<!-- /dojo-reveal -->
+
+<!-- dojo-reveal: Why it works -->
+
+A stash isn't tied to a branch, so you can create it on `main` and pop it on the branch you actually wanted. (`git switch -c stash-fix` alone would also have carried the edit across, since a new branch starts from here. Stash is the safe habit when you aren't sure.)
+
+<!-- /dojo-reveal -->
+
+Clean up (`-D` because the branches were never merged):
+
+```sh
+git switch main
+git branch -D stash-fix stash-demo
+git stash list
+git status
 ```
 
 ---
 
-## Recap
+## Troubleshooting
 
-- `git stash`: set aside uncommitted changes to tracked files, restoring a clean working tree. It's local, and belongs to the repo rather than a branch.
-- `git stash list`: see everything you've stashed.
-- `git stash pop`: restore the most recent stash and remove it from the stack.
-- `git stash apply`: restore the most recent stash but keep it on the stack too: for the same change on two branches, or as a safety net.
-- `git stash drop`: remove an entry by hand. A conflicted `pop` keeps its entry, so you drop it yourself once resolved.
-- Stashing is for short-term context switches, not long-term storage. If you're not coming back to it soon, commit it instead.
+| You see | Cause / fix |
+|---|---|
+| `error: Your local changes to the following files would be overwritten by checkout` | The other branch has a different version of that file. `git stash` first, then switch. |
+| `No local changes to save` | Nothing tracked was modified. A new untracked file needs `git stash -u`. |
+| `CONFLICT (content): Merge conflict in roster/team.yaml` after `pop` | The entry is **kept**. Resolve the markers, then `git stash drop`. |
+| `error: could not restore untracked files from stash` | A file with that name already exists. Move it away, then pop again. |
+| `git stash list` is empty and your edit is gone | You ran `pop` or `drop` already. Look in `git reflog`, or check `git stash list` before you pop. |
 
-**Next:** [lab4.md](lab4.md): investigating history with `log`, `blame`, and `show`.
+---
+
+## Exit
+
+Write three lines, in the chat or on paper:
+
+1. Something I predicted wrongly today was…
+2. Before I run `git stash pop`, I will check…
+3. At work I'd park unfinished work with… because…
+
+<!-- dojo-reveal: Say it in your own words (check yourself) -->
+
+- `git stash` sets aside uncommitted changes to tracked files and restores a clean tree. It is local, and belongs to the repo rather than a branch.
+- `git stash list` shows the stack, newest first. `stash@{n}` names an entry.
+- `pop` re-applies and removes the entry. `apply` re-applies and keeps it. A conflicted `pop` keeps its entry, so you `drop` it yourself.
+- Git refuses to switch only when the branches differ in a file you changed. Stashing makes the switch safe either way.
+- For anything longer than a quick interruption, commit it on a branch instead.
+
+<!-- /dojo-reveal -->
+
+**Bonus:** make a new untracked file, run `git stash`, and see it stay behind. Then try `git stash -u` and `git stash show -p`.
+
+**Next:** [lab4.md](lab4.md): investigating history with `log`, `blame` and `show`.
