@@ -143,7 +143,7 @@ git fetch --prune                  # or: git fetch -p
 git branch -d <branch-name>
 ```
 
-Once a PR merges, Forgejo deletes the branch on the server, but your local clone doesn't find out on its own. `git fetch --prune` removes local *remote-tracking* branches (`origin/<branch-name>`) whose remote no longer exists; `git branch -d` then removes your own local branch (it refuses if the branch isn't fully merged, so it's safe to run without checking first).
+Once a PR merges, Forgejo deletes the branch on the server, but your local clone doesn't find out on its own. `git fetch --prune` removes local *remote-tracking* branches (`origin/<branch-name>`) whose remote no longer exists; `git branch -d` then removes your own local branch (it refuses if the branch isn't fully merged, so it's safe to run without checking first). If it refuses after a *squash* merge, that is expected: `main` got a brand-new commit, so git cannot see yours in it. Once the PR shows merged, `git branch -D <name>` is fine.
 
 ---
 

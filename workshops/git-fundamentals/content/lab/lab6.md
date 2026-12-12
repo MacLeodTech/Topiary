@@ -303,6 +303,8 @@ No running for this one. For each situation, pick **merge** or **rebase**, and s
 3. A finished pull request is ready to go into `main`, and you want the history to show it was a PR.
 4. You made five messy "WIP" commits locally and want a tidy history before sharing.
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your picks -->
 
 1. **Rebase** is fine: nobody else has these commits, so rewriting them hurts no one. A merge of `main` into your branch also works; teams differ.

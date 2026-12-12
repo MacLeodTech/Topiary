@@ -32,7 +32,7 @@ A mix from Labs 1 to 4, no notes. Answers are below.
 
 ---
 
-## Part A: Try it first
+## Stage: Cause a conflict
 
 **Goal.** Two branches both change Alice's role in `roster/team.yaml`. Get a branch `conflict-b` whose role for Alice ends up as **Principal Engineer**, containing the work of *both* branches. **Done when:** `git log --oneline --graph -4` shows a merge commit and `grep -c "<<<<" roster/team.yaml` prints `0`.
 
@@ -170,7 +170,7 @@ git branch -D conflict-a conflict-b
 
 ---
 
-## Part B: Undoing a change safely
+## Stage: Undo a change safely
 
 ### Decide: which undo?
 
@@ -182,6 +182,8 @@ The right way to undo depends on **whether anyone else could already have it**. 
 | 2. Committed, not pushed, and you want the edit back to commit again properly | ? |
 | 3. Committed, not pushed, and the change is worthless | ? |
 | 4. Committed **and pushed** to a branch others use | ? |
+
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
 
 <!-- dojo-reveal: Compare your picks -->
 

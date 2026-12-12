@@ -359,6 +359,8 @@ No running for this one. Pick the best tool for each situation and say why.
 4. Your CI job spends four minutes cloning a ten-year-old repo just to run linters on one folder.
 5. You are on a new laptop and want `git lg` to behave the same everywhere.
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your answers -->
 
 1. **Worktree.** A second folder, no stash and no loss of place.

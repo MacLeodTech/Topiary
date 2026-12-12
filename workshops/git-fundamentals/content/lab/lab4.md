@@ -305,6 +305,8 @@ No running for this one. Match each question to the command that answers it best
 5. How two branches differ.
 6. A check started failing somewhere in the last 40 commits, and there is no text to search for.
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your picks -->
 
 1. **`blame`.** It is per line, and it names the last touch.

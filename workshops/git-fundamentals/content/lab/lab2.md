@@ -204,6 +204,8 @@ No commands for this one: for each situation, pick **discard** (`git restore`), 
 3. You staged a file, then realised it's half-written but you'll finish it tomorrow.
 4. You edited a generated file by mistake, and the build recreates it anyway.
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your picks -->
 
 1. **Discard.** The edit has no value, so overwriting it is the point.

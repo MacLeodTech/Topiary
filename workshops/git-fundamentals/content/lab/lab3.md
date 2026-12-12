@@ -220,6 +220,8 @@ Your manager asks you to look at something on `main` for ten minutes, and you ar
 
 Pop or reset between tries so you start from the same edit. Then write one line: "I'd use ___ when ___."
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your line -->
 
 - **Stash** for short, throwaway interruptions you will finish today.

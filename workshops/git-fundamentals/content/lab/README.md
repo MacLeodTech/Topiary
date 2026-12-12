@@ -113,7 +113,7 @@ clone → branch → edit → status/diff → add → commit → push → pull r
 | Commit | `git commit -m "..."` | Save a snapshot of the staged changes, with a message explaining why. |
 | Push | `git push` | Upload your commits to the shared Forgejo server. |
 | Pull request | *(in Forgejo)* | Ask a teammate (here, the Sensei bot) to review before merging. |
-| Clean up | `git fetch --prune`, `git branch -d <name>` | Once merged, drop the stale remote-tracking branch and your local branch. |
+| Clean up | `git fetch --prune`, `git branch -d <name>` | Once merged, drop the stale remote-tracking branch and your local branch. (`-d` refuses after a squash merge: use `-D` once the PR shows merged.) |
 
 Lab 1 walks through every step of this loop once, in order. Once it clicks, the rest of the labs are about the "escape hatches", meaning what to do when you need to switch context, made a mistake, or need to understand history.
 

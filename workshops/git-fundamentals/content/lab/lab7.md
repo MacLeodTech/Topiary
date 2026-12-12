@@ -378,6 +378,8 @@ No running for this one. For each situation, say whether you would **rewrite** (
 3. A branch you and two teammates are all pushing to. You want to squash it before merging.
 4. Your PR was approved, but it has a `fixup!` commit in it.
 
+**Pair up.** Before you open the answers, spend a minute comparing yours with a neighbour (or say them aloud in the chat). Where did you differ? Defend your pick in one sentence.
+
 <!-- dojo-reveal: Compare your answers -->
 
 1. **Rewrite.** Nobody else has it, so tidy it before the PR. Use `--force-with-lease` to push.
