@@ -40,7 +40,7 @@ git pull                     # get the latest from the remote
 ## Branch, review, commit, push
 
 ```sh
-git checkout -b <branch-name>   # create + switch, one step
+git switch -c <branch-name>     # create + switch, one step
 
 git status                      # what changed?
 git diff                        # exact line-by-line changes, unstaged
@@ -62,7 +62,7 @@ Then open a pull request in Forgejo into `main`.
 ```sh
 git branch                        # list local branches
 git branch -a                     # list remote branches too
-git checkout <branch-name>        # switch to an existing branch
+git switch <branch-name>          # switch to an existing branch
 git branch -d <branch-name>       # delete a merged branch
 git branch -D <branch-name>       # delete a branch, even unmerged
 git log --oneline                 # history, one line per commit
@@ -177,7 +177,7 @@ git commit --amend --no-edit
 `git pull` (resolve a conflict if one comes up), then push again.
 
 **"detached HEAD state"**
-`git checkout main` (or any branch name) gets you back onto a branch.
+`git switch main` (or any branch name) gets you back onto a branch.
 
 ---
 

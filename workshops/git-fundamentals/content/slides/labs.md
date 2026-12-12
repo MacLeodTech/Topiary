@@ -72,7 +72,7 @@ Nothing to set up yourself.
 <span><b>6</b><br>push → PR</span>
 </div>
 
-Clone the repo, branch, edit a file, review with `status`/`diff`, stage
+Predict what each command will do, then run it. Clone the repo, branch, edit a file, review with `status`/`diff`, stage
 and commit, push, and open a pull request into `main`. Then the mistake
 everyone makes once: committing on `main` and moving it to a branch.
 
@@ -83,19 +83,19 @@ everyone makes once: committing on `main` and moving it to a branch.
 <div class="cards">
 <div>
 <h3>Lab 2: Review &amp; Undo</h3>
-<p>Catch and undo a mistake before it's ever committed.</p>
+<p>Choose the right undo for each mistake, then ignore a secret file and fix a tracked one.</p>
 </div>
 <div>
 <h3>Lab 3: Stashing</h3>
-<p>Switch branches mid-change without committing half-done work.</p>
+<p>Find out why Git refuses to switch, then pick between stash, a WIP commit and a new branch.</p>
 </div>
 <div>
 <h3>Lab 4: History</h3>
-<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, investigate a real-looking history, branches and a leaked secret included.</p>
+<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, work a support ticket (INC-204) from a real-looking history: who, when, why and a leaked secret.</p>
 </div>
 <div>
 <h3>Lab 5: Merge Conflicts</h3>
-<p>Two branches collide. Resolve it, then safely undo a shared change.</p>
+<p>Try a conflict before it's explained, then choose reset or revert and undo a pushed change.</p>
 </div>
 </div>
 

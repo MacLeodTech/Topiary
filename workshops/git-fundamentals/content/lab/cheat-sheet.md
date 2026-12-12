@@ -12,7 +12,7 @@ Every command in the course, and the lab that teaches it. The sections below hav
 |---|---|---|
 | `git clone <url>` | Download a repo and its whole history to your machine | 1 |
 | `git status` | Show what's modified, staged and untracked. Run it constantly | 1 |
-| `git branch` / `git checkout -b <name>` | List branches / create one and switch to it | 1 |
+| `git branch` / `git switch -c <name>` | List branches / create one and switch to it | 1 |
 | `git add <file>` | Stage a change: put it in the draft of your next commit | 1 |
 | `git commit -m "msg"` | Save everything staged as a permanent snapshot on this branch | 1 |
 | `git push` | Send your commits to the remote so others can see them | 1 |
@@ -65,12 +65,12 @@ git pull                     # get the latest from the remote
 ### Create a branch for your work
 
 ```sh
-git checkout -b <branch-name>
+git switch -c <branch-name>
 ```
 
 Creates a new branch pointing at your current commit and switches you onto it. Work on a branch, not directly on `main`, so your in-progress changes can't affect anyone else until you're ready to share them.
 
-Newer Git versions also offer `git switch -c <branch-name>` (and `git switch <branch-name>` to switch to an existing branch), a command split out of `checkout` specifically for branch switching, with the same effect as above. This workshop uses `checkout` since it's what you'll most often see in existing docs and scripts, but the two are interchangeable for this purpose.
+`git switch` is the command made just for moving between branches (`git switch <branch-name>` goes to an existing one). The older `git checkout -b <branch-name>` and `git checkout <branch-name>` do the same job and fill existing docs and scripts, so you will see them; this workshop uses `switch`.
 
 ### See what changed
 
@@ -106,7 +106,7 @@ Then open a pull request in Forgejo: click **Open Forgejo** from the workshop la
 ### Clean up after it's merged
 
 ```sh
-git checkout main
+git switch main
 git pull
 git fetch --prune                  # or: git fetch -p
 git branch -d <branch-name>
@@ -121,8 +121,8 @@ Once a PR merges, Forgejo deletes the branch on the server, but your local clone
 ```sh
 git branch                        # list local branches (* marks the current one)
 git branch -a                     # list remote branches too
-git checkout <branch-name>        # switch to an existing branch
-git checkout -b <branch-name>     # create and switch, in one step
+git switch <branch-name>          # switch to an existing branch
+git switch -c <branch-name>     # create and switch, in one step
 git branch <branch-name>          # create a label here WITHOUT switching to it
 git branch -d <branch-name>       # delete a branch (only if it's merged)
 git branch -D <branch-name>       # delete a branch, even if it isn't merged
@@ -183,7 +183,7 @@ Prefer `git reset --hard origin/<branch>` over counting commits with `HEAD~N` wh
 git branch <new-branch>            # 1. label the commits where they are (you don't switch)
 git fetch                          # 2. refresh your record of the server
 git reset --hard origin/<wrong-branch>   # 3. move the wrong branch back to the server's version
-git checkout <new-branch>          # 4. carry on, on the right branch
+git switch <new-branch>            # 4. carry on, on the right branch
 ```
 
 A branch is a label pointing at a commit, not a container, so the commits never move. You add a second label, then move the first one off them. Create the new label **before** the `reset`: that's what makes the destructive step safe. See [lab1.md](lab1.md) step 9 for the walkthrough.
@@ -264,7 +264,7 @@ git diff <branch-1>..<branch-2>    # everything that differs between two branche
 ```sh
 git branch good-branch                 # label the commits first
 git fetch && git reset --hard origin/main   # move main back to the server's version
-git checkout good-branch
+git switch good-branch
 ```
 
 Nothing is lost. See **Committed on the wrong branch** above, and [lab1.md](lab1.md) step 9.
@@ -304,7 +304,7 @@ The remote has commits you don't have locally yet. Run `git pull` to bring them 
 
 **"detached HEAD state"**
 
-You've checked out a specific commit instead of a branch. `git checkout main` (or any branch name) gets you back onto a branch.
+You've checked out a specific commit instead of a branch. `git switch main` (or any branch name) gets you back onto a branch.
 
 ---
 

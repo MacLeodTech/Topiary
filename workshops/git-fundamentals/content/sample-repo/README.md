@@ -17,7 +17,7 @@ The short version:
 ```sh
 git clone http://git-server:3000/training/sample-training-repo.git
 cd sample-training-repo
-git checkout -b add-yourname
+git switch -c add-yourname
 # edit roster/team.yaml
 git add roster/team.yaml
 git commit -m "Add Your Name to team roster"

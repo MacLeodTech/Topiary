@@ -6,15 +6,15 @@ You are working in your own student account. Keep all lab work under this `~/lab
 
 ## What you'll do
 
-The session slides cover the *why*. This lab is the *how*: five short, self-contained labs. **Every lab is part of the workshop.** Lab 1 covers the everyday workflow end to end; Labs 2-5 each go deeper on one topic, so work through them in order.
+The session slides cover the *why*. This lab is the *how*: five self-contained labs. Each one asks you to predict, decide or modify before it shows you the answer, so expect to think, not just copy. Hints sit under each task; open them one at a time. **Every lab is part of the workshop.** Lab 1 covers the everyday workflow end to end; Labs 2-5 each go deeper on one topic, so work through them in order.
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
 | [lab1.md](lab1.md) | The core workflow: clone → branch → edit → commit → push → pull request, and rescuing commits made on the wrong branch | ~20 min |
-| [lab2.md](lab2.md) | Reviewing changes and undoing mistakes before you commit | ~10 min |
-| [lab3.md](lab3.md) | Stashing: switching gears without committing | ~8 min |
-| [lab4.md](lab4.md) | Investigating history: log, show, blame, finding a leaked secret (practice repo from `lab-history`) | ~15 min |
-| [lab5.md](lab5.md) | Merge conflicts and safely undoing a shared change | ~12 min |
+| [lab2.md](lab2.md) | Reviewing changes, choosing the right undo, ignoring secrets | ~10 min |
+| [lab3.md](lab3.md) | Stashing: stash vs WIP commit vs new branch | ~8 min |
+| [lab4.md](lab4.md) | Investigating history: work case INC-204 with log, show, blame and `-S` (practice repo from `lab-history`) | ~15 min |
+| [lab5.md](lab5.md) | Merge conflicts, reset vs revert, undoing a pushed change | ~12 min |
 
 **Starting partway through?** Run `dojo prep <N>` in the terminal to set up what lab N needs from the earlier labs (for example `dojo prep 4`). It's safe to run more than once and never undoes your own work.
 
@@ -103,7 +103,7 @@ clone → branch → edit → status/diff → add → commit → push → pull r
 | Step | Command | What it means |
 | ---- | ------- | -------------- |
 | Clone | `git clone <url>` | Download the full repo, with its whole history, to your machine. Once per repo. |
-| Branch | `git checkout -b <name>` | Start an independent line of work so you don't edit `main` directly. |
+| Branch | `git switch -c <name>` | Start an independent line of work so you don't edit `main` directly. |
 | Edit | *(your editor)* | Change files in your working directory. |
 | Review | `git status`, `git diff` | See what changed before you commit it. |
 | Stage | `git add <file>` | Mark exactly which changes go into the next commit. |

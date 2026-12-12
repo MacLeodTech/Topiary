@@ -331,9 +331,9 @@ You now have:
 ## 2. Start from current `main`
 
 ```bash
-git checkout main
+git switch main
 git pull
-git checkout -b add-yourname
+git switch -c add-yourname
 ```
 
 - Move to the stable branch
@@ -342,12 +342,9 @@ git checkout -b add-yourname
 
 > A current starting point means fewer surprises later.
 
-**`checkout` or `switch`?** Newer Git also has `git switch -c add-yourname`: same result.
+**`switch` or `checkout`?** `git switch` is the branch command. Older docs use `git checkout`: same result.
 
-<!-- checkout vs switch: checkout is the classic do-everything command. It switches branches, but also checks out
-individual commits and restores files. Newer Git added git switch (and git restore) to split branch-switching into
-its own focused command: `git switch main` / `git switch -c add-yourname` do exactly what the slide does. We teach
-checkout because most existing docs, tutorials and scripts use it, but students will see switch too. -->
+<!-- switch vs checkout: checkout is the classic do-everything command (branches, single commits, restoring files). git switch and git restore split that up, so `git switch main` / `git switch -c add-yourname` say what they do. The labs use switch; students will still meet checkout in older docs and scripts, so name it once. -->
 
 ---
 
@@ -485,8 +482,8 @@ Optional demonstrations and reference slides
 
 ```bash
 git stash          # Set uncommitted work aside
-git checkout main  # Handle the interruption
-git checkout -     # Return to the previous branch
+git switch main    # Handle the interruption
+git switch -       # Return to the previous branch
 git stash pop      # Restore the work
 ```
 
@@ -564,7 +561,7 @@ dist/
 
 ```bash
 git status                    # Inspect current state
-git checkout -b <branch>       # Create and enter a branch
+git switch -c <branch>         # Create and enter a branch
 git diff                      # Review unstaged changes
 git add <file>                # Stage selected changes
 git commit -m "<message>"     # Save a snapshot

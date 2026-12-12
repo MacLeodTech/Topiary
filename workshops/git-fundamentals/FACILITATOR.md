@@ -6,7 +6,8 @@ what to do when something breaks.
 
 **Honest status:** the simplest pack. It's content only, with no overlay and the engine as-is. Exercised end to end
 with the demo bots and the student-reset live pass; the per-lab times below are the labs' own estimates
-(`content/lab/README.md`), not measured against a room. Do the rehearsal.
+(`content/lab/README.md`), written before the lab overhaul (labs now ask students to predict, decide and modify), not
+measured against a room. Expect each lab to run longer than before. Do the rehearsal and time it.
 
 ## The session at a glance (about 100 minutes)
 
@@ -69,7 +70,13 @@ health) is one chip per service: green **Ready**, yellow **Starting**, red **Dow
 - **Lagging student:** `dojo prep <N>` in their terminal sets up what lab N needs from the earlier ones.
   It is safe to re-run and never undoes their own work.
 - **Merge conflicts (Lab 5)** are the step people get stuck on. It is deliberately the hardest lab; expect
-  questions, and that a wall of "conflict" messages is the lesson, not a fault.
+  questions, and that a wall of "conflict" messages is the lesson, not a fault. Lab 5 opens with the conflict
+  *before* any explanation (goal and hints only, about 5 minutes): let them struggle, step in only if a
+  student is stuck past the third hint, and save the explanation for the "What just happened" section.
+- **Every lab now has hints, reveals and a break-fix.** Hints and answers are hidden behind "Reveal" blocks; tell
+  the class to try first. A student asking "what do I type?" is the cue to point at the first hint tier.
+- **Lab 4 is a case.** Each student has a `CASE.md` ticket (INC-204) in the practice repo and writes answers to
+  `~/lab/case-notes.txt`. Alice's commit count differs with or without merges (6 vs 8); both are right if they say which.
 - **Achievements** (if `ACHIEVEMENTS_ENABLED`): toasts on every surface, a class leaderboard on the landing
   page and an `/admin` tab. Off by default; nothing extra loads when off.
 
