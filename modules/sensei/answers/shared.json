@@ -90,6 +90,81 @@
     "\\b(clone|download|copy|get)\\b.*\\b(repo|repository|project)\\b"
    ],
    "markdown": "## Clone a repo\n\n```sh\ngit clone http://git-server:3000/<owner>/<repo>.git\ncd <repo>\n```\n\nYour terminal is already signed in to the Forgejo server, so no password prompt."
+  },
+  {
+   "id": "check-work",
+   "title": "How do I check my work?",
+   "match": [
+    "\\b(check|verify|test|validate)\\b.*\\b(my )?(work|answer|solution|step|progress|lab|challenge)",
+    "\\bdojo check\\b",
+    "\\bam i (done|right|correct)\\b",
+    "\\bdid (it|i) (work|pass)\\b"
+   ],
+   "markdown": "## Checking your work\n\n- `dojo check <challenge>` (for example `dojo check c1`) tests a challenge and says which parts pass.\n- `dojo sensei check` shows your progress through the current lab and what is next.\n- Lab steps with a *Check* line tell you what the screen should show.",
+   "where": "",
+   "section": ""
+  },
+  {
+   "id": "editor-stuck",
+   "title": "I'm stuck in an editor (vim or nano)",
+   "match": [
+    "\\b(stuck|trapped|can'?t (exit|quit|leave|get out))\\b.*\\b(vim|vi|nano|editor)\\b",
+    "\\b(vim|vi|nano)\\b.*\\b(exit|quit|save|stuck)\\b",
+    "\\bhow (do i |to )?(exit|quit|save)\\b.*\\b(vim|editor|nano)\\b",
+    "\\bcommit message\\b.*\\b(editor|opened|opens)\\b"
+   ],
+   "markdown": "## Getting out of an editor\n\n**nano** (the default here): `Ctrl+O`, `Enter` to save, `Ctrl+X` to leave.\n\n**vim**: press `Esc`, then type `:wq` and `Enter` to save and leave, or `:q!` and `Enter` to leave without saving.\n\nFor a commit message, saving with text finishes the commit; leaving it empty cancels it.",
+   "where": "",
+   "section": ""
+  },
+  {
+   "id": "pager-stuck",
+   "title": "The screen is stuck on (END) or a colon",
+   "match": [
+    "\\(END\\)",
+    "\\b(pager)\\b",
+    "\\bscreen\\b.*\\b(stuck|frozen|won'?t)\\b",
+    "\\bcan'?t (type|get out)\\b.*\\b(log|diff)\\b",
+    "\\blog\\b.*\\b(stuck|frozen)\\b"
+   ],
+   "markdown": "## Stuck on (END) or `:`\n\nThat is a pager showing long output. Press `q` to leave it. `Space` moves down a page and `/word` searches. Nothing is wrong, and your command already ran.",
+   "where": "",
+   "section": ""
+  },
+  {
+   "id": "reset-lab",
+   "title": "How do I start a step or a lab over?",
+   "match": [
+    "\\b(start|begin|do)\\b.*\\b(over|again)\\b",
+    "\\breset\\b.*\\b(lab|challenge|step|repo|exercise)\\b",
+    "\\bmessed (it )?up\\b.*\\b(everything|completely|all)\\b",
+    "\\bfresh (copy|start)\\b"
+   ],
+   "markdown": "## Starting over\n\n- A challenge: `dojo challenge reset <cN>` makes a fresh copy of it.\n- Lab 3 onward: `dojo prep <N>` sets up lab N's starting point again.\n- Stuck mid-way and not sure why: `dojo sensei hint` gives a nudge first, and `dojo sensei hand \"...\"` calls the facilitator.",
+   "where": "",
+   "section": ""
+  },
+  {
+   "id": "points-achievements",
+   "title": "How do points, achievements and the certificate work?",
+   "match": [
+    "\\b(points?|score|achievements?|badges?|milestones?|certificates?|leaderboard|scoreboard)\\b"
+   ],
+   "markdown": "## Points and achievements\n\nEach lab has milestones that unlock when you do the thing (a first commit, a resolved conflict, a solved challenge). The scoreboard is anonymous by default. The certificate needs about 80% of the core milestones: the optional labs don't count against you. `dojo sensei check` lists which milestones are left in your current lab.",
+   "where": "",
+   "section": ""
+  },
+  {
+   "id": "quiz",
+   "title": "The two-minute quiz",
+   "match": [
+    "\\bquiz\\b",
+    "\\bpre.?test\\b",
+    "\\bpost.?test\\b"
+   ],
+   "markdown": "## The quiz\n\n`dojo quiz pre` runs once at the start (ungraded, nobody is ranked) and `dojo quiz post` once at the end. Each can be taken once. `dojo quiz status` shows where you are. Wrong answers are explained after the second one.",
+   "where": "",
+   "section": ""
   }
  ]
 }

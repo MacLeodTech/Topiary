@@ -4,6 +4,7 @@
 
   dojo sensei help             this text
   dojo sensei ask "question"   search this workshop's labs (what do I run to undo a push?)
+  dojo sensei topics           everything I can answer, explain or recognise in this workshop
   dojo sensei why              explain the last error on your screen, if it is one Sensei knows
   dojo sensei explain git ...  what a command and its flags do (dojo sensei explain git rebase -i HEAD~3)
   dojo sensei hand "message"   raise your hand: the facilitator sees your message and your last screen of output
@@ -204,6 +205,10 @@ def ask(argv):
         return 0
     if not doc["found"]:
         say(doc["message"])
+        if doc.get("suggest"):
+            print("  Did you mean:")
+            for s in doc["suggest"]:
+                print('    dojo sensei ask "%s"' % s["title"])
         return 1
     say("here is where the labs cover that:")
     for f in doc["found"]:
@@ -233,6 +238,26 @@ def why():
         print("  What to do:    " + clip(m["fix"], 600))
     if m.get("where"):
         print("  The lab:       %s%s" % (m["where"], ("  >  " + m["section"]) if m.get("section") else ""))
+    return 0
+
+
+def topics():
+    code, doc = call("/api/student/topics", {})
+    if code != 200:
+        return fail(doc)
+    say("what I can help with in this workshop")
+    if doc.get("answers"):
+        print("\n  Ask me (dojo sensei ask \"...\"):")
+        for a in doc["answers"]:
+            print("    - " + a["title"])
+    if doc.get("commands"):
+        print("\n  I can explain these commands (dojo sensei explain <command>):")
+        print("    " + clip(", ".join(doc["commands"]), 900))
+    if doc.get("errors"):
+        print("\n  I recognise these errors (dojo sensei why, right after you see one):")
+        for e in doc["errors"]:
+            print("    - " + e)
+    print("\n  Also: dojo sensei hint (stuck on a step), dojo sensei check (your progress), dojo sensei hand \"...\" (call the facilitator).")
     return 0
 
 
@@ -430,6 +455,8 @@ def main(argv):
         return ask(argv[2:])
     if cmd == "why":
         return why()
+    if cmd == "topics":
+        return topics()
     if cmd == "explain":
         return explain(argv[2:])
     if cmd == "hand":

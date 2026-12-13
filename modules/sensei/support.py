@@ -320,6 +320,63 @@ class Commands:
         return {"cmd": best["cmd"], "explain": best["explain"], "parts": parts, "undo": best.get("undo", "")}
 
 
+# -- topics, suggestions and the questions Sensei could not answer -----------------------------------
+def suggest(query, answers, limit=3):
+    """"Did you mean": the ready answers whose title (or id) shares a word with the question, best first."""
+    q = set(tokens(query))
+    scored = []
+    for e in (answers.items if answers else []):
+        t = set(tokens(e.get("title", "") + " " + str(e.get("id", "")).replace("-", " ")))
+        n = len(q & t)
+        if n:
+            scored.append((-n, e.get("title") or e.get("id", ""), e))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [{"id": e.get("id", ""), "title": e.get("title", "")} for _, _, e in scored[:limit]]
+
+
+def topics(answers, patterns, commands, hints=None):
+    """What Sensei can help with in this workshop, for `dojo sensei topics`."""
+    return {"answers": [{"id": e.get("id", ""), "title": e.get("title", "")} for e in (answers.items if answers else [])],
+            "errors": sorted({p.get("title", "") for p in (patterns.items if patterns else []) if p.get("title")}),
+            "commands": sorted({c["cmd"] for c in (commands.items if commands else [])})}
+
+
+class Missed:
+    """Questions `ask`, `why` and `explain` could not answer, counted, so the facilitator sees what the FAQ lacks.
+    In memory only. The text is the student's own: the page shows it with textContent."""
+    MAX = 200
+
+    def __init__(self):
+        self.lock = threading.Lock()
+        self.items = {}
+
+    def record(self, kind, text, user=""):
+        text = " ".join(str(text).split())[:200]
+        if not text:
+            return
+        key = (kind, text.lower())
+        with self.lock:
+            e = self.items.get(key)
+            if e is None:
+                if len(self.items) >= self.MAX:
+                    return
+                e = self.items[key] = {"kind": kind, "text": text, "count": 0, "users": set()}
+            e["count"] += 1
+            if user:
+                e["users"].add(user)
+
+    def top(self, n=30):
+        with self.lock:
+            rows = [{"kind": e["kind"], "text": e["text"], "count": e["count"], "students": len(e["users"])}
+                    for e in self.items.values()]
+        rows.sort(key=lambda r: (-r["students"], -r["count"], r["text"]))
+        return rows[:n]
+
+    def clear(self):
+        with self.lock:
+            self.items.clear()
+
+
 # -- the raise-a-hand queue --------------------------------------------------------------------
 MAX_OPEN = 3
 MIN_GAP = 20

@@ -100,7 +100,16 @@ class Support(unittest.TestCase):
                         ("how do I use force with lease", "force-push"), ("undo a rebase", "orig-head"),
                         ("how do I use git worktree", "worktree"), ("my submodule folder is empty", "submodule"),
                         ("how do I add a pre-commit hook", "hooks"), ("my clone is huge, can I do a shallow clone", "shallow-sparse"),
-                        ("how do I delete untracked files", "clean"), ("how do I make a git alias", "alias")]:
+                        ("how do I delete untracked files", "clean"), ("how do I make a git alias", "alias"),
+                        ("how do I undo git add", "unstage"), ("how do I delete a branch", "delete-branch"),
+                        ("how do I rename a branch", "rename-branch"), ("what is a pull request", "what-is-pr"),
+                        ("what is origin/main", "head-origin"), ("why do I need git add", "staging-area"),
+                        ("what makes a good commit message", "commit-message"), ("gitignore is not working on a tracked file", "tracked-ignore"),
+                        ("I committed a password", "secret-committed"), ("how do I see a teammate's branch", "see-others-work"),
+                        ("what is a branch", "what-is-branch"), ("how do I check my work", "check-work"),
+                        ("I'm stuck in vim", "editor-stuck"), ("the screen shows (END)", "pager-stuck"),
+                        ("how do I start the lab over", "reset-lab"), ("how do certificates work", "points-achievements"),
+                        ("when do I take the quiz", "quiz")]:
             self.assertEqual((a.find(q) or {}).get("id"), want, q)
         for e in a.items:  # every pointer must name a real heading in a real lab
             if e.get("where"):
@@ -419,3 +428,28 @@ class CommandsTests(unittest.TestCase):
         c = support.Commands.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "commands.json")])
         self.assertGreater(len(c.items), 20)
         self.assertIn("-i", c.explain("git rebase -i HEAD~2")["parts"][0]["word"])
+
+
+class MissedTests(unittest.TestCase):
+    def test_counts_students_and_orders_by_reach(self):
+        m = support.Missed()
+        m.record("ask", "how do I x", "a"); m.record("ask", "How do I   X", "b"); m.record("ask", "rare", "a"); m.record("ask", "rare", "a")
+        top = m.top()
+        self.assertEqual((top[0]["text"], top[0]["students"], top[0]["count"]), ("how do I x", 2, 2))
+        self.assertEqual(top[1]["count"], 2)
+        m.record("ask", "   ")
+        self.assertEqual(len(m.top()), 2)
+
+    def test_is_capped(self):
+        m = support.Missed()
+        for i in range(300):
+            m.record("ask", "q%d" % i)
+        self.assertEqual(len(m.items), support.Missed.MAX)
+
+    def test_suggest_and_topics(self):
+        a = support.Answers([{"id": "delete-branch", "title": "Delete a branch", "match": ["x"], "markdown": "m"},
+                             {"id": "stash", "title": "Set work aside", "match": ["y"], "markdown": "m"}])
+        self.assertEqual(support.suggest("remove my old branch please", a)[0]["id"], "delete-branch")
+        self.assertEqual(support.suggest("zebra", a), [])
+        t = support.topics(a, support.Patterns([{"id": "p", "regex": "z", "title": "T"}]), support.Commands([{"cmd": "git x", "explain": "e"}]))
+        self.assertEqual((len(t["answers"]), t["errors"], t["commands"]), (2, ["T"], ["git x"]))

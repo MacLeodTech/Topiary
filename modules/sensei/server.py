@@ -6,7 +6,7 @@
   POST /api/merge      {number}: merge anyway (skips the review; still resolves the roster conflict)
   POST /api/comment    {number, text}
   GET  /api/radar      who looks stuck (needs the achievements service)
-  POST /api/student/{ask,why,explain,hand,inbox,notify,check,hint,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
+  POST /api/student/{ask,why,explain,topics,hand,inbox,notify,check,hint,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
   POST /api/scan       look now
   POST /api/enabled    {on}: pause or resume the bot
 Identity headers count only with X-Gateway-Token (the route is facilitator-gated at Caddy).
@@ -39,7 +39,8 @@ STATIC = os.path.join(HERE, "static")
 PAGES = {"/": "admin.html", "/admin.js": "admin.js", "/style.css": "style.css"}
 sensei = None
 resolver = None
-index = patterns = answers = desk = commands = None  # support.LabIndex, .Patterns, .Answers, .HelpDesk
+index = patterns = answers = desk = commands = None
+missed = support.Missed()  # support.LabIndex, .Patterns, .Answers, .HelpDesk
 hints = hintdesk = None         # support.HintIndex, support.HintDesk
 achievements = None             # support.Achievements
 STUCK_MINUTES = int(os.environ.get("SENSEI_STUCK_MINUTES", "10") or 10)
@@ -58,26 +59,34 @@ def log(msg):
     print(f"[sensei] {msg}", flush=True)
 
 
-def ask(q):
+def ask(q, user=""):
     """`dojo sensei ask`: the lab sections that best answer q. Nothing found is an honest "no", not a guess."""
     ready = answers.find(q) if answers else None
     found = index.search(q) if index else []
     if ready:  # a ready-made answer leads; the labs follow as pointers
         return {"answer": ready, "found": found, "message": ""}
-    return {"found": found, "message": "" if found else
-            "I couldn't find that in this workshop's labs. Try other words, or `dojo sensei hand \"...\"` to ask the facilitator."}
+    if not found:
+        missed.record("ask", q, user)
+    return {"found": found, "suggest": [] if found else support.suggest(q, answers),
+            "message": "" if found else
+            "I couldn't find that in this workshop's labs. Try other words, `dojo sensei topics` to see what I know, or `dojo sensei hand \"...\"` to ask the facilitator."}
 
 
-def why(text):
+def why(text, user=""):
     """`dojo sensei why`: the known error nearest the bottom of the terminal output, if any."""
     m = patterns.match(text) if (patterns and text.strip()) else None
+    if not m and text.strip():
+        lines = [x for x in text.splitlines() if x.strip()]
+        missed.record("why", lines[-1] if lines else "", user)
     return {"match": m, "message": "" if m else
             "I don't recognise an error in that output. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
 
-def explain(line):
+def explain(line, user=""):
     """`dojo sensei explain <command>`: what a known command (and its flags) does, from the workshop's table."""
     m = commands.explain(line) if (commands and line.strip()) else None
+    if not m and line.strip():
+        missed.record("explain", line, user)
     return {"match": m, "message": "" if m else
             "I don't have that command in my table. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
@@ -132,11 +141,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if not user:
             return self._json(401, {"error": "no valid Forgejo token"})
         if action == "ask":
-            return self._json(200, ask(str(body.get("q", ""))[:300]))
+            return self._json(200, ask(str(body.get("q", ""))[:300], user))
         if action == "why":
-            return self._json(200, why(str(body.get("text", ""))[-6000:]))
+            return self._json(200, why(str(body.get("text", ""))[-6000:], user))
         if action == "explain":
-            return self._json(200, explain(str(body.get("cmd", ""))[:300]))
+            return self._json(200, explain(str(body.get("cmd", ""))[:300], user))
+        if action == "topics":
+            return self._json(200, support.topics(answers, patterns, commands))
         if action == "hand":
             text, context = str(body.get("text", "")), str(body.get("context", ""))[-6000:]
             auto = why(context) if context else {}
@@ -187,6 +198,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
                                   else "text/javascript" if name.endswith(".js") else "text/css")
         if self.path == "/api/help":
             return self._json(200, {"requests": desk.snapshot(), "open": desk.open_count()})
+        if self.path == "/api/missed":
+            return self._json(200, {"missed": missed.top()})
         if self.path == "/api/radar":
             students = achievements.activity() if achievements else None
             helping = {r["user"] for r in desk.snapshot() if r["status"] == "open"}

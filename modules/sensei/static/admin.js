@@ -131,7 +131,24 @@
     fetch('api/radar', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { drawRadar(d); } }).catch(function () {});
   }
+  function drawMissed(d) {
+    var box = $('missed'); while (box.firstChild) { box.removeChild(box.firstChild); }
+    $('misscount').textContent = d.missed.length ? '(' + d.missed.length + ')' : '';
+    if (!d.missed.length) { box.textContent = 'None yet.'; box.className = 'dim'; return; }
+    box.className = '';
+    d.missed.forEach(function (m) {
+      var row = el('div', undefined, 'help');
+      row.appendChild(el('strong', m.text));
+      row.appendChild(el('span', '  ' + m.kind + ', ' + m.students + ' student' + (m.students === 1 ? '' : 's') + ', asked ' + m.count + 'x', 'dim'));
+      box.appendChild(row);
+    });
+  }
+  function loadMissed() {
+    fetch('api/missed', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { drawMissed(d); } }).catch(function () {});
+  }
   function load() {
+    loadMissed();
     loadHelp();
     loadRadar();
     fetch('api/prs', { credentials: 'same-origin', cache: 'no-store' })

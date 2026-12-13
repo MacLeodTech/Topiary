@@ -111,6 +111,7 @@ undoes your work).
 
 | Need | Do |
 |---|---|
+| See everything Sensei can help with | `dojo sensei topics` |
 | Understand a command you were given | `dojo sensei explain git rebase -i HEAD~3` says what it and its flags do (git-fundamentals) |
 | Understand an error you just saw | `dojo sensei why` reads the last screen and explains the nearest known error |
 | Find the answer in the lab text | `dojo sensei ask "how do I undo a commit"` searches the lab guides (offline, never reveals challenge answers) |
