@@ -163,7 +163,7 @@ Each step ends with a commit on the overhaul branch. Steps marked **[you]** need
    - done: checks that teach (P1); `dojo sensei hint` tiers and the stuck-radar flag (P2, P5); prediction box (P4);
      check-solve-check bot steps for c1, c2 and the capstone (P3); `quiz` module with a Quiz tab (P6); class progress
      grid inside the achievements admin tab, so no `engine/` edit (P7); the existing class board covers P8;
-   - not built: "explain what that did" (needs a model or a per-command table); solve scripts for the other
+   - built after: `dojo sensei explain <command>` from a per-command table (`sensei/commands.json`); not built: solve scripts for the other
      workshops' challenges; a `quiz/questions.json` for each later workshop.
 9. **Verification [you], next.** Before tofu-basics: hand review of Labs 1-8 (LO6), stopwatch dry run (LO7), the
    real `nano`/`vim` `rebase -i` flow, and a browser look at the new Pass 2 pieces: prediction boxes, `dojo quiz

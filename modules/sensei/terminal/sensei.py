@@ -5,6 +5,7 @@
   dojo sensei help             this text
   dojo sensei ask "question"   search this workshop's labs (what do I run to undo a push?)
   dojo sensei why              explain the last error on your screen, if it is one Sensei knows
+  dojo sensei explain git ...  what a command and its flags do (dojo sensei explain git rebase -i HEAD~3)
   dojo sensei hand "message"   raise your hand: the facilitator sees your message and your last screen of output
   dojo sensei inbox            replies to your hand-raises
   (dojo sensei notify, popup and watch are run for you: they announce the facilitator's replies; you don't call them)
@@ -235,6 +236,27 @@ def why():
     return 0
 
 
+def explain(argv):
+    line = " ".join(argv).strip()
+    if not line:
+        print('usage: dojo sensei explain git rebase -i HEAD~3')
+        return 2
+    code, doc = call("/api/student/explain", {"cmd": line})
+    if code != 200:
+        return fail(doc)
+    m = doc.get("match")
+    if not m:
+        say(doc["message"])
+        return 1
+    say(m["cmd"])
+    print("  " + clip(m["explain"], 600))
+    for p in m.get("parts", []):
+        print("  %-12s %s" % (p["word"], clip(p["explain"], 400)))
+    if m.get("undo"):
+        print("  To undo:     " + clip(m["undo"], 400))
+    return 0
+
+
 def hand(argv):
     msg = " ".join(argv).strip()
     if not msg:
@@ -408,6 +430,8 @@ def main(argv):
         return ask(argv[2:])
     if cmd == "why":
         return why()
+    if cmd == "explain":
+        return explain(argv[2:])
     if cmd == "hand":
         return hand(argv[2:])
     if cmd == "inbox":

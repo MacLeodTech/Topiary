@@ -278,7 +278,7 @@ Pilot on git-fundamentals; quality first, timing decided after (LO-D2); content 
 | LO6 | Hand review of git-fundamentals **[you]** | S | Beginner and fast-lane passes in a browser; read every hint tier and Decide task; settle the open nits (labs 4/5 fading, lab 3's WIP-commit and new-branch options have no bot cover). Done so far: scripted browser pass (no hint leaks, no mobile overflow). Also check by hand: prediction boxes, `dojo quiz pre/post` typed interactively, the Quiz tab, the lab progress grid, `dojo sensei hint`, the radar last-hint flag, and the real `nano`/`vim` `rebase -i` flow |
 | LO7 | Time git-fundamentals as two sessions | S | LO-D2: session 1 talk + labs 1-2, session 2 recap + labs 3-8 (Labs 6-8 added in the coverage pass; Labs 7-8 are optional and belong in a third slot or self-paced; if session 2 still runs long, move Lab 6 there too). Dry-run with a stopwatch, then replace the pre-overhaul times in the lab README, `labs.md` and FACILITATOR |
 | LO8 | tofu-basics overhaul | L | Next workshop through the pattern (design sheets, rewrite, bots, slides); then vault-fundamentals, dns-as-code, cert-autorenewal, cloud-policy-as-code, the CTF series |
-| LO9 | Pass 2 tooling | S | `docs/plans/lab-overhaul/pass2.md`. All built (see RELEASES). Left: bot check-solve-check for the other workshops (c-challenges outside git-fundamentals), the "explain what that did" half of P2, and wiring `quiz` into the next workshops with their own `quiz/questions.json` |
+| LO9 | Pass 2 tooling | S | `docs/plans/lab-overhaul/pass2.md`. All built (see RELEASES). Left: bot check-solve-check for the other workshops (c-challenges outside git-fundamentals) and wiring `quiz` into the next workshops with their own `quiz/questions.json` |
 
 ### 6.4 On hold
 

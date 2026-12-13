@@ -15,6 +15,6 @@ Planned from what Pass 1 on git-fundamentals showed. Do the non-engine items fir
 
 Open question for P4/P7: the lab reader logs "Unexpected token '<'" console errors on every lab page (a JSON fetch answered with HTML). Not caused by the lab content; find the request first.
 
-Status 2026-12-12: P1, P2, P4, P5 are built (the "explain what that did" half of P2 is not: it needs a model or a per-command table). The console error was not reproduced on the lab reader after the batch; only facilitator-only toast 403s appear.
+Status 2026-12-12: P1, P2, P4, P5 are built (the "explain what that did" half of P2 is now `dojo sensei explain <command>`, a per-command table in the workshop's `sensei/commands.json`). The console error was not reproduced on the lab reader after the batch; only facilitator-only toast 403s appear.
 
 Status 2026-12-12 (second batch): P3, P6, P7, P8 handled. P7 was built inside the achievements module (no engine edit). P8 is the existing board. See RELEASES.

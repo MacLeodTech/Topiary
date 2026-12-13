@@ -37,6 +37,7 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
     matching lab sections follow as pointers. No ready answer: it searches
      the workshop's own `content/lab/*.md` section by section (`support.LabIndex`; headings
     naming a challenge or capstone are skipped, so it can't leak a hint). Nothing matching says so instead of guessing.
+  - `dojo sensei explain <command>`: what a command and its flags do, from the workshop's own `sensei/commands.json` (`{"commands": [{"cmd": "git rebase", "explain", "flags": {"-i": "..."}, "undo"}]}`; longest leading-words match, no model)
   - `dojo sensei why`: reads the last 60 lines of the student's tmux pane and explains the known error nearest the bottom
     (`support.Patterns`). The table is derived from the labs' own "You see | Cause / fix" tables, plus
     `modules/sensei/patterns/shared.json` (git and shell) and an optional `workshops/<name>/sensei/patterns.json`

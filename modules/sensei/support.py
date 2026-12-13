@@ -282,6 +282,44 @@ class Patterns:
         return {k: best.get(k, "") for k in ("id", "title", "explain", "fix", "where", "section")}
 
 
+# -- explain a command ---------------------------------------------------------------------------
+class Commands:
+    """`dojo sensei explain git rebase -i HEAD~3`: a workshop's own table of commands (`sensei/commands.json`),
+    matched by the longest run of leading words, with a line for each flag or word it knows. No model, no guessing."""
+    def __init__(self, items):
+        self.items = [dict(c, words=str(c["cmd"]).split()) for c in items
+                      if isinstance(c, dict) and c.get("cmd") and c.get("explain")]
+
+    @classmethod
+    def load(cls, files=()):
+        items = []
+        for path in files:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    items += json.load(f).get("commands", [])
+            except (OSError, ValueError, AttributeError):
+                pass
+        return cls(items)
+
+    def explain(self, line):
+        words = str(line).split()[:30]
+        best = None
+        for c in self.items:
+            n = len(c["words"])
+            if words[:n] == c["words"] and (best is None or n > len(best["words"])):
+                best = c
+        if not best:
+            return None
+        rest = words[len(best["words"]):]
+        flags = best.get("flags") or {}
+        parts = []
+        for w in rest:
+            key = w if w in flags else (w.split("=")[0] if w.split("=")[0] in flags else None)
+            if key:
+                parts.append({"word": key, "explain": flags[key]})
+        return {"cmd": best["cmd"], "explain": best["explain"], "parts": parts, "undo": best.get("undo", "")}
+
+
 # -- the raise-a-hand queue --------------------------------------------------------------------
 MAX_OPEN = 3
 MIN_GAP = 20

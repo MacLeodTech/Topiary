@@ -6,7 +6,7 @@
   POST /api/merge      {number}: merge anyway (skips the review; still resolves the roster conflict)
   POST /api/comment    {number, text}
   GET  /api/radar      who looks stuck (needs the achievements service)
-  POST /api/student/{ask,why,hand,inbox,notify,check,hint,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
+  POST /api/student/{ask,why,explain,hand,inbox,notify,check,hint,status,review,approve}  the `sensei` command (Forgejo token auth, lab network only)
   POST /api/scan       look now
   POST /api/enabled    {on}: pause or resume the bot
 Identity headers count only with X-Gateway-Token (the route is facilitator-gated at Caddy).
@@ -39,7 +39,7 @@ STATIC = os.path.join(HERE, "static")
 PAGES = {"/": "admin.html", "/admin.js": "admin.js", "/style.css": "style.css"}
 sensei = None
 resolver = None
-index = patterns = answers = desk = None  # support.LabIndex, .Patterns, .Answers, .HelpDesk
+index = patterns = answers = desk = commands = None  # support.LabIndex, .Patterns, .Answers, .HelpDesk
 hints = hintdesk = None         # support.HintIndex, support.HintDesk
 achievements = None             # support.Achievements
 STUCK_MINUTES = int(os.environ.get("SENSEI_STUCK_MINUTES", "10") or 10)
@@ -73,6 +73,13 @@ def why(text):
     m = patterns.match(text) if (patterns and text.strip()) else None
     return {"match": m, "message": "" if m else
             "I don't recognise an error in that output. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
+
+
+def explain(line):
+    """`dojo sensei explain <command>`: what a known command (and its flags) does, from the workshop's table."""
+    m = commands.explain(line) if (commands and line.strip()) else None
+    return {"match": m, "message": "" if m else
+            "I don't have that command in my table. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
 
 def hint(user, body):
@@ -128,6 +135,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(200, ask(str(body.get("q", ""))[:300]))
         if action == "why":
             return self._json(200, why(str(body.get("text", ""))[-6000:]))
+        if action == "explain":
+            return self._json(200, explain(str(body.get("cmd", ""))[:300]))
         if action == "hand":
             text, context = str(body.get("text", "")), str(body.get("context", ""))[-6000:]
             auto = why(context) if context else {}
@@ -250,7 +259,7 @@ def main():
     if not (admin and password):
         log("no Forgejo admin login: Sensei cannot act")
         sys.exit(1)
-    global WATCHING, resolver, index, patterns, answers, desk, achievements, hints, hintdesk
+    global WATCHING, resolver, index, patterns, answers, commands, desk, achievements, hints, hintdesk
     workshop = os.environ.get("WORKSHOP_DIR", "/opt/workshop")
     lab_dir = os.path.join(workshop, "content", "lab")
     index = support.LabIndex(lab_dir)
@@ -260,6 +269,7 @@ def main():
                                               os.path.join(workshop, "sensei", "patterns.json")])
     answers = support.Answers.load([os.path.join(workshop, "sensei", "answers.json"),
                                     os.path.join(HERE, "answers", "shared.json")])
+    commands = support.Commands.load([os.path.join(workshop, "sensei", "commands.json")])
     desk = support.HelpDesk(os.path.join(os.environ.get("DATA_DIR", "/data"), "help.json"))
     log(f"support: {len(index.sections)} lab sections, {len(patterns.items)} error patterns, {len(answers.items)} ready answers")
     resolver = identity.Resolver(identity.forgejo_fetch(FORGEJO_URL))

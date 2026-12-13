@@ -12,6 +12,8 @@
 
 > **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed.
 
+> **Not sure what a command does?** Before you run it, ask: `dojo sensei explain git rebase -i HEAD~3` says what the command and each flag do, and how to undo it.
+
 ---
 
 ## Warm-up

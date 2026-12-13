@@ -1,0 +1,194 @@
+{
+ "commands": [
+  {
+   "cmd": "git clone",
+   "explain": "Copies a repository from the server to your machine, with its whole history, and remembers the server as `origin`.",
+   "flags": {
+    "--depth": "Only the latest commits (a shallow clone): smaller and faster, with less history.",
+    "--recurse-submodules": "Also clones the repositories nested inside as submodules."
+   },
+   "undo": "Delete the folder."
+  },
+  {
+   "cmd": "git status",
+   "explain": "Shows what changed: modified, staged (ready to commit) and untracked files, and which branch you are on. It changes nothing."
+  },
+  {
+   "cmd": "git diff",
+   "explain": "Shows line-by-line changes. With no options it compares your working files with the staging area (what you have NOT yet added).",
+   "flags": {
+    "--staged": "Compare the staging area with the last commit: what your next commit will contain.",
+    "--cached": "Same as --staged."
+   }
+  },
+  {
+   "cmd": "git add",
+   "explain": "Moves changes into the staging area. The next commit contains exactly what is staged.",
+   "flags": {
+    "-p": "Walks you through each chunk and asks whether to stage it, so one file can go into two commits.",
+    ".": "Stages everything in this folder: check `git status` first so you do not stage stray files."
+   },
+   "undo": "git restore --staged <file> unstages it; the edit stays."
+  },
+  {
+   "cmd": "git commit",
+   "explain": "Records the staged changes as a new commit: a snapshot with a message, on your current branch. Local only until you push.",
+   "flags": {
+    "-m": "The message, inline, instead of opening an editor.",
+    "--amend": "Replaces your LAST commit with a new one (message and/or the newly staged changes). Only safe before you push it.",
+    "--no-edit": "Keep the old message (used with --amend).",
+    "--fixup": "Makes a commit marked as a correction to an earlier one, for `rebase -i --autosquash` to fold in later."
+   },
+   "undo": "git reset --soft HEAD~1 takes the commit back and keeps your changes staged."
+  },
+  {
+   "cmd": "git push",
+   "explain": "Uploads your branch's commits to the server so others can see them. Refused if the server has commits you lack.",
+   "flags": {
+    "-u": "Also remembers origin/<branch> as this branch's upstream, so later `git push` and `git pull` need no arguments.",
+    "--force-with-lease": "Overwrites the server's branch ONLY if nobody pushed since you last fetched. The safe way to force-push after a rebase.",
+    "--force": "Overwrites the server's branch no matter what. Can destroy a teammate's work: prefer --force-with-lease."
+   },
+   "undo": "A pushed commit is shared: undo it with git revert, not by rewriting history."
+  },
+  {
+   "cmd": "git pull",
+   "explain": "Fetch plus integrate: downloads new commits, then merges (or rebases) them into your current branch.",
+   "flags": {
+    "--rebase": "Replays your local commits on top of the fetched ones instead of making a merge commit: straighter history.",
+    "--no-rebase": "Merge the fetched commits (a merge commit if both sides moved)."
+   }
+  },
+  {
+   "cmd": "git fetch",
+   "explain": "Downloads new commits and branches from the server but does NOT touch your branch or files. Safe to run any time; look first with `git log origin/main`."
+  },
+  {
+   "cmd": "git switch",
+   "explain": "Moves you to another branch: your files change to match it.",
+   "flags": {
+    "-c": "Creates the new branch from where you are, and switches to it.",
+    "--detach": "Checks out a commit or tag directly, not a branch (a detached HEAD): for looking around, commits made here are easy to lose."
+   }
+  },
+  {
+   "cmd": "git branch",
+   "explain": "Lists, creates or deletes branches. A branch is just a movable label on a commit.",
+   "flags": {
+    "-a": "Include the server's branches (remotes/origin/...).",
+    "-d": "Delete a branch, but only if it is fully merged.",
+    "-D": "Delete it even if not merged. Its commits become hard to find (but see `git reflog`)."
+   }
+  },
+  {
+   "cmd": "git log",
+   "explain": "Shows the commit history, newest first.",
+   "flags": {
+    "--oneline": "One short line per commit.",
+    "--graph": "Draws the branch and merge shape.",
+    "--all": "Every branch, not just the current one.",
+    "-p": "Also shows each commit's diff.",
+    "-S": "Finds commits that added or removed the given text (the pickaxe).",
+    "--author": "Only commits by that person.",
+    "--since": "Only commits after that date."
+   }
+  },
+  {
+   "cmd": "git show",
+   "explain": "Shows one commit: its message and what it changed."
+  },
+  {
+   "cmd": "git blame",
+   "explain": "For each line of a file, shows who last changed it and in which commit."
+  },
+  {
+   "cmd": "git restore",
+   "explain": "Throws away changes in your files (back to the staged or committed version). The discarded edits cannot be recovered.",
+   "flags": {
+    "--staged": "Only unstage: the file stays edited, it just leaves the staging area."
+   },
+   "undo": "There is none for discarded edits. Check `git diff` first."
+  },
+  {
+   "cmd": "git stash",
+   "explain": "Puts your uncommitted changes on a shelf and gives you a clean working folder, so you can switch tasks.",
+   "flags": {
+    "pop": "Bring the newest stash back and remove it from the shelf.",
+    "apply": "Bring it back but keep it on the shelf.",
+    "list": "Show what is on the shelf."
+   }
+  },
+  {
+   "cmd": "git reset",
+   "explain": "Moves the current branch to another commit.",
+   "flags": {
+    "--soft": "Move the branch only: the undone commit's changes stay staged.",
+    "--mixed": "The default: also unstage, but keep your files as they are.",
+    "--hard": "Also overwrite your files to match. Uncommitted work is lost."
+   },
+   "undo": "If it was a --hard reset of committed work, `git reflog` still has it. Never reset commits you have already pushed."
+  },
+  {
+   "cmd": "git revert",
+   "explain": "Makes a NEW commit that undoes an earlier one. History is kept, so it is safe for commits already pushed."
+  },
+  {
+   "cmd": "git merge",
+   "explain": "Brings another branch's commits into the current one. If both moved, it makes a merge commit; overlapping edits stop as a conflict for you to resolve."
+  },
+  {
+   "cmd": "git rebase",
+   "explain": "Replays your commits on top of another base, giving a straight history. It rewrites those commits: do not rebase commits others already have.",
+   "flags": {
+    "-i": "Interactive: you edit a todo list to reorder, squash, reword or drop commits.",
+    "--abort": "Stop and go back to how things were before the rebase.",
+    "--continue": "After fixing a conflict and `git add`, carry on."
+   },
+   "undo": "git rebase --abort during it, or `git reset --hard ORIG_HEAD` right after."
+  },
+  {
+   "cmd": "git cherry-pick",
+   "explain": "Copies one commit from elsewhere onto your current branch as a new commit."
+  },
+  {
+   "cmd": "git reflog",
+   "explain": "A private diary of where HEAD has been, including commits no branch points to any more. The way back after a bad reset or deleted branch."
+  },
+  {
+   "cmd": "git tag",
+   "explain": "Puts a permanent name (like v1.0) on a commit."
+  },
+  {
+   "cmd": "git bisect",
+   "explain": "Binary-searches history for the commit that broke something: you mark commits good or bad, git narrows it down."
+  },
+  {
+   "cmd": "git config",
+   "explain": "Reads or sets git settings. --global is for you everywhere; without it, only this repository.",
+   "flags": {
+    "--global": "Applies to every repository for your user."
+   }
+  },
+  {
+   "cmd": "git worktree",
+   "explain": "Checks out another branch into a second folder at the same time, sharing one repository."
+  },
+  {
+   "cmd": "git submodule",
+   "explain": "Pins another repository inside this one at an exact commit."
+  },
+  {
+   "cmd": "git clean",
+   "explain": "Deletes untracked files.",
+   "flags": {
+    "-n": "Dry run: only list what would go. Always do this first.",
+    "-f": "Actually delete."
+   },
+   "undo": "There is none: the files are gone."
+  },
+  {
+   "cmd": "git sparse-checkout",
+   "explain": "Limits which folders of a big repository appear in your working folder."
+  }
+ ]
+}

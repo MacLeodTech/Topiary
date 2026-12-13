@@ -387,3 +387,35 @@ class Hints(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CommandsTests(unittest.TestCase):
+    def setUp(self):
+        self.c = support.Commands([
+            {"cmd": "git rebase", "explain": "replay", "flags": {"-i": "interactive"}, "undo": "abort"},
+            {"cmd": "git", "explain": "generic"},
+            {"cmd": "git push", "explain": "upload", "flags": {"--force-with-lease": "safe"}},
+            {"cmd": "", "explain": "ignored"}])
+
+    def test_longest_prefix_wins_and_flags_are_explained(self):
+        m = self.c.explain("git rebase -i HEAD~3")
+        self.assertEqual(m["cmd"], "git rebase")
+        self.assertEqual(m["parts"], [{"word": "-i", "explain": "interactive"}])
+        self.assertEqual(m["undo"], "abort")
+
+    def test_flag_with_a_value_and_unknown_words(self):
+        m = self.c.explain("git push --force-with-lease=main origin xyz")
+        self.assertEqual([p["word"] for p in m["parts"]], ["--force-with-lease"])
+
+    def test_unknown_command_is_none(self):
+        self.assertIsNone(self.c.explain("ls -la"))
+        self.assertIsNone(self.c.explain(""))
+
+    def test_bad_file_is_ignored(self):
+        self.assertEqual(support.Commands.load(["/nonexistent.json"]).items, [])
+
+    def test_the_git_table_loads_and_has_no_empty_entries(self):
+        here = os.path.dirname(os.path.abspath(__file__))
+        c = support.Commands.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "commands.json")])
+        self.assertGreater(len(c.items), 20)
+        self.assertIn("-i", c.explain("git rebase -i HEAD~2")["parts"][0]["word"])
