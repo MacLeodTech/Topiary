@@ -397,6 +397,7 @@ class CertsChallenges(unittest.TestCase):
         calls.clear()
         self.assertFalse(st.check("amy", "c2", runner)["passed"])       # starts the watch
         self.assertEqual(st.watching, {"amy": ["c2"]})
+        calls.clear()       # the student's own check reads every criterion; the sweep below must not
         for serial in ("02", "03"):
             clock.t += 8 * 60
             self.serial = serial

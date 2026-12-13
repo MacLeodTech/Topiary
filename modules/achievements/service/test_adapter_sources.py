@@ -178,7 +178,7 @@ class FakeRunner:
     def __init__(self, results):
         self.results, self.calls = results, []
 
-    def verify(self, ch, user, seed=None):
+    def verify(self, ch, user, seed=None, **_):
         self.calls.append((ch["id"], user))
         r = self.results.get((ch["id"], user), True)
         if isinstance(r, Exception):

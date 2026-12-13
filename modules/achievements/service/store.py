@@ -1010,7 +1010,8 @@ class Store:
                     return got
                 budget -= 1
                 try:
-                    res = runner.verify(ch, user, seed) if seed is not None else runner.verify(ch, user)
+                    res = (runner.verify(ch, user, seed, all_criteria=False) if seed is not None
+                           else runner.verify(ch, user, all_criteria=False))
                 except NotCheckable:
                     continue
                 except unavailable:

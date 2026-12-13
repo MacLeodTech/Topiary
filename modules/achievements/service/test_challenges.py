@@ -537,7 +537,7 @@ class TwoStep(unittest.TestCase):
             self.ok = {"one": True, "two": False}
             self.restart = False
 
-        def verify(self, ch, user, seed=None, step_at=None):
+        def verify(self, ch, user, seed=None, step_at=None, **_):
             step = ch["verify"][0]["step"]
             assert (step_at is not None) == (step == "two")
             return {"passed": self.ok[step], "message": f"{step} failed", "restart": self.restart}
