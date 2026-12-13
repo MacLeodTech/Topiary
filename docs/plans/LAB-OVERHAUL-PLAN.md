@@ -159,15 +159,17 @@ Each step ends with a commit on the overhaul branch. Steps marked **[you]** need
    - Order the next workshops in the roadmap. Proposed order: tofu-basics, vault-fundamentals, dns-as-code,
      cert-autorenewal, cloud-policy-as-code, then the CTF series (move on-page hints behind reveals or `dojo` hints;
      add a debugging routine; add a human-factors challenge).
-8. **Pass 2: tooling.** A separate batch, planned once Pass 1 shows where the friction is:
-   - checks that teach: one PASS/FAIL line per criterion, with the fix;
-   - `dojo sensei hint` with tiers, plus "explain what that did";
-   - hints offered by the stuck radar;
-   - solve scripts with a check, solve, check test;
-   - a prediction box in the lab reader (local only);
-   - an `/admin` class progress view (an engine edit; ask first);
-   - an opt-in leaderboard;
-   - a quiz before and after the workshop.
+8. **Pass 2: tooling.** Built 2026-12-12 on the branch (details in `docs/plans/lab-overhaul/pass2.md` and RELEASES):
+   - done: checks that teach (P1); `dojo sensei hint` tiers and the stuck-radar flag (P2, P5); prediction box (P4);
+     check-solve-check bot steps for c1, c2 and the capstone (P3); `quiz` module with a Quiz tab (P6); class progress
+     grid inside the achievements admin tab, so no `engine/` edit (P7); the existing class board covers P8;
+   - not built: "explain what that did" (needs a model or a per-command table); solve scripts for the other
+     workshops' challenges; a `quiz/questions.json` for each later workshop.
+9. **Verification [you], next.** Before tofu-basics: hand review of Labs 1-8 (LO6), stopwatch dry run (LO7), the
+   real `nano`/`vim` `rebase -i` flow, and a browser look at the new Pass 2 pieces: prediction boxes, `dojo quiz
+   pre/post` typed by hand, the Quiz tab, the progress grid, `dojo sensei hint`, and the radar's last-hint flag.
+   Then replace the guessed times (`workshop.env`, READMEs, `docs/workshops.md`, FACILITATOR), and decide the
+   deferred nits: time in lab headers, splitting Labs 1 and 6.
 
 ## Done means (per lab)
 
