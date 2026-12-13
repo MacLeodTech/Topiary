@@ -40,7 +40,7 @@ PAGES = {"/": "admin.html", "/admin.js": "admin.js", "/style.css": "style.css"}
 sensei = None
 resolver = None
 index = patterns = answers = desk = commands = None
-missed = support.Missed()  # support.LabIndex, .Patterns, .Answers, .HelpDesk
+missed = None                   # support.Missed (set in main, saved in the data volume)
 hints = hintdesk = None         # support.HintIndex, support.HintDesk
 achievements = None             # support.Achievements
 STUCK_MINUTES = int(os.environ.get("SENSEI_STUCK_MINUTES", "10") or 10)
@@ -66,7 +66,7 @@ def ask(q, user=""):
     if ready:  # a ready-made answer leads; the labs follow as pointers
         return {"answer": ready, "found": found, "message": ""}
     if not found:
-        missed.record("ask", q, user)
+        missed.record("ask", q, user, lab_of(user))
     return {"found": found, "suggest": [] if found else support.suggest(q, answers),
             "message": "" if found else
             "I couldn't find that in this workshop's labs. Try other words, `dojo sensei topics` to see what I know, or `dojo sensei hand \"...\"` to ask the facilitator."}
@@ -77,7 +77,7 @@ def why(text, user=""):
     m = patterns.match(text) if (patterns and text.strip()) else None
     if not m and text.strip():
         lines = [x for x in text.splitlines() if x.strip()]
-        missed.record("why", lines[-1] if lines else "", user)
+        missed.record("why", lines[-1] if lines else "", user, lab_of(user))
     return {"match": m, "message": "" if m else
             "I don't recognise an error in that output. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
@@ -86,9 +86,18 @@ def explain(line, user=""):
     """`dojo sensei explain <command>`: what a known command (and its flags) does, from the workshop's table."""
     m = commands.explain(line) if (commands and line.strip()) else None
     if not m and line.strip():
-        missed.record("explain", line, user)
+        missed.record("explain", line, user, lab_of(user))
     return {"match": m, "message": "" if m else
             "I don't have that command in my table. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
+
+
+def lab_of(user):
+    """The lab id the student is on (from their progress), or "" when there is no scoreboard or no answer."""
+    try:
+        prog = achievements.progress(user) if achievements and user else None
+        return ((support.current_lab(prog)["current"] or {}).get("id", "")) if prog else ""
+    except Exception:
+        return ""
 
 
 def hint(user, body):
@@ -199,7 +208,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if self.path == "/api/help":
             return self._json(200, {"requests": desk.snapshot(), "open": desk.open_count()})
         if self.path == "/api/missed":
-            return self._json(200, {"missed": missed.top()})
+            return self._json(200, {"missed": missed.top(), "hints": hintdesk.summary() if hintdesk else []})
         if self.path == "/api/radar":
             students = achievements.activity() if achievements else None
             helping = {r["user"] for r in desk.snapshot() if r["status"] == "open"}
@@ -272,12 +281,14 @@ def main():
     if not (admin and password):
         log("no Forgejo admin login: Sensei cannot act")
         sys.exit(1)
-    global WATCHING, resolver, index, patterns, answers, commands, desk, achievements, hints, hintdesk
+    global WATCHING, resolver, index, patterns, answers, commands, desk, achievements, hints, hintdesk, missed
     workshop = os.environ.get("WORKSHOP_DIR", "/opt/workshop")
     lab_dir = os.path.join(workshop, "content", "lab")
     index = support.LabIndex(lab_dir)
     hints = support.HintIndex(lab_dir)
-    hintdesk = support.HintDesk()
+    data = os.environ.get("DATA_DIR", "/data")
+    hintdesk = support.HintDesk(path=os.path.join(data, "hints.json"))
+    missed = support.Missed(os.path.join(data, "missed.json"))
     patterns = support.Patterns.load(lab_dir, [os.path.join(HERE, "patterns", "shared.json"),
                                               os.path.join(workshop, "sensei", "patterns.json")])
     answers = support.Answers.load([os.path.join(workshop, "sensei", "answers.json"),

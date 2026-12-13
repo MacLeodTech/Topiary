@@ -1,3 +1,4 @@
+import json
 import threading
 import os
 import time
@@ -81,6 +82,21 @@ class Support(unittest.TestCase):
             self.assertEqual((a.find(q) or {}).get("id"), want, q)
         self.assertIsNone(a.find("kubernetes ingress controller"))
         self.assertIsNone(a.find("what is a CNAME record"))
+
+    def test_every_answers_examples_still_find_that_answer(self):
+        """Each answer lists questions that must reach it, so a new answer cannot quietly steal an older one's."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        shared = os.path.join(here, "answers", "shared.json")
+        mine = [os.path.join(here, "..", "..", "workshops", d, "sensei", "answers.json")
+                for d in sorted(os.listdir(os.path.join(here, "..", "..", "workshops")))]
+        for path in [shared] + [p for p in mine if os.path.exists(p)]:
+            with open(path, encoding="utf-8") as f:
+                entries = json.load(f)["answers"]
+            a = support.Answers.load([path, shared])
+            for e in entries:
+                for q in e.get("examples", []):
+                    with self.subTest(answer=e["id"], question=q):
+                        self.assertEqual((a.find(q) or {}).get("id"), e["id"])
 
     def test_git_fundamentals_answers_route_the_questions_its_labs_invite(self):
         here = os.path.dirname(os.path.abspath(__file__))
@@ -428,6 +444,29 @@ class CommandsTests(unittest.TestCase):
         c = support.Commands.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "commands.json")])
         self.assertGreater(len(c.items), 20)
         self.assertIn("-i", c.explain("git rebase -i HEAD~2")["parts"][0]["word"])
+
+
+class PersistTests(unittest.TestCase):
+    def test_missed_and_hints_survive_a_restart(self):
+        with tempfile.TemporaryDirectory() as d:
+            m = support.Missed(os.path.join(d, "m.json"))
+            m.record("ask", "zebra", "a", "lab2"); m.record("ask", "zebra", "b", "lab2"); m.record("ask", "zebra", "b", "lab3")
+            top = support.Missed(os.path.join(d, "m.json")).top()
+            self.assertEqual((top[0]["text"], top[0]["students"], top[0]["count"], top[0]["lab"]), ("zebra", 2, 3, "lab2"))
+            h = support.HintDesk(path=os.path.join(d, "h.json"))
+            g = {"id": "lab2:1", "lab_id": "lab2", "heading": "Step", "tiers": [{"title": "Hint 1"}, {"title": "Hint 2"}]}
+            h.next("a", g); h.next("a", g); h.next("b", g)
+            again = support.HintDesk(path=os.path.join(d, "h.json"))
+            self.assertEqual(again.summary(), [{"lab": "lab2", "heading": "Step", "students": 2, "last": 1}])
+            self.assertEqual(again.next("b", g)[0], 2)
+
+    def test_a_damaged_file_starts_empty(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "x.json")
+            with open(p, "w") as f:
+                f.write("{not json")
+            self.assertEqual(support.Missed(p).top(), [])
+            self.assertEqual(support.HintDesk(path=p).summary(), [])
 
 
 class MissedTests(unittest.TestCase):

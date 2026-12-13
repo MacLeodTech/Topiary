@@ -48,6 +48,22 @@ This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 op
 
 ---
 
+## Stuck? Sensei is in your terminal
+
+```bash
+dojo sensei ask "how do I undo git add"   # a how-to answer
+dojo sensei explain git rebase -i HEAD~3  # what a command does, and its undo
+dojo sensei why                           # paste an error, get cause and fix
+dojo sensei hint                          # a nudge, not the answer
+dojo sensei topics                        # everything it can answer
+```
+
+> Try it before you raise a hand. If it can't help, `dojo sensei hand` asks the facilitator, and your question helps us improve the answers.
+
+<!-- Do not demo all five. Show `ask` once with a question someone shouted out earlier, then tell them Lab 1 has a two-minute warm-up that tries each. -->
+
+---
+
 <!-- _class: section-title -->
 
 # Part 1

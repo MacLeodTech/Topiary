@@ -38,7 +38,7 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
      the workshop's own `content/lab/*.md` section by section (`support.LabIndex`; headings
     naming a challenge or capstone are skipped, so it can't leak a hint). Nothing matching says so instead of guessing.
   - `dojo sensei topics`: lists what this workshop's Sensei can answer (ready-answer titles), explain (commands) and recognise (errors).
-  - A question that finds nothing offers "Did you mean" titles (`support.suggest`) and is counted in `support.Missed` (memory only, kinds `ask`/`why`/`explain`); the facilitator tab's "Questions Sensei could not answer" card (`GET /api/missed`) ranks them by how many students asked, so the FAQ grows from real questions: add an answer to `sensei/answers.json`.
+  - A question that finds nothing offers "Did you mean" titles (`support.suggest`) and is counted in `support.Missed` (kinds `ask`/`why`/`explain`, with the lab the student was on; saved to `missed.json` in the data volume, so a Sensei restart keeps it, `./dojo stop` wipes it); the facilitator tab's "Questions Sensei could not answer" card (`GET /api/missed`) ranks them by how many students asked and groups them by lab, and a second card "Where the class needs hints" (same endpoint, `hints`) shows per goal how many students asked for a hint and how many reached the last one, so the FAQ grows from real questions: add an answer to `sensei/answers.json`.
   - `dojo sensei explain <command>`: what a command and its flags do, from the workshop's own `sensei/commands.json` (`{"commands": [{"cmd": "git rebase", "explain", "flags": {"-i": "..."}, "undo"}]}`; longest leading-words match, no model)
   - `dojo sensei why`: reads the last 60 lines of the student's tmux pane and explains the known error nearest the bottom
     (`support.Patterns`). The table is derived from the labs' own "You see | Cause / fix" tables, plus
@@ -47,7 +47,7 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
   - `dojo sensei hint` / `dojo sensei hint N [--lab labN]`: tiered hints. `support.HintIndex` reads the labs' own "Hint 1/2/3"
     reveals (grouped under their goal); with no number it lists the current lab's goals that have hints (the lab comes from
     the student's achievements progress), with one it gives the next tier (nudge, steps, exact commands) and stops at the last.
-    `support.HintDesk` remembers each student's tier in memory only (a restart begins again at tier 1). A student who asks for a
+    `support.HintDesk` remembers each student's tier (saved to `hints.json` in the data volume, so a Sensei restart keeps it). A student who asks for a
     last tier shows on the facilitator's stuck radar for 15 min ("asked for the last hint on ...").
   - `dojo sensei hand "..."` / `dojo sensei inbox`: raise a hand with the message and the last screen of output; the facilitator
     replies in the Sensei tab (Raised hands) and it shows under `dojo sensei inbox`. Three open at most, one per 20 s per
@@ -71,3 +71,10 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
 - Acts as the Forgejo admin account (comments are signed "Sensei"). Challenge PRs in students' own repos
   are never touched.
 - Needs `git`, so it has its own small image (`Dockerfile`). Tests: `python3 -B -m unittest test_roster test_bot`.
+
+## Answer examples (regression tests)
+
+Each entry in `answers.json` can carry `"examples": ["a question that must reach this answer", ...]`.
+`test_every_answers_examples_still_find_that_answer` (in `test_support.py`) checks every workshop's examples and the shared
+ones, so a new answer cannot quietly steal an older one's question. When you add an answer, add two examples; when the
+facilitator card shows a real missed question, add it as an example of the answer you write for it.

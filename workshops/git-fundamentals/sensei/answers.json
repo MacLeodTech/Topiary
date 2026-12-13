@@ -12,7 +12,11 @@
    ],
    "markdown": "## Undo a change you already pushed\n\nSomeone else may have pulled it, so don't rewrite history. Add a new commit that does the opposite:\n\n```sh\ngit log --oneline            # find the commit to undo\ngit revert --no-edit <hash>  # or HEAD for the latest\ngit push\n```\n\nThe history keeps both commits, which is the point. Not pushed yet? Ask `dojo sensei ask which undo` instead.",
    "where": "lab5.md",
-   "section": "Committed and pushed: revert"
+   "section": "Committed and pushed: revert",
+   "examples": [
+    "how do I undo a commit I already pushed",
+    "I pushed the wrong thing, how do I roll it back"
+   ]
   },
   {
    "id": "which-undo",
@@ -25,7 +29,11 @@
    ],
    "markdown": "## Which undo?\n\nThe right command depends on where the change lives right now:\n\n| The change is... | Use |\n|---|---|\n| edited, not staged | `git restore <file>` |\n| staged (`git add`), not committed | `git restore --staged <file>` |\n| committed, **not** pushed | `git reset --soft HEAD~1` (keep the work) or `--hard` (throw it away) |\n| committed **and pushed** | `git revert <hash>`, then push |\n\nCheck `git status` and `git log --oneline origin/main..HEAD` first: the second one lists commits you haven't pushed.",
    "where": "lab5.md",
-   "section": "Decide: which undo?"
+   "section": "Decide: which undo?",
+   "examples": [
+    "which undo should I use",
+    "how do I undo something in git"
+   ]
   },
   {
    "id": "wrong-branch",
@@ -37,7 +45,11 @@
    ],
    "markdown": "## Work on the wrong branch\n\nNothing is lost: a commit is just a pointer. The recipe has two halves:\n\n1. **Keep the work**: put a new branch on the commit (or `git switch -c` before you commit, if it is still an edit).\n2. **Put `main` back** where it was, which is a local reset to `origin/main`, safe because nothing was pushed.\n\nThe lab walks you through it with hints, so try it before you open them. If it is only an uncommitted edit, `git stash` and a new branch is the safer route.",
    "where": "lab1.md",
-   "section": "9. Break-fix: you committed on `main`"
+   "section": "9. Break-fix: you committed on `main`",
+   "examples": [
+    "I committed on main by mistake",
+    "oops I committed to the wrong branch"
+   ]
   },
   {
    "id": "stash",
@@ -45,11 +57,17 @@
    "match": [
     "\\bstash",
     "\\b(pop|apply)\\b",
-    "\\bshelf\\b"
+    "\\bshelf\\b",
+    "\\bset (my )?(work|changes) aside\\b",
+    "\\bput (my )?(work|changes) (away|aside)\\b"
    ],
    "markdown": "## Stash\n\n```sh\ngit stash              # shelve tracked edits, working tree goes back to clean\ngit stash list         # what is on the shelf (newest is stash@{0})\ngit stash pop          # re-apply the newest AND drop it from the list\ngit stash apply        # re-apply, but keep it on the list\ngit stash pop stash@{1}   # take an older one by name\n```\n\nA stash is local to your repo and not pushed. For work you want to keep for days, a branch is safer.",
    "where": "lab3.md",
-   "section": "Decide: stash, WIP commit or branch"
+   "section": "Decide: stash, WIP commit or branch",
+   "examples": [
+    "how do I set my work aside for a minute",
+    "what does git stash do"
+   ]
   },
   {
    "id": "ignore",
@@ -57,11 +75,17 @@
    "match": [
     "\\bignore",
     "\\b(hide|exclude)\\b.*\\b(file|files)\\b",
-    "\\bgitignore\\b"
+    "\\bgitignore\\b",
+    "\\bout of git\\b",
+    "\\bnode_modules\\b"
    ],
    "markdown": "## .gitignore\n\nPut a pattern in `.gitignore`, one per line (`*.log`, `.env`), then add and commit that file.\n\nIt only hides files git is **not** already tracking. If the file was committed earlier, stop tracking it but keep it on disk:\n\n```sh\ngit rm --cached <file>\ngit commit -m \"Stop tracking <file>\"\n```\n\nIf a secret was ever committed and pushed, ignoring it is not enough: rotate the secret.",
    "where": "lab2.md",
-   "section": "Break-fix: the secret that wouldn't ignore"
+   "section": "Break-fix: the secret that wouldn't ignore",
+   "examples": [
+    "how do I ignore a file",
+    "keep node_modules out of git"
+   ]
   },
   {
    "id": "history",
@@ -75,7 +99,11 @@
    ],
    "markdown": "## Investigate history\n\n```sh\ngit log --oneline --graph   # the shape of history\ngit log -S\"text\"            # commits where that text was added or removed\ngit show <hash>             # what one commit changed, and who made it\ngit blame <file>            # who last touched each line (add -L n,m for lines)\ngit shortlog -sn --no-merges   # commits per author\n```\n\n`git blame` names the **last** change to a line. To find who introduced it, follow the commit it points at with `git show`, or search with `-S`.",
    "where": "lab4.md",
-   "section": "Decide: which command?"
+   "section": "Decide: which command?",
+   "examples": [
+    "who changed this line",
+    "when did this function get added"
+   ]
   },
   {
    "id": "compare",
@@ -83,11 +111,17 @@
    "match": [
     "\\bcompar",
     "\\bdifferences?\\b.*\\bbranch",
-    "\\bbranch.*\\bdiffer"
+    "\\bbranch.*\\bdiffer",
+    "\\bdifferent between\\b",
+    "\\bbetween\\b.*\\bbranch"
    ],
    "markdown": "## Compare two branches\n\n```sh\ngit log --oneline main..other   # commits on other that main doesn't have\ngit diff main..other            # the line-by-line difference\ngit diff --stat main..other     # which files, how big\n```\n\nTwo dots read as \"what is in `other` but not in `main`\".",
    "where": "lab4.md",
-   "section": "Practice: compare two branches"
+   "section": "Practice: compare two branches",
+   "examples": [
+    "how do I compare two branches",
+    "what is different between main and my branch"
+   ]
   },
   {
    "id": "switch-restore",
@@ -99,7 +133,11 @@
    ],
    "markdown": "## switch and restore\n\n`git switch <branch>` moves you to a branch, `git switch -c <name>` makes one first. `git restore <file>` puts a file back. They replace the two jobs `git checkout` used to do, which still works and does both.\n\nGit refuses to switch if unsaved edits would be overwritten: commit them, `git stash` them or `git restore` them first.",
    "where": "lab3.md",
-   "section": "3. Try to switch with unfinished work"
+   "section": "3. Try to switch with unfinished work",
+   "examples": [
+    "what is git switch",
+    "git restore versus checkout"
+   ]
   },
   {
    "id": "combine",
@@ -114,7 +152,11 @@
    ],
    "markdown": "## Combining branches\n\nThree outcomes, depending on how the branches moved:\n\n| | When | Result |\n|---|---|---|\n| **Fast-forward** | your branch is just behind | the label moves; no new commit |\n| **Merge commit** | both branches have new commits | one commit with two parents joins them |\n| **Rebase** | you want a straight line | your commits are replayed as new copies (new hashes) |\n\n```sh\ngit merge <branch>\ngit rebase <branch>      # then: git rebase --continue, or --abort\n```\n\nRule of thumb: **rebase your own unpushed work, merge anything shared.**",
    "where": "lab6.md",
-   "section": "2. A branch that trunk has not moved away from"
+   "section": "2. A branch that trunk has not moved away from",
+   "examples": [
+    "should I merge or rebase",
+    "what is a fast-forward"
+   ]
   },
   {
    "id": "pull-diverged",
@@ -131,7 +173,11 @@
    ],
    "markdown": "## The server has commits you don't\n\n`git pull` is `git fetch` plus a merge or a rebase. When both your branch and the server's have new commits, git asks you to choose:\n\n```sh\ngit pull --rebase      # replay your commits on top of theirs\ngit pull --no-rebase   # merge them (a merge commit)\ngit push\n```\n\nSet a default once: `git config --global pull.rebase false` (or `true`). Don't force-push to get past a rejection.",
    "where": "lab6.md",
-   "section": "7. What `git pull` really does"
+   "section": "7. What `git pull` really does",
+   "examples": [
+    "my push was rejected",
+    "git says my branches have diverged"
+   ]
   },
   {
    "id": "cherry-pick",
@@ -144,7 +190,11 @@
    ],
    "markdown": "## Cherry-pick\n\n```sh\ngit log --oneline <other-branch>   # find the hash\ngit switch <target-branch>\ngit cherry-pick <hash>\n```\n\nIt makes a **copy** of that commit, with a new hash, on your current branch. Conflict? Resolve it, `git add`, then `git cherry-pick --continue` (or `--abort`).",
    "where": "lab6.md",
-   "section": "6. Take the hotfix, leave the rest"
+   "section": "6. Take the hotfix, leave the rest",
+   "examples": [
+    "copy one commit to another branch",
+    "how does cherry-pick work"
+   ]
   },
   {
    "id": "detached-head",
@@ -157,7 +207,11 @@
    ],
    "markdown": "## Detached HEAD\n\n`HEAD` points at a commit (or tag), not a branch, so commits you make there belong to no branch.\n\n```sh\ngit switch main            # just looking: go back\ngit switch -c my-work      # made commits: save them first\n```\n\nLost them already? `git reflog` lists the hash, then `git switch -c rescue <hash>`.",
    "where": "lab4.md",
-   "section": "Travel to an old commit"
+   "section": "Travel to an old commit",
+   "examples": [
+    "what is a detached HEAD",
+    "git says I am in detached head state"
+   ]
   },
   {
    "id": "tag",
@@ -169,7 +223,11 @@
    ],
    "markdown": "## Tags\n\nA tag is a label that never moves, so it names a release.\n\n```sh\ngit tag v1.0 [<commit>]\ngit tag -a v1.1 -m \"Release 1.1\"\ngit tag                    # list\ngit push origin v1.0       # tags stay local until pushed\n```",
    "where": "lab4.md",
-   "section": "Tag a release"
+   "section": "Tag a release",
+   "examples": [
+    "how do I make a release tag",
+    "what is git tag"
+   ]
   },
   {
    "id": "bisect",
@@ -178,11 +236,17 @@
     "\\bbisect\\b",
     "\\bwhich commit (broke|introduced|caused)\\b",
     "\\b(broke|broken)\\b.*\\b(when|which commit)\\b",
-    "\\bfirst bad commit\\b"
+    "\\bfirst bad commit\\b",
+    "\\bwhich commit\\b.*\\b(broke|caused|introduced)\\b",
+    "\\bcommit\\b.*\\bbroke\\b"
    ],
    "markdown": "## git bisect\n\nBinary-search history for the first bad commit:\n\n```sh\ngit bisect start\ngit bisect bad                 # current commit is broken\ngit bisect good <old-commit>   # this one worked\n# test, then: git bisect good   or   git bisect bad\ngit bisect reset               # finished\n```\n\nAutomate it with `git bisect run <command>` (exit 0 = good).",
    "where": "lab4.md",
-   "section": "Find the breaking commit with bisect"
+   "section": "Find the breaking commit with bisect",
+   "examples": [
+    "how do I find which commit broke the build",
+    "how does git bisect work"
+   ]
   },
   {
    "id": "add-patch",
@@ -197,7 +261,11 @@
    ],
    "markdown": "## Stage part of a file\n\n```sh\ngit add -p <file>     # y = stage this hunk, n = skip, ? = help\ngit diff --staged     # what the commit will hold\ngit diff              # what is still waiting\n```",
    "where": "lab2.md",
-   "section": "Commit only part of a change"
+   "section": "Commit only part of a change",
+   "examples": [
+    "commit only part of a file",
+    "how does git add -p work"
+   ]
   },
   {
    "id": "amend",
@@ -210,7 +278,11 @@
    ],
    "markdown": "## Fix the last commit\n\n```sh\ngit commit --amend -m \"Better message\"   # new message\ngit add <file>\ngit commit --amend --no-edit              # add a forgotten file\n```\n\nThis makes a **new** commit with a new hash, so only do it before you push. Already pushed? Use `git revert`.",
    "where": "lab2.md",
-   "section": "Fix the last commit"
+   "section": "Fix the last commit",
+   "examples": [
+    "how do I amend my last commit",
+    "fix the last commit"
+   ]
   },
   {
    "id": "git-setup",
@@ -222,11 +294,17 @@
     "\\bplease tell me who you are\\b",
     "\\buser\\.(name|email)\\b",
     "\\bwhat is origin\\b",
-    "\\bset ?up git\\b"
+    "\\bset ?up git\\b",
+    "\\b(set|change|configure)\\b.*\\b(name|email)\\b",
+    "\\bname and email\\b"
    ],
    "markdown": "## Setting up git on a new machine\n\n```sh\ngit config --global user.name \"Your Name\"\ngit config --global user.email \"you@example.com\"\ngit config --global init.defaultBranch main\ngit init                        # start a repo here\ngit remote add origin <url>     # `origin` is just a name for a URL\ngit remote -v\n```",
    "where": "lab1.md",
-   "section": "Your own machine: config, init and remotes"
+   "section": "Your own machine: config, init and remotes",
+   "examples": [
+    "how do I set my name and email in git",
+    "how do I set up git config"
+   ]
   },
   {
    "id": "reflog",
@@ -239,7 +317,11 @@
    ],
    "markdown": "## Finding a \"lost\" commit\n\n```sh\ngit reflog -10                 # every place HEAD has been, newest first\ngit switch -c rescued <hash>   # put a branch on the commit you want back\n```\n\n`HEAD@{1}` means \"where HEAD was one move ago\". The reflog is local to your clone, and committed work stays recoverable for weeks. Edits you never committed are the exception: git never saw them.",
    "where": "lab5.md",
-   "section": "Lost a commit? Find it with the reflog"
+   "section": "Lost a commit? Find it with the reflog",
+   "examples": [
+    "I lost a commit, can I get it back",
+    "how does the reflog work"
+   ]
   },
   {
    "id": "squash",
@@ -256,7 +338,11 @@
    ],
    "markdown": "## Tidying commits with `rebase -i`\n\n```sh\ngit rebase -i main            # oldest commit is at the TOP\n```\n\nChange the word at the start of a line, save and close: `pick` keep · `reword` new message · `squash` fold into the line above (keep both messages) · `fixup` fold in (keep the upper message) · `drop` remove.\n\nFix for an older commit: `git commit --fixup <hash>` then `git rebase -i --autosquash main`. Only rewrite your own, unpushed work. Stuck? `git rebase --abort`.",
    "where": "lab7.md",
-   "section": "3. Plan the rewrite"
+   "section": "3. Plan the rewrite",
+   "examples": [
+    "how do I squash commits",
+    "reword or drop an old commit"
+   ]
   },
   {
    "id": "force-push",
@@ -268,11 +354,20 @@
     "\\bnon.?fast.?forward\\b",
     "\\bstale info\\b",
     "\\bpush (was )?rejected\\b.*\\b(rebase|amend)\\b",
-    "\\b(rebase|amend)\\b.*\\bpush\\b.*\\b(rejected|fail)"
+    "\\b(rebase|amend)\\b.*\\bpush\\b.*\\b(rejected|fail)",
+    "\\bforce\\b.*\\brebase\\b",
+    "\\bwith.?lease\\b",
+    "\\bpush\\b.*\\b(after|following)\\b.*\\b(rebase|amend|squash)\\w*",
+    "\\bpush\\b.*\\bamend",
+    "\\bamend\\b.*\\bpush"
    ],
    "markdown": "## Pushing rewritten history\n\nAfter a rebase or amend the branch no longer contains the commits the server has, so a plain push is rejected (non-fast-forward).\n\n```sh\ngit push --force-with-lease     # only if nobody pushed since you last fetched\n```\n\nNever plain `--force` on a shared branch, and never rewrite `main`. `(stale info)` means someone pushed: `git fetch`, rebase onto their work, push again.",
    "where": "lab7.md",
-   "section": "7. Pushing a rewrite"
+   "section": "7. Pushing a rewrite",
+   "examples": [
+    "do I need force with lease after a rebase",
+    "push after an amend is rejected"
+   ]
   },
   {
    "id": "orig-head",
@@ -286,7 +381,11 @@
    ],
    "markdown": "## Undoing a rebase\n\n```sh\ngit reset --hard ORIG_HEAD     # where the branch was before the last rebase/merge\ngit reflog                     # or pick any earlier point\n```\n\nFor a risky rewrite, `git branch backup` first costs nothing.",
    "where": "lab7.md",
-   "section": "6. The rewrite you did not want"
+   "section": "6. The rewrite you did not want",
+   "examples": [
+    "how do I undo a rebase",
+    "undo a merge I just did"
+   ]
   },
   {
    "id": "worktree",
@@ -299,7 +398,11 @@
    ],
    "markdown": "## Worktrees\n\n```sh\ngit worktree add ../review -b review-fix main   # a second folder, another branch\ngit worktree list\ngit worktree remove ../review\n```\n\nSame repo, same history, no second clone. A branch can be checked out in only one worktree at a time (`already checked out at ...`).",
    "where": "lab8.md",
-   "section": "2. A second working folder"
+   "section": "2. A second working folder",
+   "examples": [
+    "check out two branches at the same time",
+    "what is a git worktree"
+   ]
   },
   {
    "id": "submodule",
@@ -313,7 +416,11 @@
    ],
    "markdown": "## Submodules\n\n```sh\ngit submodule add <url> vendor/lib        # pin another repo at one commit\ngit clone --recurse-submodules <url>      # or, after a plain clone:\ngit submodule update --init               # fill the folder in\ngit submodule update --remote             # move to the library's latest\n```\n\nThe outer repo stores only a commit hash (mode 160000). An empty submodule folder after a clone or pull means `submodule update --init`. Moving it forward is a commit in the outer repo.",
    "where": "lab8.md",
-   "section": "3. A submodule pins another repo at one commit"
+   "section": "3. A submodule pins another repo at one commit",
+   "examples": [
+    "what are submodules",
+    "how do I clone a repo with submodules"
+   ]
   },
   {
    "id": "hooks",
@@ -324,11 +431,17 @@
     "\\bcommit-msg\\b",
     "\\bno-verify\\b",
     "\\bhooksPath\\b",
-    "\\bcatch .* before (i |we )?commit"
+    "\\bcatch .* before (i |we )?commit",
+    "\\bbefore (every|each) commit\\b",
+    "\\b(run|automatic\\w*)\\b.*\\b(check|test|lint)\\w*\\b.*\\bcommit"
    ],
    "markdown": "## Git hooks\n\nA hook is a script in `.git/hooks/` named for the moment it runs (`pre-commit`, `commit-msg`, `pre-push`). It must be executable (`chmod +x`), and a non-zero exit stops the action.\n\n```sh\ngit config core.hooksPath hooks   # share them: keep scripts in a tracked folder\ngit commit --no-verify            # skip pre-commit and commit-msg (so enforce in CI too)\n```\n\nHooks are not copied by `git clone`.",
    "where": "lab8.md",
-   "section": "4. A pre-commit hook"
+   "section": "4. A pre-commit hook",
+   "examples": [
+    "what are git hooks",
+    "run a check before every commit"
+   ]
   },
   {
    "id": "shallow-sparse",
@@ -339,11 +452,18 @@
     "\\bsparse\\b",
     "\\b(clone|clones|cloning) (is |are )?(slow|huge|big|large|takes)\\b",
     "\\bpartial clone\\b",
-    "\\bunshallow\\b"
+    "\\bunshallow\\b",
+    "\\bclone\\b.*\\bless\\b",
+    "\\bclone\\b.*\\b(big|huge|large)\\b",
+    "\\bless of\\b"
    ],
    "markdown": "## Smaller clones\n\n```sh\ngit clone --depth 1 <url>              # latest commit only\ngit clone --depth 1 --sparse <url>     # ...and only top-level files\ngit sparse-checkout set <folder>       # add the folders you need\ngit fetch --unshallow                  # get the history back later\n```\n\nFor a local source use a `file://` URL or `--depth` is ignored.",
    "where": "lab8.md",
-   "section": "5. Shallow and sparse clones"
+   "section": "5. Shallow and sparse clones",
+   "examples": [
+    "how do I clone less of a big repo",
+    "what is a shallow clone"
+   ]
   },
   {
    "id": "clean",
@@ -355,7 +475,11 @@
    ],
    "markdown": "## Removing untracked files\n\n```sh\ngit clean -nd     # DRY RUN: list what would be deleted\ngit clean -fd     # delete them (there is no undo)\n```\n\n`git restore` only reverts files git knows; `clean` deletes files git has never seen. Ignored files are skipped unless you add `-x`.",
    "where": "lab8.md",
-   "section": "6. Untracked files"
+   "section": "6. Untracked files",
+   "examples": [
+    "delete untracked files",
+    "how does git clean work"
+   ]
   },
   {
    "id": "alias",
@@ -367,7 +491,11 @@
    ],
    "markdown": "## Git aliases\n\n```sh\ngit config --global alias.lg \"log --oneline --graph --decorate --all\"\ngit lg\ngit config --global --get-regexp '^alias\\.'\n```\n\nThey live in `~/.gitconfig`. Start the value with `!` to run any shell command.",
    "where": "lab8.md",
-   "section": "1. Alias the command you always type"
+   "section": "1. Alias the command you always type",
+   "examples": [
+    "how do I make a git shortcut",
+    "what is a git alias"
+   ]
   },
   {
    "id": "unstage",
@@ -382,7 +510,11 @@
    ],
    "markdown": "## Unstage a file\n\n```sh\ngit restore --staged <file>   # leaves staging, your edit stays in the file\ngit status                   # check: it is back under 'Changes not staged'\n```\n\nThe edit is not lost. To throw the edit away as well, `git restore <file>` (that one cannot be undone).",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "undo git add",
+    "how do I unstage a file"
+   ]
   },
   {
    "id": "delete-branch",
@@ -394,7 +526,11 @@
    ],
    "markdown": "## Delete a branch\n\n```sh\ngit branch -d my-branch            # refuses if it has commits not merged anywhere\ngit branch -D my-branch            # forces it (squash-merged branches look 'unmerged')\ngit push origin --delete my-branch # remove it on the server too\n```\n\nYou cannot delete the branch you are standing on: `git switch main` first. Deleted by mistake? `git reflog` still has the commit.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "delete a branch",
+    "remove my old branch please"
+   ]
   },
   {
    "id": "rename-branch",
@@ -407,7 +543,11 @@
    ],
    "markdown": "## Rename a branch\n\n```sh\ngit branch -m new-name        # rename the one you are on\ngit push -u origin new-name   # publish under the new name\ngit push origin --delete old-name\n```\n\nIf a pull request was open on the old name, open a new one: the server ties a PR to the branch name.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do I rename a branch",
+    "rename my branch"
+   ]
   },
   {
    "id": "what-is-pr",
@@ -416,11 +556,17 @@
     "\\bpull request\\b",
     "\\bwhat is (a )?pr\\b",
     "\\b(open|create|make|raise)\\b.*\\b(pr|pull request)\\b",
-    "\\bwhy\\b.*\\b(pr|pull request)\\b"
+    "\\bwhy\\b.*\\b(pr|pull request)\\b",
+    "\\bpull requests\\b",
+    "\\bPRs?\\b"
    ],
    "markdown": "## Pull request\n\nA pull request (PR) says: \"please merge my branch into `main`\". It is where the team reads your diff, comments and approves before anything lands on `main`. It is a feature of the server (Forgejo here), not of git itself.\n\nTo open one: push your branch, then use the banner or the **Pull requests** tab in Forgejo.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "what is a pull request",
+    "why do we use pull requests"
+   ]
   },
   {
    "id": "head-origin",
@@ -435,7 +581,11 @@
    ],
    "markdown": "## HEAD, origin, origin/main\n\n- `HEAD`: where you are now, usually \"the tip of the branch you have checked out\".\n- `origin`: the nickname for the server you cloned from.\n- `origin/main`: your last-known copy of the server's `main`. It only moves when you `git fetch` or `git pull`.\n- `HEAD~1`: one commit before HEAD. `HEAD@{1}`: where HEAD was one move ago (see `git reflog`).",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "what is HEAD",
+    "what is origin/main"
+   ]
   },
   {
    "id": "staging-area",
@@ -449,7 +599,11 @@
    ],
    "markdown": "## The staging area\n\n`git add` picks what goes into the next commit; `git commit` records exactly that. It lets you edit five files and make two clean commits, or leave out a debugging line. `git status` shows both groups, and `git diff --staged` shows what the next commit will contain.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "why is there a staging area",
+    "what is staging"
+   ]
   },
   {
    "id": "commit-message",
@@ -457,11 +611,17 @@
    "match": [
     "\\bcommit message\\b.*\\b(good|write|should|format|style|best)\\b",
     "\\b(good|better|write|writing)\\b.*\\bcommit message",
-    "\\bconventional commits?\\b"
+    "\\bconventional commits?\\b",
+    "\\bcommit message\\b.*\\b(look|like|style|convention)",
+    "\\bwhat should\\b.*\\bcommit message"
    ],
    "markdown": "## A good commit message\n\nOne short line (about 50 characters) saying what the change does and, if it isn't obvious, why. Use the present tense: `Fix roster typo`, not `fixed stuff`. Add a blank line and a longer paragraph only when the reason needs explaining. Your future self reads `git log --oneline` to find things; write for that reader.\n\nWrong message on the last commit? `dojo sensei ask amend`.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do I write a good commit message",
+    "what should a commit message look like"
+   ]
   },
   {
    "id": "tracked-ignore",
@@ -477,7 +637,11 @@
    ],
    "markdown": "## .gitignore doesn't hide a tracked file\n\n`.gitignore` only affects files git is not yet tracking. To stop tracking one that is already committed, keep it on disk but remove it from git:\n\n```sh\ngit rm --cached <file>\ngit commit -m \"Stop tracking <file>\"\n```\n\nIt stays in the old history. A secret needs rotating, not just removing: see `dojo sensei ask secret`.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "gitignore is not working on a tracked file",
+    "I added it to .gitignore but git still tracks it"
+   ]
   },
   {
    "id": "secret-committed",
@@ -486,11 +650,18 @@
     "\\b(secret|password|token|api key|credential)s?\\b.*\\b(commit|committed|pushed|leaked|in (the )?repo)",
     "\\bleak(ed)?\\b",
     "\\bgitleaks\\b",
-    "\\b(committed|pushed|added|leaked|checked in)\\b.*\\b(secret|password|token|api key|credential)s?\\b"
+    "\\b(committed|pushed|added|leaked|checked in)\\b.*\\b(secret|password|token|api key|credential)s?\\b",
+    "\\b(pushed|committed|leaked|exposed)\\b.*\\b(secret|password|token|api ?key|credential)s?\\b",
+    "\\bpushed\\b.*\\b(key|secret|password|token)\\b",
+    "\\b(api ?key|secret|password|token)\\b.*\\bby mistake\\b"
    ],
    "markdown": "## A secret in a commit\n\nTreat it as public the moment it is pushed, because anyone who cloned has it. In this order:\n\n1. **Rotate it** (make a new one and revoke the old). This is the real fix.\n2. Remove it from the file and commit.\n3. Only then, if the history must be cleaned, rewrite it with a tool (`git filter-repo`) and coordinate with the team.\n\n`gitleaks` in the pre-commit hook catches the next one before it is committed.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "I committed a password",
+    "I pushed an api key by mistake"
+   ]
   },
   {
    "id": "see-others-work",
@@ -503,7 +674,11 @@
    ],
    "markdown": "## Looking at someone else's branch\n\n```sh\ngit fetch                    # learn what is on the server; touches nothing of yours\ngit branch -a                # remotes show as remotes/origin/<name>\ngit log origin/<name> --oneline\ngit switch <name>            # creates your local copy of their branch\n```\n\nOr read the diff in the pull request in Forgejo.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do I see a teammate's branch",
+    "look at my teammate's changes"
+   ]
   },
   {
    "id": "what-is-branch",
@@ -515,7 +690,11 @@
    ],
    "markdown": "## Branch\n\nA branch is a movable label on a commit: a name for \"this line of work\". Making one costs nothing and copies nothing, so make one per task. Your commits move your branch's label forward; `main` stays where it was until your change is merged.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "what is a branch",
+    "what's a branch in git"
+   ]
   }
  ]
 }

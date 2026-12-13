@@ -7,7 +7,10 @@
     "\\b(undo|revert|roll ?back|take back|reverse)\\b.*\\b(push|pushed|pushing|commit(ted)?|merged|live)\\b",
     "\\b(push|pushed|committed|merged)\\b.*\\b(undo|revert|roll ?back|by mistake|wrong|oops)\\b"
    ],
-   "markdown": "## Undo a change you already pushed\n\nDon't rewrite history that someone else may have pulled. Add a new commit that does the opposite:\n\n```sh\ngit log --oneline            # find the commit to undo\ngit revert --no-edit HEAD    # or: git revert <commit>\ngit push\n```\n\n`git revert` leaves the history intact, so everyone can still see what happened and when. If `main` is protected, do this on a branch and open a pull request.\n\n**Never** `git push --force` on a shared branch to get rid of it."
+   "markdown": "## Undo a change you already pushed\n\nDon't rewrite history that someone else may have pulled. Add a new commit that does the opposite:\n\n```sh\ngit log --oneline            # find the commit to undo\ngit revert --no-edit HEAD    # or: git revert <commit>\ngit push\n```\n\n`git revert` leaves the history intact, so everyone can still see what happened and when. If `main` is protected, do this on a branch and open a pull request.\n\n**Never** `git push --force` on a shared branch to get rid of it.",
+   "examples": [
+    "undo something I already pushed"
+   ]
   },
   {
    "id": "undo-local-commit",
@@ -15,9 +18,16 @@
    "match": [
     "\\b(undo|remove|delete|uncommit|take back)\\b.*\\b(last|latest|previous)? ?commit\\b.*\\b(not|haven'?t|before|without)\\b.*\\bpush",
     "\\bundo\\b.*\\b(local|unpushed)\\b.*\\bcommit",
-    "\\buncommit\\b"
+    "\\buncommit\\b",
+    "\\b(haven'?t|not|never)\\b.*\\bpush(ed)?\\b",
+    "\\bunpushed\\b",
+    "\\bundo\\b.*\\blast commit\\b"
    ],
-   "markdown": "## Undo a commit you haven't pushed\n\nNobody else has it yet, so you may rewrite it:\n\n```sh\ngit reset --soft HEAD~1   # undo the commit, keep the changes staged\ngit reset --hard HEAD~1   # undo the commit AND throw the changes away\n```\n\nCheck first with `git log --oneline`: if the commit is already on the server, use `git revert` instead."
+   "markdown": "## Undo a commit you haven't pushed\n\nNobody else has it yet, so you may rewrite it:\n\n```sh\ngit reset --soft HEAD~1   # undo the commit, keep the changes staged\ngit reset --hard HEAD~1   # undo the commit AND throw the changes away\n```\n\nCheck first with `git log --oneline`: if the commit is already on the server, use `git revert` instead.",
+   "examples": [
+    "undo my last commit that I haven't pushed",
+    "uncommit the last commit"
+   ]
   },
   {
    "id": "discard-changes",
@@ -26,16 +36,25 @@
     "\\b(discard|throw away|undo|reset|drop|get rid of|abandon)\\b.*\\b(changes?|edits?|modifications?)\\b",
     "\\brestore\\b.*\\bfile\\b"
    ],
-   "markdown": "## Throw away changes in a file\n\n```sh\ngit status                  # what changed\ngit restore <file>          # discard edits you haven't staged\ngit restore --staged <file> # unstage it, keep the edits\n```\n\nDiscarding is permanent: there is no undo for edits that were never committed."
+   "markdown": "## Throw away changes in a file\n\n```sh\ngit status                  # what changed\ngit restore <file>          # discard edits you haven't staged\ngit restore --staged <file> # unstage it, keep the edits\n```\n\nDiscarding is permanent: there is no undo for edits that were never committed.",
+   "examples": [
+    "throw away my changes to a file",
+    "discard changes in a file"
+   ]
   },
   {
    "id": "branch",
    "title": "Make or switch branches",
    "match": [
     "\\b(create|make|start|new|switch|change|checkout|go to)\\b.*\\bbranch\\b",
-    "\\bbranch\\b.*\\b(create|make|new|switch)\\b"
+    "\\bbranch\\b.*\\b(create|make|new|switch)\\b",
+    "\\bswitch\\b.*\\bbranch"
    ],
-   "markdown": "## Branches\n\n```sh\ngit switch -c my-change     # make a new branch from where you are, and move to it\ngit switch main             # go back to main\ngit branch                  # list branches (* marks the current one)\ngit push -u origin my-change   # first push of a new branch\n```\n\nStart every change from an up-to-date `main`: `git switch main && git pull`, then branch."
+   "markdown": "## Branches\n\n```sh\ngit switch -c my-change     # make a new branch from where you are, and move to it\ngit switch main             # go back to main\ngit branch                  # list branches (* marks the current one)\ngit push -u origin my-change   # first push of a new branch\n```\n\nStart every change from an up-to-date `main`: `git switch main && git pull`, then branch.",
+   "examples": [
+    "how do I create a branch",
+    "how do I switch branches"
+   ]
   },
   {
    "id": "push-main",
@@ -43,9 +62,15 @@
    "match": [
     "\\b(can'?t|cannot|unable|why|not allowed|denied|rejected|blocked)\\b.*\\b(push)\\b.*\\bmain\\b",
     "\\bprotected\\b.*\\b(branch|main)\\b",
-    "\\bmain\\b.*\\bprotected\\b"
+    "\\bmain\\b.*\\bprotected\\b",
+    "\\bpush\\b.*\\bmain\\b.*\\b(denied|rejected|blocked|forbidden)\\b",
+    "\\bdenied\\b"
    ],
-   "markdown": "## Why you can't push to `main`\n\n`main` is protected on purpose: changes reach it through a pull request, with a passing check and a review.\n\n```sh\ngit switch -c my-change     # move your commit to a branch\ngit push -u origin my-change\n```\n\nThen open the pull request in Forgejo. If you already committed on `main` by mistake: make the branch first (above), then `git switch main && git reset --hard origin/main`."
+   "markdown": "## Why you can't push to `main`\n\n`main` is protected on purpose: changes reach it through a pull request, with a passing check and a review.\n\n```sh\ngit switch -c my-change     # move your commit to a branch\ngit push -u origin my-change\n```\n\nThen open the pull request in Forgejo. If you already committed on `main` by mistake: make the branch first (above), then `git switch main && git reset --hard origin/main`.",
+   "examples": [
+    "why can't I push to main",
+    "push to main denied"
+   ]
   },
   {
    "id": "get-latest",
@@ -53,9 +78,15 @@
    "match": [
     "\\b(update|latest|newest|sync|fresh|up ?to ?date|behind)\\b.*\\b(main|changes|code|repo|branch|remote)\\b",
     "\\bgit pull\\b",
-    "\\bhow\\b.*\\b(pull|fetch)\\b"
+    "\\bhow\\b.*\\b(pull|fetch)\\b",
+    "\\bupdate\\b.*\\b(copy|repo|clone)\\b",
+    "\\bnewest\\b"
    ],
-   "markdown": "## Get the latest changes\n\n```sh\ngit switch main\ngit pull                    # fetch and merge what others pushed\n```\n\nOn a branch that's behind `main`: `git pull origin main` brings `main`'s commits into it. Resolve any conflict, commit, push."
+   "markdown": "## Get the latest changes\n\n```sh\ngit switch main\ngit pull                    # fetch and merge what others pushed\n```\n\nOn a branch that's behind `main`: `git pull origin main` brings `main`'s commits into it. Resolve any conflict, commit, push.",
+   "examples": [
+    "how do I get the latest changes",
+    "update my copy to the newest"
+   ]
   },
   {
    "id": "conflict",
@@ -63,7 +94,11 @@
    "match": [
     "\\bconflicts?\\b"
    ],
-   "markdown": "## Fix a merge conflict\n\nGit stopped because two changes touched the same lines. It marked the file:\n\n```text\n<<<<<<< HEAD\nyour version\n=======\ntheir version\n>>>>>>> other-branch\n```\n\n1. Open the file, keep what's right (yours, theirs or both) and delete the three marker lines.\n2. `git add <file>`\n3. `git commit` (or `git merge --continue` / `git rebase --continue` if you were in one)\n4. `git status` should say the tree is clean."
+   "markdown": "## Fix a merge conflict\n\nGit stopped because two changes touched the same lines. It marked the file:\n\n```text\n<<<<<<< HEAD\nyour version\n=======\ntheir version\n>>>>>>> other-branch\n```\n\n1. Open the file, keep what's right (yours, theirs or both) and delete the three marker lines.\n2. `git add <file>`\n3. `git commit` (or `git merge --continue` / `git rebase --continue` if you were in one)\n4. `git status` should say the tree is clean.",
+   "examples": [
+    "how do I fix a merge conflict",
+    "what is a conflict"
+   ]
   },
   {
    "id": "what-changed",
@@ -72,7 +107,11 @@
     "\\b(see|show|list|view|check|what)\\b.*\\b(changed|changes|diff|modified|difference)\\b",
     "\\bgit (status|diff)\\b"
    ],
-   "markdown": "## See what you changed\n\n```sh\ngit status             # which files changed, and what is staged\ngit diff               # edits not yet staged\ngit diff --staged      # edits that will go in the next commit\ngit log --oneline      # the history\n```"
+   "markdown": "## See what you changed\n\n```sh\ngit status             # which files changed, and what is staged\ngit diff               # edits not yet staged\ngit diff --staged      # edits that will go in the next commit\ngit log --oneline      # the history\n```",
+   "examples": [
+    "how do I see what I changed",
+    "show what changed"
+   ]
   },
   {
    "id": "amend",
@@ -81,7 +120,11 @@
     "\\b(change|fix|edit|amend|rename|reword|typo)\\b.*\\b(commit )?(message)\\b",
     "\\bamend\\b"
    ],
-   "markdown": "## Fix the last commit message\n\n```sh\ngit commit --amend -m \"better message\"\n```\n\nOnly if you haven't pushed it. If it's already pushed, leave it: rewriting shared history causes more trouble than a typo."
+   "markdown": "## Fix the last commit message\n\n```sh\ngit commit --amend -m \"better message\"\n```\n\nOnly if you haven't pushed it. If it's already pushed, leave it: rewriting shared history causes more trouble than a typo.",
+   "examples": [
+    "fix a typo in my last commit message",
+    "how do I change my last commit message"
+   ]
   },
   {
    "id": "clone",
@@ -89,7 +132,11 @@
    "match": [
     "\\b(clone|download|copy|get)\\b.*\\b(repo|repository|project)\\b"
    ],
-   "markdown": "## Clone a repo\n\n```sh\ngit clone http://git-server:3000/<owner>/<repo>.git\ncd <repo>\n```\n\nYour terminal is already signed in to the Forgejo server, so no password prompt."
+   "markdown": "## Clone a repo\n\n```sh\ngit clone http://git-server:3000/<owner>/<repo>.git\ncd <repo>\n```\n\nYour terminal is already signed in to the Forgejo server, so no password prompt.",
+   "examples": [
+    "how do I clone a repo",
+    "get a copy of the repository"
+   ]
   },
   {
    "id": "check-work",
@@ -102,7 +149,11 @@
    ],
    "markdown": "## Checking your work\n\n- `dojo check <challenge>` (for example `dojo check c1`) tests a challenge and says which parts pass.\n- `dojo sensei check` shows your progress through the current lab and what is next.\n- Lab steps with a *Check* line tell you what the screen should show.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do I check my work",
+    "verify my answer"
+   ]
   },
   {
    "id": "editor-stuck",
@@ -115,7 +166,11 @@
    ],
    "markdown": "## Getting out of an editor\n\n**nano** (the default here): `Ctrl+O`, `Enter` to save, `Ctrl+X` to leave.\n\n**vim**: press `Esc`, then type `:wq` and `Enter` to save and leave, or `:q!` and `Enter` to leave without saving.\n\nFor a commit message, saving with text finishes the commit; leaving it empty cancels it.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "I'm stuck in vim",
+    "how do I exit nano"
+   ]
   },
   {
    "id": "pager-stuck",
@@ -125,11 +180,16 @@
     "\\b(pager)\\b",
     "\\bscreen\\b.*\\b(stuck|frozen|won'?t)\\b",
     "\\bcan'?t (type|get out)\\b.*\\b(log|diff)\\b",
-    "\\blog\\b.*\\b(stuck|frozen)\\b"
+    "\\blog\\b.*\\b(stuck|frozen)\\b",
+    "\\bcolon\\b"
    ],
    "markdown": "## Stuck on (END) or `:`\n\nThat is a pager showing long output. Press `q` to leave it. `Space` moves down a page and `/word` searches. Nothing is wrong, and your command already ran.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "the screen shows (END) and I can't type",
+    "stuck on a colon at the bottom"
+   ]
   },
   {
    "id": "reset-lab",
@@ -142,7 +202,11 @@
    ],
    "markdown": "## Starting over\n\n- A challenge: `dojo challenge reset <cN>` makes a fresh copy of it.\n- Lab 3 onward: `dojo prep <N>` sets up lab N's starting point again.\n- Stuck mid-way and not sure why: `dojo sensei hint` gives a nudge first, and `dojo sensei hand \"...\"` calls the facilitator.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do I start the lab over",
+    "do this step again"
+   ]
   },
   {
    "id": "points-achievements",
@@ -152,7 +216,11 @@
    ],
    "markdown": "## Points and achievements\n\nEach lab has milestones that unlock when you do the thing (a first commit, a resolved conflict, a solved challenge). The scoreboard is anonymous by default. The certificate needs about 80% of the core milestones: the optional labs don't count against you. `dojo sensei check` lists which milestones are left in your current lab.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "how do points work",
+    "how do I get the certificate"
+   ]
   },
   {
    "id": "quiz",
@@ -164,7 +232,11 @@
    ],
    "markdown": "## The quiz\n\n`dojo quiz pre` runs once at the start (ungraded, nobody is ranked) and `dojo quiz post` once at the end. Each can be taken once. `dojo quiz status` shows where you are. Wrong answers are explained after the second one.",
    "where": "",
-   "section": ""
+   "section": "",
+   "examples": [
+    "what is the quiz",
+    "how do I take the quiz"
+   ]
   }
  ]
 }

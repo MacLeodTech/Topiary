@@ -12,8 +12,6 @@
 
 > **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed.
 
-> **Not sure what a command does?** Before you run it, ask: `dojo sensei explain git rebase -i HEAD~3` says what the command and each flag do, and how to undo it.
-
 ---
 
 ## Warm-up
@@ -26,6 +24,38 @@ No notes, no lookup. Say it out loud or type it in the chat.
 <!-- dojo-reveal: What this is about -->
 
 Most answers are file copies (`report-final-v2-REAL.docx`) or "ask me for the latest". It works until two people edit at once, or until you need to know what changed and why. Git keeps every version, who made it and why, and lets two people work apart and combine later. This lab is the loop that does that.
+
+<!-- /dojo-reveal -->
+
+---
+
+## Warm-up: meet Sensei
+
+Sensei is the helper in your terminal. It answers from this workshop's own notes, so it is quick. Try each of these once now, so you know what is there when you get stuck. Open the terminal and run:
+
+```bash
+dojo sensei topics
+dojo sensei ask "what is a branch"
+dojo sensei explain git rebase -i HEAD~3
+dojo sensei hint
+```
+
+1. **Predict first:** for the third command, what do you expect to see? A description, an output, or a change to your repo?
+2. Which command above could change your files? (None. Sensei only reads and answers.)
+3. A command fails with a red error you don't understand. Which Sensei command do you reach for first? (`dojo sensei why`, then paste the error.)
+
+<!-- dojo-reveal: What each one is for -->
+
+| You want | Run |
+|---|---|
+| What can I ask? | `dojo sensei topics` |
+| How do I do X? | `dojo sensei ask "how do I ..."` |
+| What does this command do, and how do I undo it? | `dojo sensei explain <command>` |
+| What does this error mean? | `dojo sensei why` |
+| A nudge on the step I'm on | `dojo sensei hint` (run it again for a bigger one) |
+| Nothing helped | `dojo sensei hand "what I tried"` |
+
+`explain` describes the command from a table; it does not run it. If a question or command isn't covered, Sensei says so and the facilitator sees what was missed.
 
 <!-- /dojo-reveal -->
 

@@ -343,14 +343,37 @@ def topics(answers, patterns, commands, hints=None):
 
 class Missed:
     """Questions `ask`, `why` and `explain` could not answer, counted, so the facilitator sees what the FAQ lacks.
-    In memory only. The text is the student's own: the page shows it with textContent."""
+    Each also remembers the lab its askers were on. Saved to `path` (when given) so a Sensei restart keeps it.
+    The text is the student's own: the page shows it with textContent."""
     MAX = 200
 
-    def __init__(self):
+    def __init__(self, path=None):
         self.lock = threading.Lock()
-        self.items = {}
+        self.items, self.path = {}, path
+        if path and os.path.exists(path):
+            try:
+                with open(path) as f:
+                    for e in json.load(f).get("items", []):
+                        self.items[(e["kind"], e["text"].lower())] = {
+                            "kind": e["kind"], "text": e["text"], "count": int(e["count"]),
+                            "users": set(map(str, e.get("users", []))),
+                            "labs": {str(k): int(v) for k, v in e.get("labs", {}).items()}}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                self.items = {}
 
-    def record(self, kind, text, user=""):
+    def _save(self):
+        if not self.path:
+            return
+        rows = [dict(e, users=sorted(e["users"])) for e in self.items.values()]
+        try:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"items": rows}, f)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
+    def record(self, kind, text, user="", lab=""):
         text = " ".join(str(text).split())[:200]
         if not text:
             return
@@ -360,14 +383,18 @@ class Missed:
             if e is None:
                 if len(self.items) >= self.MAX:
                     return
-                e = self.items[key] = {"kind": kind, "text": text, "count": 0, "users": set()}
+                e = self.items[key] = {"kind": kind, "text": text, "count": 0, "users": set(), "labs": {}}
             e["count"] += 1
             if user:
                 e["users"].add(user)
+            if lab:
+                e["labs"][lab] = e["labs"].get(lab, 0) + 1
+            self._save()
 
     def top(self, n=30):
         with self.lock:
-            rows = [{"kind": e["kind"], "text": e["text"], "count": e["count"], "students": len(e["users"])}
+            rows = [{"kind": e["kind"], "text": e["text"], "count": e["count"], "students": len(e["users"]),
+                     "lab": max(e["labs"], key=lambda k: (e["labs"][k], k), default="")}
                     for e in self.items.values()]
         rows.sort(key=lambda r: (-r["students"], -r["count"], r["text"]))
         return rows[:n]
@@ -375,6 +402,7 @@ class Missed:
     def clear(self):
         with self.lock:
             self.items.clear()
+            self._save()
 
 
 # -- the raise-a-hand queue --------------------------------------------------------------------
@@ -577,10 +605,28 @@ class HintIndex:
 
 
 class HintDesk:
-    """Which hint tier each student has reached, per ladder. In memory: a restart starts everyone at tier 1 again."""
+    """Which hint tier each student has reached, per ladder. Saved to `path` (when given) so a restart keeps it."""
 
-    def __init__(self, clock=time.time):
-        self.clock, self.state, self.lock = clock, {}, threading.Lock()
+    def __init__(self, clock=time.time, path=None):
+        self.clock, self.state, self.lock, self.path = clock, {}, threading.Lock(), path
+        if path and os.path.exists(path):
+            try:
+                with open(path) as f:
+                    d = json.load(f).get("state", {})
+                self.state = {str(u): {str(g): dict(v) for g, v in st.items()} for u, st in d.items()}
+            except (OSError, ValueError, AttributeError, TypeError):
+                self.state = {}
+
+    def _save(self):
+        if not self.path:
+            return
+        try:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"state": self.state}, f)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
 
     def next(self, user, group):
         """The next tier for this student on this ladder: (tier number from 1, tier, total, finished)."""
@@ -589,7 +635,9 @@ class HintDesk:
             have = st.get(group["id"], {"tier": 0})["tier"]
             total = len(group["tiers"])
             tier = min(have + 1, total)
-            st[group["id"]] = {"tier": tier, "at": self.clock(), "heading": group["heading"], "total": total}
+            st[group["id"]] = {"tier": tier, "at": self.clock(), "heading": group["heading"], "total": total,
+                               "lab": group.get("lab_id", "")}
+            self._save()
             return tier, group["tiers"][tier - 1], total, tier >= total
 
     def deep(self, minutes=15):
@@ -601,6 +649,18 @@ class HintDesk:
                 if last and last["tier"] >= last["total"] and now - last["at"] <= minutes * 60:
                     out[user] = {"heading": last["heading"], "minutes": int((now - last["at"]) // 60)}
         return out
+
+    def summary(self):
+        """Per ladder, how many students asked for a hint and how many reached the last tier, hardest first:
+        [{lab, heading, students, last}]."""
+        agg = {}
+        with self.lock:
+            for st in self.state.values():
+                for gid, v in st.items():
+                    a = agg.setdefault(gid, {"lab": v.get("lab", ""), "heading": v["heading"], "students": 0, "last": 0})
+                    a["students"] += 1
+                    a["last"] += 1 if v["tier"] >= v["total"] else 0
+        return sorted(agg.values(), key=lambda a: (-a["last"], -a["students"], a["lab"], a["heading"]))
 
 
 def stuck(students, helping=(), stuck_minutes=10, hints=None):

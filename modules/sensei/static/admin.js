@@ -134,13 +134,35 @@
   function drawMissed(d) {
     var box = $('missed'); while (box.firstChild) { box.removeChild(box.firstChild); }
     $('misscount').textContent = d.missed.length ? '(' + d.missed.length + ')' : '';
-    if (!d.missed.length) { box.textContent = 'None yet.'; box.className = 'dim'; return; }
-    box.className = '';
-    d.missed.forEach(function (m) {
+    if (!d.missed.length) { box.textContent = 'None yet.'; box.className = 'dim'; }
+    else {
+      box.className = '';
+      var groups = {}, order = [];
+      d.missed.forEach(function (m) {
+        var k = m.lab || 'lab unknown';
+        if (!groups[k]) { groups[k] = []; order.push(k); }
+        groups[k].push(m);
+      });
+      order.sort().forEach(function (k) {
+        box.appendChild(el('div', k, 'dim'));
+        groups[k].forEach(function (m) {
+          var row = el('div', undefined, 'help');
+          row.appendChild(el('strong', m.text));
+          row.appendChild(el('span', '  ' + m.kind + ', ' + m.students + ' student' + (m.students === 1 ? '' : 's') + ', asked ' + m.count + 'x', 'dim'));
+          box.appendChild(row);
+        });
+      });
+    }
+    var hb = $('hintuse'); while (hb.firstChild) { hb.removeChild(hb.firstChild); }
+    var hs = d.hints || [];
+    $('hintcount').textContent = hs.length ? '(' + hs.length + ')' : '';
+    if (!hs.length) { hb.textContent = 'Nobody has asked for a hint yet.'; hb.className = 'dim'; return; }
+    hb.className = '';
+    hs.forEach(function (h) {
       var row = el('div', undefined, 'help');
-      row.appendChild(el('strong', m.text));
-      row.appendChild(el('span', '  ' + m.kind + ', ' + m.students + ' student' + (m.students === 1 ? '' : 's') + ', asked ' + m.count + 'x', 'dim'));
-      box.appendChild(row);
+      row.appendChild(el('strong', (h.lab ? h.lab + ': ' : '') + h.heading));
+      row.appendChild(el('span', '  ' + h.students + ' asked, ' + h.last + ' reached the last hint', h.last ? 'neg' : 'dim'));
+      hb.appendChild(row);
     });
   }
   function loadMissed() {
