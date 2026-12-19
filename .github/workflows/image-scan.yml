@@ -12,9 +12,14 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   list:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     outputs:
       images: ${{ steps.list.outputs.images }}
     steps:
@@ -30,6 +35,7 @@ jobs:
   scan:
     needs: list
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
