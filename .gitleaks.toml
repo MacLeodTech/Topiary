@@ -18,4 +18,8 @@ paths = [
   '''^workshops/ctf-[a-z-]+/content/lab/exploit-guide/''',
   # a prose table row the generic-api-key rule mistakes for a key
   '''^docs/(plans/)?CTF-WORKSHOP-PLAN\.md$''',
+  # architecture-as-code workshop: seeded fake AWS-style keys for the achievement checker, and a governance test that
+  # plants a fake key on purpose to prove the checker catches it (verified fake; both appear in history only)
+  '''^workshops/architecture-as-code/achievements/seeds/c2\.json$''',
+  '''^workshops/architecture-as-code/content/governance-repo/tests/run\.sh$''',
 ]
