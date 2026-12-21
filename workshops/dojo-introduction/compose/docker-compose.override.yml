@@ -21,7 +21,7 @@
 services:
   # PowerDNS. Map-form networks because dns-ui adds dns_admin_net to it.
   dns-server:
-    image: docker.io/powerdns/pdns-auth-49:4.9.17@sha256:b554df74bbde1afa7caedad4af9c91378be6d46d05807d089b3c7c443002e684
+    image: docker.io/powerdns/pdns-auth-49:4.9.20@sha256:2d0245f6462b4162d515f6966f4e51bf26e8416ac795ea3d51e42956783cffcb
     container_name: workshop_powerdns
     # `:-` not `:?`: ./dojo stop reads this file without workshop.env.
     environment:

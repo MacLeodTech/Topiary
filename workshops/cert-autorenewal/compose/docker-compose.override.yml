@@ -60,7 +60,7 @@ services:
   # Internal-only. Pinned to a static IP so step-ca's entrypoint (see
   # DNS_SERVER_IP below) has a stable address to point its resolver at.
   dns-server:
-    image: docker.io/powerdns/pdns-auth-49:4.9.17@sha256:b554df74bbde1afa7caedad4af9c91378be6d46d05807d089b3c7c443002e684
+    image: docker.io/powerdns/pdns-auth-49:4.9.20@sha256:2d0245f6462b4162d515f6966f4e51bf26e8416ac795ea3d51e42956783cffcb
     container_name: workshop_cert_powerdns
     environment:
       # `:-` not `:?`: ./dojo stop reads this file without workshop.env.
