@@ -1,0 +1,11 @@
+{
+  "https://controls.example.invalid/security/sec-tls-01.requirement.json": "schemas/sec-tls-01.requirement.json",
+  "https://controls.example.invalid/security/sec-data-01.requirement.json": "schemas/sec-data-01.requirement.json",
+  "https://controls.example.invalid/security/sec-authn-01.requirement.json": "schemas/sec-authn-01.requirement.json",
+  "https://controls.example.invalid/security/sec-secret-01.requirement.json": "schemas/sec-secret-01.requirement.json",
+  "https://controls.example.invalid/security/sec-log-01.requirement.json": "schemas/sec-log-01.requirement.json",
+  "https://controls.example.invalid/security/sec-net-01.requirement.json": "schemas/sec-net-01.requirement.json",
+  "https://controls.example.invalid/security/sec-layer-01.requirement.json": "schemas/sec-layer-01.requirement.json",
+  "https://controls.example.invalid/security/sec-pin-01.requirement.json": "schemas/sec-pin-01.requirement.json",
+  "https://controls.example.invalid/security/enforcement.defs.json": "schemas/enforcement.defs.json"
+}

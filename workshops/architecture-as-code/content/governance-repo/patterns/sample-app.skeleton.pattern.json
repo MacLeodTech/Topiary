@@ -1,0 +1,516 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://patterns.example.invalid/sample-app.skeleton.pattern.json",
+  "title": "Sample app skeleton",
+  "description": "Generates the starting skeleton for an orders-app model: the seven nodes and the connections between them, with placeholders to fill. Positional on purpose, so calm generate can build it. The baseline for validation is sample-app.pattern.json.",
+  "type": "object",
+  "properties": {
+    "nodes": {
+      "type": "array",
+      "minItems": 7,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "customer"
+            },
+            "node-type": {
+              "const": "actor"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "idp"
+            },
+            "node-type": {
+              "const": "system"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "waf"
+            },
+            "node-type": {
+              "const": "net:waf"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "web"
+            },
+            "node-type": {
+              "const": "service"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "api"
+            },
+            "node-type": {
+              "const": "service"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "orders-db"
+            },
+            "node-type": {
+              "const": "database"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "audit-log"
+            },
+            "node-type": {
+              "const": "data-asset"
+            },
+            "name": {
+              "type": "string"
+            },
+            "description": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "unique-id",
+            "node-type",
+            "name",
+            "description"
+          ]
+        }
+      ]
+    },
+    "relationships": {
+      "type": "array",
+      "minItems": 6,
+      "prefixItems": [
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-customer-waf"
+            },
+            "protocol": {
+              "const": "HTTPS"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "customer"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "waf"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-waf-web"
+            },
+            "protocol": {
+              "const": "HTTPS"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "waf"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "web"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-web-api"
+            },
+            "protocol": {
+              "const": "HTTPS"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "web"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "api"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-api-db"
+            },
+            "protocol": {
+              "const": "JDBC"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "api"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "orders-db"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-api-idp"
+            },
+            "protocol": {
+              "const": "HTTPS"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "api"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "idp"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        },
+        {
+          "type": "object",
+          "properties": {
+            "unique-id": {
+              "const": "r-api-audit"
+            },
+            "protocol": {
+              "const": "TLS"
+            },
+            "description": {
+              "type": "string"
+            },
+            "relationship-type": {
+              "type": "object",
+              "properties": {
+                "connects": {
+                  "type": "object",
+                  "properties": {
+                    "source": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "api"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    },
+                    "destination": {
+                      "type": "object",
+                      "properties": {
+                        "node": {
+                          "const": "audit-log"
+                        }
+                      },
+                      "required": [
+                        "node"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "source",
+                    "destination"
+                  ]
+                }
+              }
+            }
+          },
+          "required": [
+            "unique-id",
+            "protocol",
+            "relationship-type"
+          ]
+        }
+      ]
+    }
+  },
+  "required": [
+    "nodes",
+    "relationships"
+  ]
+}

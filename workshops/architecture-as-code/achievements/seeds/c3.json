@@ -1,0 +1,65 @@
+{
+  "builder": "forgejo-repo",
+  "repo": "{user}/challenge-c3",
+  "description": "{user}'s own challenge c3 (Architecture-as-Code): explain a drift",
+  "private": false,
+  "linked": [
+    [
+      "drift_node",
+      "web_image",
+      "api_image",
+      "drifted"
+    ]
+  ],
+  "values": {
+    "drift_node": [
+      "api",
+      "web",
+      "api",
+      "web"
+    ],
+    "web_image": [
+      "dojo/hello:2.0",
+      "dojo/hello:1.0",
+      "dojo/hello:2.0",
+      "dojo/hello:0.9"
+    ],
+    "api_image": [
+      "dojo/hello:1.0",
+      "dojo/hello:2.0",
+      "dojo/hello:0.9",
+      "dojo/hello:2.0"
+    ],
+    "drifted": [
+      "dojo/hello:1.0",
+      "dojo/hello:1.0",
+      "dojo/hello:0.9",
+      "dojo/hello:0.9"
+    ]
+  },
+  "commits": [
+    {
+      "author": "Alice Engineer",
+      "days_ago": 3,
+      "message": "Record the last refresh-only plan",
+      "files": [
+        {
+          "path": "README.md",
+          "from": "c3/README.md"
+        },
+        {
+          "path": "architecture.json",
+          "from": "c3/architecture.json"
+        },
+        {
+          "path": "refresh.json",
+          "from": "c3/refresh.json"
+        },
+        {
+          "path": "answer.txt",
+          "from": "c3/answer.txt"
+        }
+      ]
+    }
+  ]
+}

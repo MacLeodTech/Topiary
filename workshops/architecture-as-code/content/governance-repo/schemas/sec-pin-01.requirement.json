@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/sec-pin-01.requirement.json",
+  "title": "SEC-PIN-01 Pinned images",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-PIN-01"
+    },
+    "name": {
+      "const": "Pinned images"
+    },
+    "description": {
+      "type": "string"
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "const": "tf-attribute"
+              },
+              "attribute": {
+                "const": "container.image"
+              },
+              "in": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "dojo/hello:2.0"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "check",
+              "attribute",
+              "in"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "enforcement"
+  ]
+}

@@ -1,0 +1,52 @@
+{
+  "workshop": "architecture-as-code",
+  "title": "Architecture-as-Code",
+  "intro": "**Where challenges run.** Everything is per student: the challenge repos are the student's own (`{user}/challenge-cN`), and no challenge touches the shared governance repo, branch protection, the runners or the cloud (drift, lab 9, is the only lab that uses Dojo Cloud, and challenge c3 reads a recorded plan, not the live cloud). Nothing needs the cloud quota. Triggers here: `shell:` (calm, check.sh, paths.py, tofu, git), `forgejo:` (fork, push, pull requests) and `verify:` (`file_contains`, `branch_exists`, `answer_names_commit`).",
+  "challenges_intro": "Each challenge starts in a repo of its own (`dojo challenge start cN` creates `{user}/challenge-cN` and clones it to `~/lab/challenge-cN`), so it never touches the fork or the labs. The student works there, pushes `main`, and `dojo check cN` reads the files on `main` (a wrong answer costs nothing). A pass is recorded when checked and never undone.",
+  "labs": [
+    {
+      "id": "lab0",
+      "title": "setup"
+    },
+    {
+      "id": "lab1",
+      "title": "read the room"
+    },
+    {
+      "id": "lab2",
+      "title": "your first model"
+    },
+    {
+      "id": "lab3",
+      "title": "break it on purpose"
+    },
+    {
+      "id": "lab4",
+      "title": "controls"
+    },
+    {
+      "id": "lab5",
+      "title": "patterns"
+    },
+    {
+      "id": "lab6",
+      "title": "views"
+    },
+    {
+      "id": "lab7",
+      "title": "the pull request gate"
+    },
+    {
+      "id": "lab8",
+      "title": "enforcement in the repo"
+    },
+    {
+      "id": "lab9",
+      "title": "drift against the cloud"
+    },
+    {
+      "id": "lab10",
+      "title": "capstone: the uninspected path"
+    }
+  ]
+}

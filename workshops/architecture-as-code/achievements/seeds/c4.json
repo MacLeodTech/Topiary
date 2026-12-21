@@ -1,0 +1,39 @@
+{
+  "builder": "forgejo-repo",
+  "repo": "{user}/challenge-c4",
+  "description": "{user}'s own challenge c4 (Architecture-as-Code): the bypass hunt",
+  "private": false,
+  "values": {
+    "leak": [
+      "reports",
+      "metrics",
+      "status-page",
+      "exporter",
+      "admin-ui",
+      "partner-feed",
+      "billing",
+      "search"
+    ]
+  },
+  "commits": [
+    {
+      "author": "Alice Engineer",
+      "days_ago": 3,
+      "message": "The shop network, with a side service",
+      "files": [
+        {
+          "path": "README.md",
+          "from": "c4/README.md"
+        },
+        {
+          "path": "network.architecture.json",
+          "from": "c4/network.architecture.json"
+        },
+        {
+          "path": "answer.txt",
+          "from": "c4/answer.txt"
+        }
+      ]
+    }
+  ]
+}

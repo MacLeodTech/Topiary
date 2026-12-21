@@ -1,0 +1,42 @@
+{
+  "milestones": [
+    {
+      "id": "ac7-branch",
+      "title": "On a Branch",
+      "joke": "A branch for a risky change.",
+      "core": true,
+      "when": "forgejo: a branch is pushed to the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "push",
+        "repo": "{user}/architecture-as-code",
+        "branch_not": "main"
+      }
+    },
+    {
+      "id": "ac7-pr",
+      "title": "Pull Request Opened",
+      "joke": "Now let the gate judge it.",
+      "core": true,
+      "when": "forgejo: a pull request is opened on the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "pull_request",
+        "repo": "{user}/architecture-as-code"
+      }
+    },
+    {
+      "id": "ac7-merge",
+      "title": "Gate Passed",
+      "joke": "Merged, with a green check behind it.",
+      "core": true,
+      "when": "forgejo: a push to `main` of the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "push",
+        "repo": "{user}/architecture-as-code",
+        "branch": "main"
+      }
+    }
+  ]
+}

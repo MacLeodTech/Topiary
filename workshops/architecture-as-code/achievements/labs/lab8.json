@@ -1,0 +1,41 @@
+{
+  "milestones": [
+    {
+      "id": "ac8-plant",
+      "title": "Planted Evidence",
+      "joke": "A violation on purpose.",
+      "core": true,
+      "when": "shell: `./check.sh` fails with a nonzero exit",
+      "match": {
+        "source": "shell",
+        "exit": "nonzero",
+        "regex": "check\\.sh"
+      }
+    },
+    {
+      "id": "ac8-clean",
+      "title": "Evidence Removed",
+      "joke": "Green again.",
+      "core": true,
+      "when": "shell: `./check.sh` passes after a failure",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "check\\.sh",
+        "requires": "ac8-plant"
+      }
+    },
+    {
+      "id": "ac8-push",
+      "title": "Rule Committed",
+      "joke": "Your layer rule is in git.",
+      "core": true,
+      "when": "forgejo: a push to the fork",
+      "match": {
+        "source": "forgejo",
+        "event": "push",
+        "repo": "{user}/architecture-as-code"
+      }
+    }
+  ]
+}

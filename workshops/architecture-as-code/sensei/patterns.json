@@ -1,0 +1,29 @@
+{
+  "patterns": [
+    {"id": "aac-constant", "regex": "must be equal to constant",
+     "title": "a control's value does not match what the requirement demands",
+     "where": "lab4.md", "section": "2. Fail it, two ways",
+     "explain": "A control's requirement fixes a value (for example the database tier must be Private) and the model says something else. Read the path line under the message: it names the node, the control and the field.",
+     "fix": "Open the file at that path and set the field back to the required value. If you meant to change the design, that is a conversation with the security team, not an edit to the control."},
+    {"id": "aac-mapped-file", "regex": "Mapped file does not exist",
+     "title": "the URL map points at a file that is not there",
+     "where": "lab2.md", "section": "Common mistakes",
+     "explain": "calm resolves each control URL through governance/url-map.json to a local file, and that file was not found. Usually the governance/ folder is missing or out of date.",
+     "fix": "Run it from ~/lab/architecture-as-code, pass -u governance/url-map.json, and run dojo prep 0 if governance/ is missing."},
+    {"id": "aac-pattern-nodes", "regex": "pattern-has-nodes-relationships",
+     "title": "a pattern without nodes and relationships",
+     "where": "lab5.md", "section": "Common mistakes",
+     "explain": "A CALM pattern must declare both a nodes and a relationships property at the top level. The one you wrote has neither, or only one of them.",
+     "fix": "Add both, even as {\"type\": \"array\"}, then validate again."},
+    {"id": "aac-required", "regex": "must have required property",
+     "title": "a required property is missing",
+     "where": "lab3.md", "section": "1. A missing name",
+     "explain": "The message says a property is missing but not where. The path line says where: /nodes/web is the node with the unique-id web.",
+     "fix": "Add the property named in the message at the path shown. Every node needs unique-id, node-type, name and description."},
+    {"id": "aac-direct-url", "regex": "Direct URL loading is restricted",
+     "title": "calm may not fetch a control from the network",
+     "where": "lab2.md", "section": "Common mistakes",
+     "explain": "The model refers to a control by URL and this calm command was not told where to find it locally, so it refused to download it. Nothing is wrong with the model.",
+     "fix": "Add -u governance/url-map.json to the calm command (./check.sh already does)."}
+  ]
+}

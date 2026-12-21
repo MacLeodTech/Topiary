@@ -1,0 +1,24 @@
+{
+  "builder": "forgejo-repo",
+  "repo": "{user}/challenge-c1",
+  "description": "{user}'s own challenge c1 (Architecture-as-Code): fix a generated skeleton",
+  "private": false,
+  "values": {},
+  "commits": [
+    {
+      "author": "Alice Engineer",
+      "days_ago": 2,
+      "message": "Generate the orders skeleton from the pattern",
+      "files": [
+        {
+          "path": "README.md",
+          "from": "c1/README.md"
+        },
+        {
+          "path": "architecture.json",
+          "from": "c1/architecture.json"
+        }
+      ]
+    }
+  ]
+}

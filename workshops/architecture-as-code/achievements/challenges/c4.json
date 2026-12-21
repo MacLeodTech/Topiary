@@ -1,0 +1,55 @@
+{
+  "id": "c4",
+  "title": "The Bypass Hunt",
+  "after": "after Lab 10 (the capstone)",
+  "space": "the student's own repo `{user}/challenge-c4` (cloned to `~/lab/challenge-c4`); its `main` is theirs alone",
+  "goal": "A small shop's network model has one route from the internet to `customers-db` that skips the WAF and the firewall. Use your `paths-must-traverse` rule to find it, put the id of the service that opens it in `answer.txt` (one line, the id only), and fix `network.architecture.json` so the route is gone. Push `main`.",
+  "constraints": "in `{user}/challenge-c4`; `answer.txt` on `main` is the single line `{leak}`; `network.architecture.json` on `main` no longer has the relationship `r-internet-{leak}`, and still has `r-internet-waf`, `r-firewall-shop` and `r-shop-customers-db`",
+  "verify_text": "forgejo `file_contains` on `{user}/challenge-c4` `main`: `answer.txt` holds the line `{leak}`; `network.architecture.json` does not contain `r-internet-{leak}` (absent) and still contains the three legitimate relationships. Not checked: that `paths.py` passes (the service does not run it), so a fix that re-adds the side service another way is the student's own business.",
+  "isolation": "a repo seeded for this student alone, with a per-student side service; the only writes are to their own `main`.",
+  "hints": [
+    "Run `python3 ~/lab/architecture-as-code/tools/paths.py --arch network.architecture.json --from internet --to customers-db --must-pass-type net:waf --must-pass-type net:firewall` from your challenge folder.",
+    "The violation prints the whole path. The node between `internet` and `customers-db` is the one that opens it; remove the relationship that leaves `internet`."
+  ],
+  "seed": "`dojo challenge start c4` creates `{user}/challenge-c4` from `seeds/c4.json`: `network.architecture.json` (internet, WAF, firewall, the shop, its database and a per-student side service `{leak}` that the internet reaches directly), a README and an `answer.txt` of `TODO`.",
+  "seed_plan": "c4.json",
+  "verify": [
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c4",
+      "ref": "main",
+      "path": "answer.txt",
+      "regex": "^{leak}\\s*$"
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c4",
+      "ref": "main",
+      "path": "network.architecture.json",
+      "regex": "\"r-internet-{leak}\"",
+      "absent": true
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c4",
+      "ref": "main",
+      "path": "network.architecture.json",
+      "regex": "\"r-internet-waf\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c4",
+      "ref": "main",
+      "path": "network.architecture.json",
+      "regex": "\"r-firewall-shop\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c4",
+      "ref": "main",
+      "path": "network.architecture.json",
+      "regex": "\"r-shop-customers-db\""
+    }
+  ],
+  "answer": "`dojo challenge start c4`, `cd ~/lab/challenge-c4`, run the `paths.py` rule: it prints `VIOLATION path skips required hop: internet -> {leak} -> customers-db`. `echo {leak} > answer.txt`; delete the `r-internet-{leak}` relationship from `network.architecture.json` (or re-route it through the firewall under another id); `git add . && git commit -m 'Close the bypass' && git push origin main`, `dojo check c4`."
+}

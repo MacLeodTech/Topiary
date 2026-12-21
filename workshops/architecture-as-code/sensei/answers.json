@@ -1,0 +1,72 @@
+{
+  "answers": [
+    {
+      "id": "aac-path-not-message",
+      "title": "Which part of a validation error do I read?",
+      "match": [
+        "\\b(path|which node|where is the error|what does .* error mean|read the error)\\b"
+      ],
+      "markdown": "## Read the path, not the message\n\nThe message is often vague (`must have required property 'name'`). The `path:` line under it names the exact place: `/nodes/web` is the node whose `unique-id` is `web`; `/relationships/r-api-db/protocol` is that field of that relationship.\n\nOpen the file, find that id, fix that field. Then run `./check.sh` again.",
+      "where": "lab3.md",
+      "section": "Break it on purpose"
+    },
+    {
+      "id": "aac-constant",
+      "title": "Error: must be equal to constant",
+      "match": [
+        "\\bequal to constant\\b",
+        "\\bconstant\\b.*\\b(control|requirement)\\b"
+      ],
+      "markdown": "## must be equal to constant\n\nA control's requirement fixes a value (the data tier must be `Private`) and your model says something else. The `path:` line names the node and the field. Set it back to the required value; changing the rule is a conversation with the security team, and you cannot edit their repository.",
+      "where": "lab4.md",
+      "section": "2. Fail it, two ways"
+    },
+    {
+      "id": "aac-url-map",
+      "title": "Mapped file does not exist / Direct URL loading is restricted",
+      "match": [
+        "\\bmapped file\\b",
+        "\\bdirect url\\b",
+        "\\burl[- ]map\\b",
+        "\\bcontrols\\.example\\.invalid\\b"
+      ],
+      "markdown": "## calm cannot find the control file\n\nControls are referred to by URL. `calm` maps each URL to a local file with `-u governance/url-map.json`; without it you get `Direct URL loading is restricted`, and with a bad map `Mapped file does not exist`.\n\n- Run from `~/lab/architecture-as-code`.\n- Add `-u governance/url-map.json`.\n- No `governance/` folder? Run `dojo prep 0`.",
+      "where": "lab2.md",
+      "section": "Common mistakes"
+    },
+    {
+      "id": "aac-pattern-nodes",
+      "title": "pattern-has-nodes-relationships",
+      "match": [
+        "\\bpattern-has-nodes\\b",
+        "\\bpattern\\b.*\\b(nodes|relationships)\\b"
+      ],
+      "markdown": "## pattern-has-nodes-relationships\n\nA pattern needs both a `nodes` and a `relationships` property at the top level. Declare both, even as `{\"type\": \"array\"}`.",
+      "where": "lab5.md",
+      "section": "Common mistakes"
+    },
+    {
+      "id": "aac-gate-red",
+      "title": "Why is my pull request check red?",
+      "match": [
+        "\\b(pull request|pr)\\b.*\\b(red|fail|blocked|405)\\b",
+        "\\bcheck\\b.*\\b(red|failed)\\b",
+        "\\b405\\b"
+      ],
+      "markdown": "## The pull request check is red\n\nThe gate runs the same `./check.sh` as your terminal. Run it locally: the error and its `path:` are the same. Fix, commit and push to the **same branch**; the check runs again. A `405` on merge means the check is red or still running.",
+      "where": "lab7.md",
+      "section": "3. Watch it go red"
+    },
+    {
+      "id": "aac-drift",
+      "title": "Why does DRIFT=1 fail when the plain check is green?",
+      "match": [
+        "\\bdrift\\b",
+        "\\bout[- ]of[- ]band\\b"
+      ],
+      "markdown": "## Drift\n\nPlain `./check.sh` reads files. `DRIFT=1 ./check.sh` first asks the cloud what is really deployed (a refresh-only plan) and compares it with the model's `runtime` facts. It fails when someone changed the cloud behind OpenTofu's back. Code wins: `tofu -chdir=infra apply` puts it back.",
+      "where": "lab9.md",
+      "section": "3. A clean run"
+    }
+  ]
+}

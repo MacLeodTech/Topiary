@@ -1,0 +1,18 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-data-01.requirement.json",
+  "config": {
+    "control-id": "SEC-DATA-01",
+    "name": "Private data tier",
+    "description": "The data tier is not reachable from the internet",
+    "enforcement": [
+      {
+        "check": "tf-attribute",
+        "resource-type": "azurerm_container_group",
+        "address": "azurerm_container_group.api",
+        "attribute": "ip_address_type",
+        "equals": "Private",
+        "message": "The data tier must use a private IP address"
+      }
+    ]
+  }
+}

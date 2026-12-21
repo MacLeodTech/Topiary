@@ -1,0 +1,56 @@
+{
+  "id": "c1",
+  "title": "Fix the Skeleton",
+  "after": "after Lab 5 (patterns)",
+  "space": "the student's own repo `{user}/challenge-c1` (cloned to `~/lab/challenge-c1`); its `main` is theirs alone",
+  "goal": "Your repo holds `architecture.json`, a skeleton that `calm generate` made from the security team's pattern: all the right ids and wiring, and 20 `[[ PLACEHOLDER ]]` strings where a name or description belongs. Fill every one with a real value so `calm validate --strict` passes against the skeleton pattern, then push `main`.",
+  "constraints": "in `{user}/challenge-c1`; `architecture.json` on `main` has no `[[` left, no empty `name` or `description`, and still has the nodes `orders-db` and `waf` and the relationship `r-customer-waf` (do not delete the parts you find tedious)",
+  "verify_text": "forgejo `file_contains` on `architecture.json` on `main` of `{user}/challenge-c1`: no `[[` anywhere, no `\"name\": \"\"` and no `\"description\": \"\"`, and the ids `orders-db`, `waf` and `r-customer-waf` still present. Not checked: that the names are sensible, or that `calm validate` passes (the service does not run it).",
+  "isolation": "a repo seeded for this student alone; the only write is to their own `main`.",
+  "hints": [
+    "Lab 5 showed why strict mode refuses `[[ NAME ]]`: a placeholder is a valid string with a warning.",
+    "`sed` can fill every placeholder at once, or open the file in the editor and search for `[[`. Run `calm validate ... --strict` until it says no issues."
+  ],
+  "seed": "`dojo challenge start c1` creates `{user}/challenge-c1` from `seeds/c1.json`: `architecture.json` (the generated skeleton, 7 nodes, 6 relationships) and a README with the validate command.",
+  "seed_plan": "c1.json",
+  "verify": [
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c1",
+      "ref": "main",
+      "path": "architecture.json",
+      "regex": "\\[\\[",
+      "absent": true
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c1",
+      "ref": "main",
+      "path": "architecture.json",
+      "regex": "\"(name|description)\":\\s*\"\\s*\"",
+      "absent": true
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c1",
+      "ref": "main",
+      "path": "architecture.json",
+      "regex": "\"unique-id\":\\s*\"orders-db\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c1",
+      "ref": "main",
+      "path": "architecture.json",
+      "regex": "\"unique-id\":\\s*\"waf\""
+    },
+    {
+      "verb": "file_contains",
+      "repo": "{user}/challenge-c1",
+      "ref": "main",
+      "path": "architecture.json",
+      "regex": "\"unique-id\":\\s*\"r-customer-waf\""
+    }
+  ],
+  "answer": "`dojo challenge start c1`, `cd ~/lab/challenge-c1`. `sed -i 's/\\[\\[ NAME \\]\\]/Orders component/; s/\\[\\[ DESCRIPTION \\]\\]/One sentence about it/' architecture.json` fills all 20 (better: give each node its own words), then `calm validate -p ~/lab/architecture-as-code/governance/patterns/sample-app.skeleton.pattern.json -a architecture.json --strict -f pretty`, `git add architecture.json`, `git commit -m 'Fill the skeleton'`, `git push origin main`, `dojo check c1`."
+}

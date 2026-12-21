@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://controls.example.invalid/security/sec-layer-01.requirement.json",
+  "title": "SEC-LAYER-01 Layer boundary",
+  "type": "object",
+  "allOf": [
+    {
+      "$ref": "https://calm.finos.org/release/1.2/meta/control-requirement.json"
+    }
+  ],
+  "properties": {
+    "control-id": {
+      "const": "SEC-LAYER-01"
+    },
+    "name": {
+      "const": "Layer boundary"
+    },
+    "description": {
+      "type": "string"
+    },
+    "from-layer": {
+      "type": "string"
+    },
+    "must-not-depend-on": {
+      "type": "string"
+    },
+    "enforcement": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "https://controls.example.invalid/security/enforcement.defs.json#/$defs/check"
+      },
+      "allOf": [
+        {
+          "contains": {
+            "type": "object",
+            "properties": {
+              "check": {
+                "const": "forbid-pattern"
+              }
+            },
+            "required": [
+              "check"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "required": [
+    "control-id",
+    "name",
+    "description",
+    "from-layer",
+    "must-not-depend-on",
+    "enforcement"
+  ]
+}

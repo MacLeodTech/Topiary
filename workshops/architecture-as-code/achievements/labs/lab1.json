@@ -1,0 +1,37 @@
+{
+  "milestones": [
+    {
+      "id": "ac1-trust",
+      "title": "Where the Walls Are",
+      "joke": "You found the trust boundaries.",
+      "core": true,
+      "when": "shell: reading the reference model with `rg`, `cat`, `jq`, `less` or `bat` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": [
+          "rg",
+          "cat",
+          "jq",
+          "less",
+          "batcat",
+          "glow"
+        ],
+        "exit": 0,
+        "regex": "reference/topiary\\.architecture\\.json"
+      }
+    },
+    {
+      "id": "ac1-nonet",
+      "title": "No Internet, No Socket",
+      "joke": "The two promises every student terminal makes.",
+      "core": true,
+      "when": "shell: searching the reference model for `docker.sock` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "rg",
+        "exit": 0,
+        "regex": "docker\\.sock"
+      }
+    }
+  ]
+}

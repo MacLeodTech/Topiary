@@ -1,0 +1,22 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-net-01.requirement.json",
+  "config": {
+    "control-id": "SEC-NET-01",
+    "name": "Mandatory inspection points",
+    "description": "Every path crosses the WAF",
+    "inspection-node-types": [
+      "net:waf"
+    ],
+    "enforcement": [
+      {
+        "check": "paths-must-traverse",
+        "from": "user",
+        "to": "db",
+        "must-pass-type": [
+          "net:waf"
+        ],
+        "message": "Every path from the customer to the database must cross the WAF"
+      }
+    ]
+  }
+}

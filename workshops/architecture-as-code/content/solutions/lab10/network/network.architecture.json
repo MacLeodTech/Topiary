@@ -1,0 +1,165 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/network.architecture.json",
+  "title": "Orders network",
+  "description": "The network paths of the orders platform, from the internet to the database",
+  "nodes": [
+    {
+      "unique-id": "internet",
+      "node-type": "actor",
+      "name": "The internet",
+      "description": "Anyone on the public internet"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "Web application firewall",
+      "description": "Inspects every web request (logical, not deployed)"
+    },
+    {
+      "unique-id": "firewall",
+      "node-type": "net:firewall",
+      "name": "Network firewall",
+      "description": "Filters traffic between the edge and the application network (logical, not deployed)"
+    },
+    {
+      "unique-id": "app",
+      "node-type": "service",
+      "name": "Orders application",
+      "description": "Takes orders and stores them"
+    },
+    {
+      "unique-id": "reports",
+      "node-type": "service",
+      "name": "Reports service",
+      "description": "Builds the nightly sales report and publishes it as a public status page"
+    },
+    {
+      "unique-id": "orders-db",
+      "node-type": "database",
+      "name": "Orders database",
+      "description": "Holds every order"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "a5",
+      "description": "The internet reaches the WAF",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet"
+          },
+          "destination": {
+            "node": "waf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a9",
+      "description": "The WAF passes clean requests to the firewall",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "waf"
+          },
+          "destination": {
+            "node": "firewall"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a6",
+      "description": "The firewall lets approved traffic reach the application",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "firewall"
+          },
+          "destination": {
+            "node": "app"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a7",
+      "description": "The application stores orders",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "app"
+          },
+          "destination": {
+            "node": "orders-db"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a8",
+      "description": "The status page is published",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "firewall"
+          },
+          "destination": {
+            "node": "reports"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "a10",
+      "description": "The report reads the orders",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "reports"
+          },
+          "destination": {
+            "node": "orders-db"
+          }
+        }
+      }
+    }
+  ],
+  "flows": [
+    {
+      "unique-id": "user-to-app",
+      "name": "A customer reaches the app",
+      "description": "The documented customer journey",
+      "transitions": [
+        {
+          "relationship-unique-id": "a5",
+          "sequence-number": 1,
+          "description": "Request reaches the WAF"
+        },
+        {
+          "relationship-unique-id": "a9",
+          "sequence-number": 2,
+          "description": "WAF hands over to the firewall"
+        },
+        {
+          "relationship-unique-id": "a6",
+          "sequence-number": 3,
+          "description": "Firewall passes it to the application"
+        },
+        {
+          "relationship-unique-id": "a7",
+          "sequence-number": 4,
+          "description": "The application stores the order"
+        }
+      ]
+    }
+  ]
+}

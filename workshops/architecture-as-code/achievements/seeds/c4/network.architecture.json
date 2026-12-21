@@ -1,0 +1,136 @@
+{
+  "$schema": "https://calm.finos.org/release/1.2/meta/calm.json",
+  "$id": "https://example.invalid/challenge-c4.network.json",
+  "title": "Shop network",
+  "description": "The network paths of a small shop, from the internet to the customer database",
+  "nodes": [
+    {
+      "unique-id": "internet",
+      "node-type": "actor",
+      "name": "The internet",
+      "description": "Anyone on the public internet"
+    },
+    {
+      "unique-id": "waf",
+      "node-type": "net:waf",
+      "name": "Web application firewall",
+      "description": "Inspects every web request"
+    },
+    {
+      "unique-id": "firewall",
+      "node-type": "net:firewall",
+      "name": "Network firewall",
+      "description": "Filters traffic into the application network"
+    },
+    {
+      "unique-id": "shop",
+      "node-type": "service",
+      "name": "Shop application",
+      "description": "Takes orders"
+    },
+    {
+      "unique-id": "{leak}",
+      "node-type": "service",
+      "name": "The {leak} service",
+      "description": "A side service somebody added later"
+    },
+    {
+      "unique-id": "customers-db",
+      "node-type": "database",
+      "name": "Customer database",
+      "description": "Holds every customer record"
+    }
+  ],
+  "relationships": [
+    {
+      "unique-id": "r-internet-waf",
+      "description": "The internet reaches the WAF",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet"
+          },
+          "destination": {
+            "node": "waf"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-waf-firewall",
+      "description": "The WAF passes clean requests on",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "waf"
+          },
+          "destination": {
+            "node": "firewall"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-firewall-shop",
+      "description": "The firewall admits approved traffic",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "firewall"
+          },
+          "destination": {
+            "node": "shop"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-shop-customers-db",
+      "description": "The shop reads customers",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "shop"
+          },
+          "destination": {
+            "node": "customers-db"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-internet-{leak}",
+      "description": "Published for outside use",
+      "protocol": "HTTPS",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "internet"
+          },
+          "destination": {
+            "node": "{leak}"
+          }
+        }
+      }
+    },
+    {
+      "unique-id": "r-{leak}-customers-db",
+      "description": "The {leak} service reads customers",
+      "protocol": "JDBC",
+      "relationship-type": {
+        "connects": {
+          "source": {
+            "node": "{leak}"
+          },
+          "destination": {
+            "node": "customers-db"
+          }
+        }
+      }
+    }
+  ]
+}

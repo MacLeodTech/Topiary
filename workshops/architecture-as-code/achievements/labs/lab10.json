@@ -1,0 +1,41 @@
+{
+  "milestones": [
+    {
+      "id": "ac10-rule",
+      "title": "Rule Written",
+      "joke": "Every path must cross the firewall.",
+      "core": true,
+      "when": "shell: `tools/paths.py` is run with a `--must-pass` option (exit 0 or 1)",
+      "match": {
+        "source": "shell",
+        "exit": "any",
+        "regex": "paths\\.py.*--must-pass"
+      }
+    },
+    {
+      "id": "ac10-bypass",
+      "title": "Bypass Found",
+      "joke": "One path skipped the inspection.",
+      "core": true,
+      "when": "shell: `paths.py` reports a violation (exit 1)",
+      "match": {
+        "source": "shell",
+        "exit": 1,
+        "regex": "paths\\.py.*--must-pass"
+      }
+    },
+    {
+      "id": "ac10-fixed",
+      "title": "Every Path Inspected",
+      "joke": "No way in that skips the WAF and the firewall.",
+      "core": true,
+      "when": "shell: `paths.py` passes after a violation (exit 0)",
+      "match": {
+        "source": "shell",
+        "exit": 0,
+        "regex": "paths\\.py.*--must-pass",
+        "requires": "ac10-bypass"
+      }
+    }
+  ]
+}

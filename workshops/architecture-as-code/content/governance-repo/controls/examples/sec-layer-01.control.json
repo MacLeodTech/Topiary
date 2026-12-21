@@ -1,0 +1,20 @@
+{
+  "requirement-url": "https://controls.example.invalid/security/sec-layer-01.requirement.json",
+  "config": {
+    "control-id": "SEC-LAYER-01",
+    "name": "Layer boundary",
+    "description": "UI code never touches the database layer",
+    "from-layer": "ui",
+    "must-not-depend-on": "db",
+    "enforcement": [
+      {
+        "check": "forbid-pattern",
+        "paths": [
+          "src/ui/**/*.py"
+        ],
+        "regex": "^\\s*(from|import)\\s+(src\\.)?db\\b",
+        "message": "UI must not import the db layer"
+      }
+    ]
+  }
+}
