@@ -502,6 +502,14 @@ class PersistTests(unittest.TestCase):
 
 
 class LastCommandTests(unittest.TestCase):
+    def test_long_hostile_lines_stay_fast(self):
+        import time
+        for junk in ("-" * 50000, "a@" + "-@-:" * 12000, "x" * 100000 + "$"):
+            t0 = time.time()
+            support.last_command(junk + "\nuser@host:~$ git status")
+            self.assertLess(time.time() - t0, 0.5)
+        self.assertEqual(support.last_command("-" * 50000 + "\nuser@host:~$ git status"), "git status")
+
     def test_finds_the_command_above_the_sensei_line(self):
         screen = ("testuser1@84546087fd0b:~/lab/sample-training-repo$ git push -u origin main\n"
                   "remote: ok\n"

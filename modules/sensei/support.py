@@ -296,7 +296,7 @@ class Patterns:
         return {k: best.get(k, "") for k in ("id", "title", "explain", "fix", "where", "section")}
 
 
-PROMPT = re.compile(r"[\w.-]+@[\w.-]+:[^\n$#%]*[$#%]\s+(\S.*)$")
+PROMPT = re.compile(r"[\w.-]{1,64}@[\w.-]{1,128}:[^\n$#%]{0,300}[$#%]\s+(\S.*)$")
 PROMPT_PLAIN = re.compile(r"^\s*[$%]\s+(\S.*)$")
 
 
@@ -305,7 +305,8 @@ def last_command(text):
 
     Looks upward from the bottom for a prompt line (`user@host:dir$ git push`, or a bare `$ git push`) and
     returns what follows it. Sensei's own commands are skipped, as is a prompt with nothing typed after it."""
-    for line in reversed(str(text or "").splitlines()):
+    for line in reversed(str(text or "").splitlines()[-200:]):
+        line = line[:1000]      # a screen line is never longer; this bounds the work on pasted junk
         m = PROMPT.search(line) or PROMPT_PLAIN.match(line)
         if not m:
             continue
