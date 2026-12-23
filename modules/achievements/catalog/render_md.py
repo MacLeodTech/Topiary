@@ -37,7 +37,7 @@ def _id_cell(m):
 
 def _core_cell(m):
     if m["core"]:
-        return "yes"
+        return "yes, required" if m.get("required") else "yes"
     return f"no ({m['note']})" if m.get("note") else "no"
 
 

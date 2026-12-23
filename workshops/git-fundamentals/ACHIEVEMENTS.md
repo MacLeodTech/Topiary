@@ -23,8 +23,8 @@ module, not in a workshop.
 
 ## Completion
 
-**Labs 1 to 6 are mandatory** (decided); Labs 7 and 8 are optional, so their milestones are bonuses. `core` is every milestone of Labs 1 to 6 (27 of them), so the certificate and the "Workshop complete"
-banner come at 80% of them, and the student's home page shows a running completion percentage. Challenges, the capstone
+**Labs 1 to 6 are mandatory** (decided); Labs 7 and 8 are optional, so their milestones are bonuses. `core` is every milestone of Labs 1 to 6 plus taking the post-quiz (`dojo quiz post`) at the end (28 in all). The certificate and the "Workshop complete"
+banner come at 80% of them (23) **and** the post-quiz, which is marked `required` so a class cannot skip the one measure of what it learned; the score does not matter, only that it was taken, and the student's home page shows a running completion percentage. Challenges, the capstone
 and the funny unlocks are optional bonuses and never count toward completion. `l1-merged` counts too: the Sensei bot
 merges the roster PR. Lab 1 step 9 has the student commit on `main` on purpose before moving it off again, so the
 whole class earns the `f-main` funny unlock there (worth nothing); `l1-rescue` is the milestone for putting `main`
@@ -144,6 +144,12 @@ structured `verify` assertion mentions `{user}`.
 | l8-sparse | Only What I Need | "Checked out one folder of many." | 10 | no | shell: `git sparse-checkout` (exit 0) |
 | l8-clean | Sweep Up | "Dry run first. Good habit." | 10 | no | shell: `git clean` (exit 0) |
 
+## Lab 9: the wrap-up: the post-quiz
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l9-quiz | Show What You Learned | "Same ten questions, a different you." | 10 | yes, required | shell: `dojo quiz post` (exit 0) |
+
 ## Funny unlocks (0 points, any time; shown in the student's Moments table)
 
 | ID | Title | Joke | Pts | When |
@@ -213,4 +219,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-27 core milestones (270 points) of 53 milestones (530) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1030 points.
+28 core milestones (280 points) of 54 milestones (540) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1040 points.

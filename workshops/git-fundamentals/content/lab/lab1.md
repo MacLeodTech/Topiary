@@ -14,7 +14,7 @@
 
 > **Short on time?** Steps 1 to 8 are the whole everyday workflow, so do those, then step 9 if you can. Leave *Inside a commit*, *Your own machine* and the bonus for later: none of them is needed for Lab 2.
 
-> **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed.
+> **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed. Your score on it never counts, but taking it does: it is one of the steps the certificate needs.
 
 ---
 

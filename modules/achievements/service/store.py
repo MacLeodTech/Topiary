@@ -293,7 +293,8 @@ class Store:
                 "name": self.names.name_for(user), "user": user, "workshop": self.catalog["title"],
                 "score": L.score(user), "rank": rank, "of": len(board),
                 "completion": {"done": done, "total": total, "percent": pct, "complete": complete,
-                               "needed": -(-total * self.config.completion_percent // 100)},
+                               "needed": -(-total * self.config.completion_percent // 100),
+                               "required_missing": L.required_missing(user)},
                 "recent": [{"id": r["id"], "title": r["title"], "kind": r["kind"], "points": r["points"],
                             "joke": L._find(r["id"]).get("joke", ""),
                             "when": L._find(r["id"]).get("when", ""), "at": r["at"]} for r in L.recent(user)],
@@ -347,7 +348,8 @@ class Store:
             capstone = any(x["kind"] == "capstone" for x in unlocks)
             return {"workshop": self.catalog["title"], "board_name": self.names.name_for(user), "user": user,
                     "score": L.score(user), "rank": row["rank"], "of": len(L.users),
-                    "completion": {"done": done, "total": total, "percent": pct, "complete": complete},
+                    "completion": {"done": done, "total": total, "percent": pct, "complete": complete,
+                                   "required_missing": L.required_missing(user)},
                     "tier": ("capstone" if capstone else "complete") if complete else None,
                     "signature": self.signature, "class_date": self.class_date,
                     "unlocks": unlocks, "moments": L.moments(user), "cheats": cheats}

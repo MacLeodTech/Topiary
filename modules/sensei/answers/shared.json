@@ -214,7 +214,7 @@
    "match": [
     "\\b(points?|score|achievements?|badges?|milestones?|certificates?|leaderboard|scoreboard)\\b"
    ],
-   "markdown": "## Points and achievements\n\nEach lab has milestones that unlock when you do the thing (a first commit, a resolved conflict, a solved challenge). The scoreboard is anonymous by default. The certificate needs about 80% of the core milestones: the optional labs don't count against you. `dojo sensei check` lists which milestones are left in your current lab.",
+   "markdown": "## Points and achievements\n\nEach lab has milestones that unlock when you do the thing (a first commit, a resolved conflict, a solved challenge). The scoreboard is anonymous by default. The certificate needs about 80% of the core milestones (the optional labs don't count against you) and, in workshops with a quiz, taking `dojo quiz post` at the end. `dojo sensei check` lists which milestones are left in your current lab.",
    "where": "",
    "section": "",
    "examples": [
@@ -230,7 +230,7 @@
     "\\bpre.?test\\b",
     "\\bpost.?test\\b"
    ],
-   "markdown": "## The quiz\n\n`dojo quiz pre` runs once at the start (ungraded, nobody is ranked) and `dojo quiz post` once at the end. Each can be taken once. `dojo quiz status` shows where you are. Wrong answers are explained after the second one.",
+   "markdown": "## The quiz\n\n`dojo quiz pre` runs once at the start (ungraded, nobody is ranked) and `dojo quiz post` once at the end. Each can be taken once. `dojo quiz status` shows where you are. Wrong answers are explained after the second one. Your score is never graded, but in workshops that use the certificate, taking the second one is a required step.",
    "where": "",
    "section": "",
    "examples": [

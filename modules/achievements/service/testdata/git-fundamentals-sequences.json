@@ -2063,5 +2063,45 @@
     "f-leak"
    ]
   }
+ ],
+ "lab9": [
+  {
+   "shell": {
+    "cmd": "dojo quiz post",
+    "exit": 1,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "dojo quiz pre",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": []
+  },
+  {
+   "shell": {
+    "cmd": "dojo quiz post",
+    "exit": 0,
+    "branch": "main",
+    "branch_before": "main",
+    "in_repo": true,
+    "merging": false,
+    "merging_after": false
+   },
+   "expect": [
+    "l9-quiz"
+   ]
+  }
  ]
 }

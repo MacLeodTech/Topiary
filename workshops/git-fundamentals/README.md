@@ -3,7 +3,7 @@
 A two-session lunch-and-learn: version control fundamentals + eight hands-on labs, for engineering and IT operations staff with mixed git experience.
 Session 1 is a talk and Labs 1 to 2 (about 80 minutes); session 2 is a recap and Labs 3 to 6 (about 90), with Labs 7 and 8 optional. Times are estimates until a dry run.
 
-Every lab asks students to predict, decide or modify before it shows the answer. Around the labs: **Sensei** (the class helper: `dojo sensei ask`, `explain`, `why`, `hint`, `hand`), **achievements** (27 core milestones, a leaderboard, and a certificate at 80%), a pre/post **quiz**, and a feedback form. The facilitator's guide is [`FACILITATOR.md`](FACILITATOR.md).
+Every lab asks students to predict, decide or modify before it shows the answer. Around the labs: **Sensei** (the class helper: `dojo sensei ask`, `explain`, `why`, `hint`, `hand`), **achievements** (28 core milestones, a leaderboard, and a certificate at 80% that also requires taking the post-quiz), a pre/post **quiz**, and a feedback form. The facilitator's guide is [`FACILITATOR.md`](FACILITATOR.md).
 
 ## Two delivery modes
 

@@ -149,11 +149,11 @@ Run each from a fresh clone state and from after a previous lab. Evidence: bot.
 
 ## 3. Achievements (the score, the toasts, the certificate)
 
-Evidence: bot (27 of 27 for the expert bot); the screens are **never seen**. This is the section most worth doing slowly, because bots run the milestone commands by script and a person types them differently.
+Evidence: bot (28 of 28 for the expert bot); the screens are **never seen**. This is the section most worth doing slowly, because bots run the milestone commands by script and a person types them differently.
 
 ### 3.1 Milestones fire when a person does the step naturally
 
-Do each lab's steps by hand and watch the widget or toast. 27 core milestones count toward the certificate; the rest are bonus.
+Do each lab's steps by hand and watch the widget or toast. 28 core milestones count toward the certificate (Labs 1 to 6 and the post-quiz); the rest are bonus.
 
 | Lab | Core milestones (title: what triggers it) | Bonus | Seen? |
 |---|---|---|---|
@@ -163,6 +163,7 @@ Do each lab's steps by hand and watch the widget or toast. 27 core milestones co
 | 4 (4) | Historian: `log` with a filter flag · Crime Scene Investigator: `show` · The Blame Game: `blame` · Spot the Difference: `diff a..b` or `log a..b` | Pickaxe (`-S`/`-G`), Flag Planter (`tag`), Time Tourist (detached HEAD), Binary Detective (`bisect`) | [ ] |
 | 5 (4) | Conflict Zone: a merge exits non-zero with a conflict · The Peacemaker: `commit` completes the merge · Time Traveller: `revert` · Nuclear Option: `reset --hard` on a branch other than `main` | Memory Lane (`reflog`) | [ ] |
 | 6 (4) | Join Forces: merge succeeds on a non-`main` branch · Replay: `rebase <branch>` · Cherry Picker: `cherry-pick` · Reconciled: `pull --rebase` or `--no-rebase` | Rebase Rescue (`rebase --continue`) | [ ] |
+| Wrap-up (1, required) | Show What You Learned: `dojo quiz post` completes (exit 0). A failed or repeated attempt, and `dojo quiz pre`, do not count. The certificate needs this one whatever the percentage | none | [ ] |
 | 7 (0) | none are core | Spring Cleaning, Fixer Upper, Auto Pilot, Rewind, On a Lease, Stale Info | [ ] |
 | 8 (0) | none are core | Shortcut, Second Desk, Repo in a Repo, Fill It In, Gatekeeper, Travelling Light, Only What I Need, Sweep Up | [ ] |
 
@@ -191,7 +192,7 @@ Things to confirm while you do it:
 
 - [ ] **Leaderboard card** (`/achievements/`): your row, score and rank are right; other students' pseudonymous names show, not their usernames.
 - [ ] The class board refreshes by itself.
-- [ ] **Certificate** (`/achievements/certificate`): not available below 80% (22 of 27); available at or above it. Test both sides if you can: stop at 21 milestones, check; earn the 22nd, check. The certificate shows the student's name correctly and prints cleanly.
+- [ ] **Certificate** (`/achievements/certificate`): not available below 80% (23 of 28), and **not available without the post-quiz even at 100% of the rest**. Test both: earn 27 milestones but skip `dojo quiz post` and check the page says "You must also earn: Show What You Learned" (the widget on the landing page says the same); take the quiz and check the certificate unlocks. The certificate shows the student's name correctly and prints cleanly.
 - [ ] The wall page (`/achievements/wall`, a room-wide "wall of shame" of funny moments) loads for a signed-in student and shows only what a student should see about others.
 - [ ] No page shows another student's real username or terminal output.
 

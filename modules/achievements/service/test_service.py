@@ -279,14 +279,33 @@ class Reading(unittest.TestCase):
 
     def test_completion_uses_core_only_and_ignores_funny(self):
         L = fresh()
-        core = [m["id"] for m in cat.core_milestones(CATALOG)]
-        need = -(-len(core) * 80 // 100)
-        for i in core[: need - 1]:
+        core = [m["id"] for m in cat.core_milestones(CATALOG) if not m.get("required")]
+        total = len(core) + len(cat.required_missing(CATALOG, set()))
+        need = -(-total * 80 // 100)
+        L.unlock("a", "l9-quiz", 1)      # the required post-quiz, so only the percentage is under test
+        for i in core[: need - 2]:
             L.unlock("a", i, 1)
         L.unlock("a", "f-wrongdir", 2)
         self.assertFalse(L.completion("a")[3])
-        L.unlock("a", core[need - 1], 3)
+        L.unlock("a", core[need - 2], 3)
         self.assertTrue(L.completion("a")[3])
+
+    def test_the_post_quiz_is_required_whatever_the_percentage(self):
+        """git-fundamentals marks `dojo quiz post` required: every other core milestone is not enough without it."""
+        L = fresh()
+        core = [m["id"] for m in cat.core_milestones(CATALOG)]
+        req = [m["id"] for m in cat.core_milestones(CATALOG) if m.get("required")]
+        self.assertEqual(req, ["l9-quiz"])
+        for i in core:
+            if i not in req:
+                L.unlock("a", i, 1)
+        done, total, pct, complete = L.completion("a")
+        self.assertEqual((done, total, complete), (total - 1, total, False))
+        self.assertGreaterEqual(pct, 80)
+        self.assertEqual(L.required_missing("a"), ["Show What You Learned"])
+        L.unlock("a", "l9-quiz", 2)
+        self.assertTrue(L.completion("a")[3])
+        self.assertEqual(L.required_missing("a"), [])
 
     def test_award_and_reset(self):
         L = fresh()

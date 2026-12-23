@@ -506,7 +506,7 @@ git status
 
 ## Exit
 
-Run `dojo quiz post`: the same ten questions as at the start. It shows each answer, why, and how your score changed.
+Run `dojo quiz post`: the same ten questions as at the start. It shows each answer, why, and how your score changed. Taking it is the last step the certificate needs (your score does not matter); `dojo sensei check` lists it as *Show What You Learned*.
 
 Write three lines, in the chat or on paper:
 

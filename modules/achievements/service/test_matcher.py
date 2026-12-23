@@ -214,7 +214,7 @@ class RecordedSequences(unittest.TestCase):
 
     def test_labs_in_order_unlock_every_milestone(self):
         ledger = None
-        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8"):
+        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8", "lab9"):
             with self.subTest(lab=lab):
                 ledger = self.replay(SEQUENCES[lab], ledger)
         all_milestones = {m["id"] for m in catalog.milestones(load())}

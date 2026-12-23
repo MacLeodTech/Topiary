@@ -24,7 +24,7 @@ workshops/<name>/achievements/
 modules/achievements/catalog/shared.json   cheating tiers and cross-workshop unlocks
 ```
 
-- **Item** (a milestone or a funny unlock): `id`, `title`, `joke`, `when` (text for humans), `core` (milestones only),
+- **Item** (a milestone or a funny unlock): `id`, `title`, `joke`, `when` (text for humans), `core` (milestones only), optional `required` (a core milestone the certificate needs whatever the percentage, e.g. a post-quiz; `completion` is the percentage **and** every required milestone),
   optional `points` (else the kind's default: milestone 10, funny 0, challenge 100, capstone 300), optional `note`,
   `retired`, `enabled`, and `match`, the structured trigger (`{"source": "shell", "cmd": "git commit", "exit": 0}`).
   An empty `match` produces a warning (the item is listed but never fires), or an error in a workshop whose

@@ -87,8 +87,10 @@ health) is one chip per service: green **Ready**, yellow **Starting**, red **Dow
 - **Lab 4 is a case.** Each student has a `CASE.md` ticket (INC-204) in the practice repo and writes answers to
   `~/lab/case-notes.txt`. Alice's commit count differs with or without merges (6 vs 8); both are right if they say which.
 - **Achievements** (`ACHIEVEMENTS_ENABLED`, on by default): toasts on every surface, a class leaderboard on the
-  landing page and an `/admin` tab. The certificate comes at 80% of the 27 core milestones (Labs 1 to 6). It
-  measures commands run, not understanding: for that, read the **Quiz** tab (pre/post) and the Decide and Exit answers.
+  landing page and an `/admin` tab. The certificate comes at 80% of the 28 core milestones (23: Labs 1 to 6 plus taking the post-quiz) and
+  **requires** the post-quiz (`dojo quiz post`, *Show What You Learned*): the score does not matter, taking it does,
+  so the class cannot skip the one measure of what it learned. Milestones measure commands run, not understanding:
+  for that, read the **Quiz** tab (pre/post) and the Decide and Exit answers.
 - **Short on time?** Every lab has a *Short on time?* box under its fast lane: the steps to keep, still earning every
   core milestone. Tell a student who is falling behind to follow it, not to rush the predictions.
 
@@ -136,7 +138,7 @@ file a student has already edited is never overwritten.
 
 - **Quiz results** (the **Quiz** tab, before `./dojo stop`): average before and after, % right per question (the low
   ones are what to reteach) and a CSV export. Students take `dojo quiz pre` at the top of Lab 1 and `dojo quiz post` at
-  the end of Lab 6. Ungraded; use it to judge the labs, not the students. A student can retake if you click **Let them retake**.
+  the end of Lab 6. Taking the post-quiz is required for the certificate, but the score is not graded: use it to judge the labs, not the students. A student can retake if you click **Let them retake** (the milestone stays earned).
 - `./dojo stop` wipes everything: every container and volume, all accounts and repos. Nothing is kept.
 - If you learned something (a lab step that confused people, a timing that was wrong, a failure not in the
   table above), note it in `ROADMAP.md` (Manual checks) and fix the lab.
