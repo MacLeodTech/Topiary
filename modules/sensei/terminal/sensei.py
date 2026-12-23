@@ -201,7 +201,7 @@ def ask(argv):
         if doc["found"]:
             print("\n  More in the labs:")
             for f in doc["found"]:
-                print("    %s  >  %s" % (f["file"], f["heading"]))
+                print("    %s  >  %s%s" % (f["file"], f["heading"], "   (your lab)" if f.get("current") else ""))
         return 0
     if not doc["found"]:
         say(doc["message"])
@@ -212,7 +212,7 @@ def ask(argv):
         return 1
     say("here is where the labs cover that:")
     for f in doc["found"]:
-        print("\n  %s  >  %s" % (f["file"], f["heading"]))
+        print("\n  %s  >  %s%s" % (f["file"], f["heading"], "   (your lab)" if f.get("current") else ""))
         if f.get("markdown") and render(f["markdown"]):
             continue
         print("    " + clip(f["snippet"]))
@@ -263,16 +263,23 @@ def topics():
 
 def explain(argv):
     line = " ".join(argv).strip()
-    if not line:
-        print('usage: dojo sensei explain git rebase -i HEAD~3')
-        return 2
-    code, doc = call("/api/student/explain", {"cmd": line})
+    text = ""
+    if not line:  # no command given: explain the last one typed in this terminal
+        text = screen()
+        if not text:
+            print('usage: dojo sensei explain git rebase -i HEAD~3   (or no command, inside the terminal tab, for your last one)')
+            return 2
+    code, doc = call("/api/student/explain", {"cmd": line, "text": text})
     if code != 200:
         return fail(doc)
     m = doc.get("match")
     if not m:
+        if text and doc.get("cmd"):
+            say("your last command was: %s" % doc["cmd"])
         say(doc["message"])
         return 1
+    if text:
+        say("your last command was: %s" % doc.get("cmd", ""))
     say(m["cmd"])
     print("  " + clip(m["explain"], 600))
     for p in m.get("parts", []):

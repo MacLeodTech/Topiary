@@ -501,6 +501,98 @@ class PersistTests(unittest.TestCase):
             self.assertEqual(support.HintDesk(path=p).summary(), [])
 
 
+class LastCommandTests(unittest.TestCase):
+    def test_finds_the_command_above_the_sensei_line(self):
+        screen = ("testuser1@84546087fd0b:~/lab/sample-training-repo$ git push -u origin main\n"
+                  "remote: ok\n"
+                  "testuser1@84546087fd0b:~/lab/sample-training-repo$ git status\n"
+                  "On branch main\n"
+                  "testuser1@84546087fd0b:~/lab/sample-training-repo$ dojo sensei explain\n")
+        self.assertEqual(support.last_command(screen), "git status")
+
+    def test_plain_prompt_and_nothing_typed(self):
+        self.assertEqual(support.last_command("$ git log --oneline\noutput\n$ "), "git log --oneline")
+        self.assertEqual(support.last_command("user@h:~$ \nuser@h:~$ dojo sensei why\n"), "")
+        self.assertEqual(support.last_command(""), "")
+
+    def test_server_explains_the_last_command_from_the_screen(self):
+        import server
+        server.commands = support.Commands([{"cmd": "git status", "explain": "Shows the state."}])
+        server.missed = support.Missed()
+        r = server.explain("", "amy", "u@h:~/lab$ git status\nOn branch main\nu@h:~/lab$ dojo sensei explain\n")
+        self.assertEqual(r["cmd"], "git status")
+        self.assertEqual(r["match"]["explain"], "Shows the state.")
+        r = server.explain("cd ~/lab && git status", "amy")
+        self.assertEqual(r["match"]["explain"], "Shows the state.")
+        r = server.explain("", "amy", "just some output\nand more\n")
+        self.assertIsNone(r["match"])
+        self.assertIn("couldn't find a command", r["message"])
+
+
+class LabAwareTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        for name, body in (("lab2.md", "# Lab 2\n\n## Undo an edit\n\nUse restore to undo an edit you have not committed yet.\n"),
+                           ("lab5.md", "# Lab 5\n\n## Undo an edit\n\nUse revert to undo an edit that was already committed and pushed to the server.\n")):
+            with open(os.path.join(self.tmp, name), "w") as f:
+                f.write(body)
+        self.index = support.LabIndex(self.tmp)
+
+    def test_the_current_lab_is_listed_first_and_flagged(self):
+        first = self.index.search("undo an edit", prefer="lab5")[0]
+        self.assertEqual((first["file"], first["current"]), ("lab5.md", True))
+        first = self.index.search("undo an edit", prefer="lab2")[0]
+        self.assertEqual((first["file"], first["current"]), ("lab2.md", True))
+        self.assertFalse(any(f["current"] for f in self.index.search("undo an edit")))
+
+    def test_the_other_lab_is_still_found(self):
+        files = {f["file"] for f in self.index.search("undo an edit", prefer="lab2")}
+        self.assertEqual(files, {"lab2.md", "lab5.md"})
+
+    def test_a_tie_between_answers_goes_to_the_current_lab(self):
+        a = support.Answers([{"id": "x", "markdown": "x", "match": ["undo"], "where": "lab2.md"},
+                             {"id": "y", "markdown": "y", "match": ["undo"], "where": "lab5.md"}])
+        self.assertEqual(a.find("undo")["id"], "x")
+        self.assertEqual(a.find("undo", "lab5")["id"], "y")
+        self.assertEqual(a.find("undo", "lab9")["id"], "x")
+        self.assertIsNone(a.find("nothing here", "lab5"))
+
+
+class StubTests(unittest.TestCase):
+    def test_drafts_for_each_kind_ranked_by_reach(self):
+        m = support.Missed()
+        m.record("ask", "how do I squash three commits", "amy", "lab7")
+        m.record("ask", "how do I squash three commits", "bo", "lab7")
+        m.record("why", "fatal: weird thing 42", "amy", "lab3")
+        m.record("explain", "git frobnicate --all ~/x", "bo", "lab6")
+        s = m.stubs()
+        a = s["answers"][0]
+        self.assertEqual((a["markdown"], a["where"], a["_students"], a["examples"]), ("", "lab7.md", 2, ["how do I squash three commits"]))
+        self.assertRegex("how do I squash three commits", a["match"][0])
+        p = s["patterns"][0]
+        self.assertRegex("fatal: weird thing 42", p["regex"])
+        self.assertEqual(p["explain"], "")
+        c = s["commands"][0]
+        self.assertEqual((c["cmd"], c["explain"]), ("git frobnicate", ""))
+
+    def test_a_draft_is_ignored_until_it_is_written(self):
+        m = support.Missed()
+        m.record("ask", "what is the weather", "amy")
+        m.record("explain", "git frobnicate", "amy")
+        s = m.stubs()
+        self.assertIsNone(support.Answers(s["answers"]).find("what is the weather"))
+        self.assertEqual(support.Commands(s["commands"]).items, [])
+        s["answers"][0]["markdown"] = "It is sunny."
+        self.assertEqual(support.Answers(s["answers"]).find("what is the weather")["id"], s["answers"][0]["id"])
+
+    def test_ids_do_not_collide(self):
+        m = support.Missed()
+        m.record("ask", "undo it!", "a")
+        m.record("ask", "undo it?", "b")
+        ids = [x["id"] for x in m.stubs()["answers"]]
+        self.assertEqual(len(ids), len(set(ids)))
+
+
 class MissedTests(unittest.TestCase):
     def test_counts_students_and_orders_by_reach(self):
         m = support.Missed()

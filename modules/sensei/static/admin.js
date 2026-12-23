@@ -127,6 +127,18 @@
       box.appendChild(row);
     });
   }
+  function loadStubs() {
+    var box = $('stubs');
+    fetch('api/missed/stubs', { credentials: 'same-origin', cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) { return; }
+        box.hidden = false;
+        box.value = JSON.stringify(d, null, 1);   // value, not markup: the students' words stay text
+        box.focus(); box.select();
+      }).catch(function () {});
+  }
+  $('stubbtn').addEventListener('click', loadStubs);
   function loadRadar() {
     fetch('api/radar', { credentials: 'same-origin', cache: 'no-store' })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d) { drawRadar(d); } }).catch(function () {});

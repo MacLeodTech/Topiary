@@ -14,6 +14,7 @@ Identity headers count only with X-Gateway-Token (the route is facilitator-gated
 import http.server
 import json
 import os
+import re
 import signal
 import sys
 import threading
@@ -60,14 +61,18 @@ def log(msg):
 
 
 def ask(q, user=""):
-    """`dojo sensei ask`: the lab sections that best answer q. Nothing found is an honest "no", not a guess."""
-    ready = answers.find(q) if answers else None
-    found = index.search(q) if index else []
+    """`dojo sensei ask`: the lab sections that best answer q. Nothing found is an honest "no", not a guess.
+
+    The student's current lab (from their progress) breaks ties and lifts its own sections, so the same words
+    point at the lab in front of them first."""
+    lab = lab_of(user)
+    ready = answers.find(q, lab) if answers else None
+    found = index.search(q, prefer=lab) if index else []
     if ready:  # a ready-made answer leads; the labs follow as pointers
-        return {"answer": ready, "found": found, "message": ""}
+        return {"answer": ready, "lab": lab, "found": found, "message": ""}
     if not found:
-        missed.record("ask", q, user, lab_of(user))
-    return {"found": found, "suggest": [] if found else support.suggest(q, answers),
+        missed.record("ask", q, user, lab)
+    return {"lab": lab, "found": found, "suggest": [] if found else support.suggest(q, answers),
             "message": "" if found else
             "I couldn't find that in this workshop's labs. Try other words, `dojo sensei topics` to see what I know, or `dojo sensei hand \"...\"` to ask the facilitator."}
 
@@ -82,12 +87,24 @@ def why(text, user=""):
             "I don't recognise an error in that output. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
 
-def explain(line, user=""):
-    """`dojo sensei explain <command>`: what a known command (and its flags) does, from the workshop's table."""
+def explain(line, user="", screen=""):
+    """`dojo sensei explain <command>`: what a known command (and its flags) does, from the workshop's table.
+
+    With no command, `screen` (the student's last terminal lines) is searched for the last command they ran."""
+    if not line.strip() and screen.strip():
+        line = support.last_command(screen)
+        if not line:
+            return {"match": None, "cmd": "", "message":
+                    "I couldn't find a command above that in your terminal. Type `dojo sensei explain git status` with the command."}
     m = commands.explain(line) if (commands and line.strip()) else None
+    if not m and commands and re.search(r"&&|\|\||;|\|", line):
+        for part in reversed(re.split(r"&&|\|\||;|\|", line)):  # `cd x && git status`: explain the part it knows
+            m = commands.explain(part.strip()) if part.strip() else None
+            if m:
+                break
     if not m and line.strip():
         missed.record("explain", line, user, lab_of(user))
-    return {"match": m, "message": "" if m else
+    return {"match": m, "cmd": line, "message": "" if m else
             "I don't have that command in my table. `dojo sensei ask \"...\"` searches the labs, and `dojo sensei hand \"...\"` asks the facilitator."}
 
 
@@ -154,7 +171,7 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if action == "why":
             return self._json(200, why(str(body.get("text", ""))[-6000:], user))
         if action == "explain":
-            return self._json(200, explain(str(body.get("cmd", ""))[:300], user))
+            return self._json(200, explain(str(body.get("cmd", ""))[:300], user, str(body.get("text", ""))[-6000:]))
         if action == "topics":
             return self._json(200, support.topics(answers, patterns, commands))
         if action == "hand":
@@ -209,6 +226,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             return self._json(200, {"requests": desk.snapshot(), "open": desk.open_count()})
         if self.path == "/api/missed":
             return self._json(200, {"missed": missed.top(), "hints": hintdesk.summary() if hintdesk else []})
+        if self.path == "/api/missed/stubs":
+            return self._json(200, missed.stubs())
         if self.path == "/api/radar":
             students = achievements.activity() if achievements else None
             helping = {r["user"] for r in desk.snapshot() if r["status"] == "open"}

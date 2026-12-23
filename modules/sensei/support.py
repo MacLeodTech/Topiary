@@ -72,6 +72,11 @@ def _block(level, heading, text, lines=120, chars=6000):
 
 
 # -- search the labs ---------------------------------------------------------------------------
+def _lab_file(name):
+    """`lab3.md` -> `lab3`: the id the achievements progress uses for a lab."""
+    return str(name or "").rsplit(".", 1)[0]
+
+
 class LabIndex:
     def __init__(self, lab_dir):
         self.sections = []
@@ -124,8 +129,11 @@ class LabIndex:
                                   "head_tf": {t: 1 for t in tokens(heading)}, "len": max(1, sum(tf.values())),
                                   "level": level, "full": "\n\n".join(full)})
 
-    def search(self, query, limit=3):
-        """Best sections for `query`: [{file, lab, heading, snippet, score}], [] when nothing fits well."""
+    def search(self, query, limit=3, prefer=""):
+        """Best sections for `query`: [{file, lab, heading, snippet, score, current}], [] when nothing fits well.
+
+        `prefer` is the lab id the student is on ("lab3"): its sections score a little higher, so the same words
+        point at the lab in front of them first. It never hides another lab's section."""
         q = tokens(query)
         if not q or not self.sections:
             return []
@@ -141,13 +149,16 @@ class LabIndex:
                 idf = math.log(1 + n / (1 + self.df.get(t, 0)))
                 score += idf * ((1 + math.log(1 + tf)) / (1 + s["len"] / 400.0) + 2.5 * ht)
             if hit:
+                if prefer and _lab_file(s["file"]) == prefer:
+                    score *= 1.35
                 scored.append((hit / len(set(q)), score, s))
         scored = [x for x in scored if x[0] >= 0.5]  # at least half the words of the question
         scored.sort(key=lambda x: (-x[0], -x[1]))
         # the best match gets the most room; the others are shorter so the answer stays on one screen or two
         return [{"file": s["file"], "lab": s["lab"], "heading": s["heading"], "snippet": _clip(s["text"]),
                  "markdown": _block(s["level"], s["heading"], s["full"], *((120, 6000) if rank == 0 else (40, 2000))),
-                 "score": round(sc, 2)} for rank, (_, sc, s) in enumerate(scored[:limit])]
+                 "score": round(sc, 2), "current": bool(prefer) and _lab_file(s["file"]) == prefer}
+                for rank, (_, sc, s) in enumerate(scored[:limit])]
 
 
 # -- ready-made answers ------------------------------------------------------------------------
@@ -181,13 +192,16 @@ class Answers:
                 pass
         return cls(entries)
 
-    def find(self, question):
-        """The entry whose patterns hit the question most (the most patterns, then the earliest), or None."""
-        best, score = None, 0
+    def find(self, question, prefer=""):
+        """The entry whose patterns hit the question most (the most patterns, then the earliest), or None.
+
+        On a tie the entry that points at `prefer` (the student's current lab, "lab3") wins over an earlier one."""
+        best, score = None, (0, 0)
         for e in self.items:
             n = sum(1 for r in e["rx"] if r.search(question))
-            if n > score:
-                best, score = e, n
+            key = (n, 1 if prefer and _lab_file(e.get("where")) == prefer else 0)
+            if n and key > score:
+                best, score = e, key
         return {k: best.get(k, "") for k in ("id", "title", "markdown", "where", "section")} if best else None
 
 
@@ -280,6 +294,25 @@ class Patterns:
         if not best:
             return None
         return {k: best.get(k, "") for k in ("id", "title", "explain", "fix", "where", "section")}
+
+
+PROMPT = re.compile(r"[\w.-]+@[\w.-]+:[^\n$#%]*[$#%]\s+(\S.*)$")
+PROMPT_PLAIN = re.compile(r"^\s*[$%]\s+(\S.*)$")
+
+
+def last_command(text):
+    """The last command typed in a terminal's output, for `dojo sensei explain` with no arguments.
+
+    Looks upward from the bottom for a prompt line (`user@host:dir$ git push`, or a bare `$ git push`) and
+    returns what follows it. Sensei's own commands are skipped, as is a prompt with nothing typed after it."""
+    for line in reversed(str(text or "").splitlines()):
+        m = PROMPT.search(line) or PROMPT_PLAIN.match(line)
+        if not m:
+            continue
+        cmd = m.group(1).strip()
+        if cmd and not re.match(r"(dojo\s+sensei|sensei)\b", cmd):
+            return cmd
+    return ""
 
 
 # -- explain a command ---------------------------------------------------------------------------
@@ -403,6 +436,46 @@ class Missed:
         with self.lock:
             self.items.clear()
             self._save()
+
+    def stubs(self, n=60):
+        """What the class asked that Sensei could not answer, as drafts a facilitator can finish and paste into the
+        workshop's own `sensei/answers.json`, `patterns.json` or `commands.json`.
+
+        Each draft is incomplete on purpose: an answer has an empty `markdown` and a command an empty `explain`,
+        and Sensei skips those until someone writes them, so a pasted draft never shows students a blank."""
+        with self.lock:
+            rows = sorted(self.items.values(), key=lambda e: (-len(e["users"]), -e["count"], e["text"]))[:n]
+            rows = [dict(e, users=set(e["users"]), labs=dict(e["labs"])) for e in rows]
+        out, used = {"answers": [], "patterns": [], "commands": []}, set()
+
+        def slug(text, kind):
+            base = "-".join(re.findall(r"[a-z0-9]+", text.lower())[:5]) or kind
+            name, k = base, 2
+            while name in used:
+                name, k = "%s-%d" % (base, k), k + 1
+            used.add(name)
+            return name
+
+        for e in rows:
+            lab = max(e["labs"], key=lambda k: (e["labs"][k], k), default="")
+            note = {"_asked": e["count"], "_students": len(e["users"])}
+            if e["kind"] == "ask":
+                words = [w for w in re.findall(r"[a-z0-9]{3,}", e["text"].lower()) if w not in STOP][:3]
+                rx = r"\b" + r"\b.*\b".join(re.escape(w) for w in words) + r"\b" if words else re.escape(e["text"])
+                out["answers"].append(dict(id=slug(e["text"], "answer"), title=e["text"][:80], match=[rx], markdown="",
+                                           where=(lab + ".md") if lab else "", section="", examples=[e["text"]], **note))
+            elif e["kind"] == "why":
+                out["patterns"].append(dict(id=slug(e["text"], "pattern"), regex=re.escape(e["text"][:80]), title=e["text"][:80],
+                                            explain="", fix="", where=(lab + ".md") if lab else "", section="",
+                                            examples=[e["text"]], **note))
+            elif e["kind"] == "explain":
+                cmd = []
+                for w in e["text"].split():
+                    if w.startswith("-") or "/" in w or "~" in w or len(cmd) >= 3:
+                        break
+                    cmd.append(w)
+                out["commands"].append(dict(cmd=" ".join(cmd) or e["text"], explain="", flags={}, undo="", **note))
+        return out
 
 
 # -- the raise-a-hand queue --------------------------------------------------------------------
