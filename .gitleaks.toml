@@ -16,11 +16,6 @@ paths = [
   '''^workshops/git-fundamentals/compose/terminal/lab-history$''',
   # credentials planted in the CTF targets, which the exploit guides walk through
   '''^workshops/ctf-[a-z-]+/content/lab/exploit-guide/''',
-  # architecture-as-code: the planted AWS key IDs the c2 "find the secret in history" challenge seeds into a
-  # student's repo (8 made-up IDs, no secret keys anywhere), and the placeholder key its governance test commits
-  # on purpose to prove the rule fires. Verified fake 2026-12-23; these two files only.
-  '''^workshops/architecture-as-code/achievements/seeds/c2\.json$''',
-  '''^workshops/architecture-as-code/content/governance-repo/tests/run\.sh$''',
   # a prose table row the generic-api-key rule mistakes for a key
   '''^docs/(plans/)?CTF-WORKSHOP-PLAN\.md$''',
   # architecture-as-code workshop: seeded fake AWS-style keys for the achievement checker, and a governance test that
