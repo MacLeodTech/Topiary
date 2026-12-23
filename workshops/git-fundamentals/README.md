@@ -45,16 +45,6 @@ See [`delivery-azure-devops/README.md`](delivery-azure-devops/README.md) for
 the full checklist. That path predates the local-lab engine and needs a
 manually created Azure Repos project. Nothing in `engine/` applies to it.
 
-## Session Roadmap
-
-| # | Session | Format | Status |
-| - | ------- | ------ | ------ |
-| 1 | Git Fundamentals: What/Why/How + Hands-on Labs (this workshop, run as two sessions) | ~80 + ~90 min | This workshop |
-| 2 | Branching Workflows & Pull Requests in Practice | 45-60 min | Future |
-| 3 | Team Git Conventions + DNS-as-Code Repo Walkthrough | 45-60 min | [`workshops/dns-as-code/`](../dns-as-code/) |
-| 4 | Handling Conflicts, Rebasing, and "Oh No" Recovery | 45-60 min | Future |
-| 5 | Automating Checks: Pre-commit Hooks & CI Pipelines | 45-60 min | Future |
-
 ## Delivery notes
 
 - Keep the talk conceptual and light on typed commands, and save typing for the lab.
