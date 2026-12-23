@@ -10,7 +10,7 @@
 
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 3` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone, on `main`. Everything you create here is local and you delete it at the end.
 
-> **Fast lane.** Know `git stash`? Make an edit, stash it, switch to `main` and back, then pop it. When `dojo sensei check` shows *Stashed* and *Popped* as earned, jump to the [decide task](#decide-stash-wip-commit-or-branch).
+> **Fast lane.** Know `git stash`? Make an edit, stash it, switch to `main` and back, then pop it. When `dojo sensei check` shows *Hide the Evidence* and *Back From the Dead* as earned, jump to the [decide task](#decide-stash-wip-commit-or-branch).
 
 ---
 

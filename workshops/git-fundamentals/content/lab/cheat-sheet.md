@@ -30,7 +30,7 @@ Every command in the course, and the lab that teaches it. The sections below hav
 | `git blame <file>` | Show who last changed each line, and in which commit | 4 |
 | `git log -S"text"` | Find the commits that added or removed some text | 4 |
 | `git fetch --prune` / `git branch -d <name>` | Forget deleted remote branches / delete a merged local branch | 1 |
-| `git rm --cached <file>` | Stop tracking a file but keep it on disk | 2 |
+| `git rm --cached <file>` / `git ls-files <file>` | Stop tracking a file but keep it on disk / check whether git still tracks it | 2 |
 | `git tag <name>` / `git switch --detach <tag>` | Label a commit for good / look at the project as it was | 4 |
 | `git bisect start / good / bad / run / reset` | Binary-search history for the commit that broke something | 4 |
 | `git merge <branch>` | Combine another branch's commits into the current one (fast-forward or merge commit) | 5, 6 |

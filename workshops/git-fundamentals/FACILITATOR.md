@@ -25,7 +25,7 @@ Decided 2026-12-12: run it as two sittings. The times are guesses (pre-overhaul 
 
 If the room does everything in one sitting, skip the *Session 2 opener* slide. Anyone who missed a lab runs `dojo prep N` for the lab they start at; labs 2 to 8 do not depend on Lab 1's commit.
 
-**Every lab is mandatory and they build in order** (Lab 1 first, then 2-6 go deeper each; 7-8 are optional). In a shorter
+**Labs 1 to 6 are the workshop and are best done in order** (Lab 1 first, then 2-6 go deeper each; Labs 7 and 8 are optional). In a shorter
 slot, Lab 1 alone is the whole everyday workflow; drop from Lab 6 back. In a hard 60-minute slot, Lab 1
 step 9 (the wrong-branch drill) is the one piece to cut. Nothing later depends on it, and the recipe is
 in the cheat sheet under **Committed on the wrong branch** for them to read afterwards. Cutting it costs

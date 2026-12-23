@@ -17,7 +17,7 @@ flowchart TD
     H --> I["commit + push"]
     I --> J["Open Forgejo from the landing page<br/>(signed in as studentNN automatically)"]
     J --> K["Open pull request"]
-    K --> L["Facilitator reviews + merges<br/>(branch deleted on merge)"]
+    K --> L["Sensei reviews and merges the roster PR<br/>(branch deleted on merge)"]
 ```
 
 ## 1. Open the workshop URL
@@ -35,7 +35,7 @@ workshop for the rest of the session.
 The first page asks for your name. Submit it and you're given the next free
 student account (`student01`, `student02`, ...). The page that follows is
 your landing page, with a card for each tool: **VS Code**, **Terminal**,
-**Forgejo** and **Slides**. Come back to it any time by opening
+**Forgejo** and **Slides**, plus **Leaderboard** and **Feedback** when the class has them on. Come back to it any time by opening
 `PUBLIC_BASE_URL` again.
 
 ## 3. Open VS Code or the Terminal
@@ -67,7 +67,7 @@ Click the **Slides** card, or in another browser tab:
 
 ## 6. Work the lab
 
-Follow `~/lab/README.md` — it walks through cloning
+Follow `~/lab/README.md`, which lists the eight labs. Lab 1 walks through cloning
 `http://git-server:3000/training/sample-training-repo.git`, branching,
 editing `roster/team.yaml`, and pushing. Do this from the terminal, using
 `git-server:3000` — not the browser URL, and not `localhost:3000` (that
@@ -81,6 +81,22 @@ your pushed branch and open a pull request into `main`. When the PR is
 merged, Forgejo deletes the branch on the server (the "Delete branch"
 option is ticked by default); `git fetch --prune` then tidies up your local
 clone, as Lab 1 shows.
+
+## 8. Getting help and checking progress
+
+```sh
+dojo sensei ask "how do I undo my last commit"   # a question in your own words
+dojo sensei explain git rebase -i HEAD~3          # what a command does (no command: your last one)
+dojo sensei why                                   # explains the error on your screen
+dojo sensei hint                                  # a nudge, then the steps, then the answer
+dojo sensei check                                 # your milestones for this lab
+dojo sensei hand "I'm stuck on step 4"            # calls the facilitator
+dojo prep 4                                       # set up lab 4's starting point
+dojo quiz pre                                     # the quiz at the start; dojo quiz post at the end
+```
+
+When you open the roster pull request in Lab 1, Sensei reviews it within a few seconds and merges it if it is
+the one-line change the lab asks for.
 
 ## Network behavior
 

@@ -77,7 +77,7 @@
     },
     {
       "id": "l5-reflog",
-      "title": "Time Traveller",
+      "title": "Memory Lane",
       "joke": "Looked at where HEAD has been. It remembers everything.",
       "core": false,
       "when": "shell: `git reflog` (exit 0)",

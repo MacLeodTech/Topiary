@@ -51,6 +51,7 @@ git diff                        # exact line-by-line changes, unstaged
 git add <filename>              # stage one file
 git add .                       # stage everything changed
 git commit -m "message"         # save a snapshot of what's staged
+git cat-file -p HEAD            # look inside a commit: tree, parent, author
 
 git push -u origin <branch-name>   # first push from this branch
 git push                           # every push after that
@@ -81,6 +82,8 @@ git restore <filename>            # discard uncommitted changes to a file
 git restore .                     # discard ALL uncommitted changes
 git restore --staged <filename>   # unstage a file, keep the edit
 git add -p <filename>             # stage only some hunks of a file
+git rm --cached <filename>        # stop tracking a file, keep it on disk
+git ls-files <filename>           # is it tracked? (prints it if so)
 ```
 
 `restore` only touches uncommitted work, and it's destructive with no

@@ -23,7 +23,7 @@ module, not in a workshop.
 
 ## Completion
 
-**Every lab is mandatory** (decided). `core` is every lab milestone, so the certificate and the "Workshop complete"
+**Labs 1 to 6 are mandatory** (decided); Labs 7 and 8 are optional, so their milestones are bonuses. `core` is every milestone of Labs 1 to 6 (27 of them), so the certificate and the "Workshop complete"
 banner come at 80% of them, and the student's home page shows a running completion percentage. Challenges, the capstone
 and the funny unlocks are optional bonuses and never count toward completion. `l1-merged` counts too: the Sensei bot
 merges the roster PR. Lab 1 step 9 has the student commit on `main` on purpose before moving it off again, so the
@@ -108,7 +108,7 @@ structured `verify` assertion mentions `{user}`.
 | l5-resolved | The Peacemaker | "You picked a side. Or both. Diplomat." | 10 | yes | shell: `git commit` completes a merge (conflict resolved) |
 | l5-revert | Time Traveller | "Undid a commit the polite way." | 10 | yes | shell: `git revert` (exit 0) |
 | l5-reset | Nuclear Option | "Used reset. Hopefully on purpose." | 10 | yes | shell: `git reset --hard` on a branch other than `main` (exit 0) |
-| l5-reflog | Time Traveller | "Looked at where HEAD has been. It remembers everything." | 10 | no | shell: `git reflog` (exit 0) |
+| l5-reflog | Memory Lane | "Looked at where HEAD has been. It remembers everything." | 10 | no | shell: `git reflog` (exit 0) |
 
 ## Lab 6: how branches combine
 

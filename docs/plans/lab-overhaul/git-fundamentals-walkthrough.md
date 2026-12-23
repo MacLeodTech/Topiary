@@ -159,7 +159,7 @@ Do each lab's steps by hand and watch the widget or toast. 27 core milestones co
 | 2 (3) | The Undo Button: `restore <file>` · Never Mind: `restore --staged` or `reset` · Ignorance Is Bliss: writes `.gitignore` | Out of Sight (`rm --cached`), Surgical Strike (`add -p`), Second Thoughts (`--amend`) | [ ] |
 | 3 (2) | Hide the Evidence: `stash` · Back From the Dead: `stash pop` or `apply` | Pick a Stash (`stash@{N}`) | [ ] |
 | 4 (4) | Historian: `log` with a filter flag · Crime Scene Investigator: `show` · The Blame Game: `blame` · Spot the Difference: `diff a..b` or `log a..b` | Pickaxe (`-S`/`-G`), Flag Planter (`tag`), Time Tourist (detached HEAD), Binary Detective (`bisect`) | [ ] |
-| 5 (4) | Conflict Zone: a merge exits non-zero with a conflict · The Peacemaker: `commit` completes the merge · Time Traveller: `revert` · Nuclear Option: `reset --hard` on a branch other than `main` | Time Traveller (`reflog`) | [ ] |
+| 5 (4) | Conflict Zone: a merge exits non-zero with a conflict · The Peacemaker: `commit` completes the merge · Time Traveller: `revert` · Nuclear Option: `reset --hard` on a branch other than `main` | Memory Lane (`reflog`) | [ ] |
 | 6 (4) | Join Forces: merge succeeds on a non-`main` branch · Replay: `rebase <branch>` · Cherry Picker: `cherry-pick` · Reconciled: `pull --rebase` or `--no-rebase` | Rebase Rescue (`rebase --continue`) | [ ] |
 | 7 (0) | none are core | Spring Cleaning, Fixer Upper, Auto Pilot, Rewind, On a Lease, Stale Info | [ ] |
 | 8 (0) | none are core | Shortcut, Second Desk, Repo in a Repo, Fill It In, Gatekeeper, Travelling Light, Only What I Need, Sweep Up | [ ] |
@@ -172,7 +172,7 @@ Things to confirm while you do it:
 - [ ] **A typo then the right command** still awards once, and awards only once on repeats.
 - [ ] A toast pops up when a milestone is earned, is readable, and goes away on its own. Two milestones at once do not hide each other.
 - [ ] The score widget updates without a page reload (within a few seconds).
-- [ ] **Two achievements share a title**: "Time Traveller" is both `revert` (Lab 5, core) and `reflog` (Lab 5, bonus). On the leaderboard and in toasts, can you tell them apart? If not, I'll rename the bonus one.
+- [ ] The two Lab 5 achievements are told apart: Time Traveller (`revert`, core) and Memory Lane (`reflog`, bonus; renamed 2026-12-23 because both were called Time Traveller).
 - [ ] Funny "moments" (for example "Lost in Translation" on `fatal: not a git repository`) pop on the right trigger and never on a normal command.
 
 ### 3.2 `dojo check`, `dojo challenge`, and the bonus challenges

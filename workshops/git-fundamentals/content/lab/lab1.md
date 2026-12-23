@@ -10,7 +10,7 @@
 
 > **Starting here?** Lab 1 starts from nothing, so there is nothing to prepare. Do the warm-up and begin at step 1.
 
-> **Fast lane.** Use git every day? Skip the steps: clone the sample repo, make a branch with your name on it, add yourself to `roster/team.yaml`, commit, push and open a pull request. When `dojo sensei check` shows *Cloned Around* through *PR opened* as earned, jump to [step 9](#9-break-fix-you-committed-on-main).
+> **Fast lane.** Use git every day? Skip the steps: clone the sample repo, make a branch with your name on it, add yourself to `roster/team.yaml`, commit, push and open a pull request. When `dojo sensei check` shows *Cloned Around* through *Pull Request Pending* as earned, jump to [step 9](#9-break-fix-you-committed-on-main).
 
 > **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed.
 

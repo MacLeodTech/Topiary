@@ -10,7 +10,7 @@
 
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 2` to set that up; it's safe to run even if you did Lab 1. Work from your `sample-training-repo` clone, on `main`. Nothing here is pushed, and you undo every edit before the end.
 
-> **Fast lane.** Know `git restore`? Skip the steps: make an edit and discard it, stage another edit and unstage it, and add a `.gitignore` that hides `*.log`. When `dojo sensei check` shows *Restored*, *Unstaged* and *Ignored* as earned, jump to the [decide task](#decide-which-undo).
+> **Fast lane.** Know `git restore`? Skip the steps: make an edit and discard it, stage another edit and unstage it, and add a `.gitignore` that hides `*.log`. When `dojo sensei check` shows *The Undo Button*, *Never Mind* and *Ignorance Is Bliss* as earned, jump to the [decide task](#decide-which-undo).
 
 ---
 
