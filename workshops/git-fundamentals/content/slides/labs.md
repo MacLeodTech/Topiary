@@ -44,9 +44,9 @@ Nothing to set up yourself.
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
-| **1** | Core workflow: clone → branch → commit → push → PR, wrong-branch rescue | ~25 min |
+| **1** | Core workflow: clone → branch → commit → push → PR, wrong-branch rescue | ~30 min |
 | 2 | Reviewing changes, undoing mistakes, `add -p`, `--amend` | ~16 min |
-| 3 | Stashing: switching gears without committing | ~8 min |
+| 3 | Stashing: switching gears without committing | ~12 min |
 | 4 | History: log, blame, show, a leaked secret, tags, bisect | ~25 min |
 | 5 | Merge conflicts, undoing a shared change, finding a lost commit with `reflog` | ~20 min |
 | 6 | Combining branches: merge, rebase, cherry-pick, `pull` | ~20 min |
