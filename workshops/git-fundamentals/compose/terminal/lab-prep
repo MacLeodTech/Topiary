@@ -7,18 +7,20 @@
 # pushes, resets or undoes an edit.
 #
 # What each lab needs (keep in step with content/lab/*.md when a lab changes):
-#   2-5   training/sample-training-repo cloned to ~/lab (Lab 1 step 1)
+#   2-8   training/sample-training-repo cloned to ~/lab (Lab 1 step 1)
 #         Nothing else carries over: Lab 1 ends on main with its branch deleted,
-#         and labs 3-5 each make (and delete) their own throwaway branches.
+#         and labs 2-8 each make (and delete) their own throwaway branches.
+#         (Labs 6 and 7 also clone a second copy, ~/lab/teammate, themselves and remove it; Lab 8 builds
+#         and removes ~/lab/toolkit and clones the sample repo from the local folder.)
 #         No later lab needs Lab 1's commit, push or pull request.
-#   4     ~/lab/history-repo, built by `lab-history` (Lab 4 "Set up your practice history"; the whole lab runs there)
+#   4     ~/lab/history-repo, built by `lab-history` (Lab 4 "The case"; the whole lab runs there)
 set -euo pipefail
 . /usr/local/lib/dojo/lab-prep-lib.sh
 
 GIT_SERVER=http://git-server:3000
 SHARED_REPO=training/sample-training-repo
 REPO_DIR=$HOME/lab/sample-training-repo
-LAST_LAB=5
+LAST_LAB=8
 
 MIN_LAB=1
 usage() {
@@ -28,7 +30,7 @@ Usage: dojo prep <lab>       (1-$LAST_LAB)
 Sets up everything the earlier labs would have left behind, so you can start
 lab <lab> right away. Safe to run more than once.
 
-  dojo prep 2    clone the repo (labs 2-5 all start from a clone on main)
+  dojo prep 2    clone the repo (labs 2-8 all start from a clone on main)
   dojo prep 4    ...and build ~/lab/history-repo, Lab 4's practice history
 EOF2
 }

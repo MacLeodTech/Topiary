@@ -26,4 +26,4 @@ style: |
 <a class="enter secondary" href="cheat-sheet.md">&rarr; Cheat sheet</a>
 </div>
 
-<p class="meta">Talk ~30 min · Labs ~65 min</p>
+<p class="meta">Two sessions: talk and Labs 1 to 2, then recap and Labs 3 to 8</p>

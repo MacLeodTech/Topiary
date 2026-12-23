@@ -11,6 +11,7 @@ one is in the [Authoring guide](authoring.md#6-writing-a-module); each module's 
 | [`dns-gate`](#dns-gate) | `dns-api`: a gate in front of PowerDNS with per-account keys and CI by ID token | dns-as-code, cert-autorenewal, dojo-introduction |
 | [`dns-ui`](#dns-ui) | Live DNS Zones page and PowerDNS-Admin for the facilitator | dns-as-code, cert-autorenewal, dojo-introduction |
 | [`openbao`](#openbao) | One OpenBao for the class, SSO through Forgejo, audit reader, `bao` CLI | vault-fundamentals, ctf-secrets-config |
+| [`quiz`](#quiz) | pre/post quiz and class gain | git-fundamentals |
 | [`sensei`](#sensei) | PR reviewer, help desk (`dojo sensei ask/why/hand`), stuck radar | all main-path workshops |
 | [`achievements`](#achievements) | Scoring, toasts, leaderboard, challenges, certificate | any pack with a catalog, when `ACHIEVEMENTS_ENABLED` |
 | [`ctf-range`](#ctf-range) | Vulnerable targets, boxed Docker host, flag service, attacker bots | ctf-* packs |
@@ -145,6 +146,13 @@ An offline reviewer and support desk. It reads like a helpful senior engineer; i
 - **Facilitator tab**: PR list with status/why/minutes stuck, **Merge anyway**, **Comment**, **Look now**, **Pause**
   (`SENSEI_ENABLED=0` starts paused), raised hands with replies, and the **stuck radar** (`failing`, `stalled`,
   `quiet`; per-student times and exit codes, never command text; facilitator-only, never nudges a student itself).
+
+## quiz
+
+A pre/post quiz (`dojo quiz pre|post|status`) over the workshop's `quiz/questions.json`: the same questions at the start
+and the end, so the class gain is a number. Ungraded, never counts toward completion. The pre quiz shows a score only;
+the post quiz shows every answer with the reason. The **Quiz** facilitator tab shows before/after per question and per
+student (and a CSV export). Details: `modules/quiz/README.md`.
 
 ## achievements
 

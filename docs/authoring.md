@@ -73,6 +73,51 @@ file declares it; this trips people up.
 
 ### Labs (`content/lab/labN.md`)
 
+#### Lab design contract
+
+A lab exists to make students *think*, not to get them to the end. The research is in
+[Workshop best practices](workshop-best-practices.md) (§13 is the review checklist); the rollout is
+[`plans/LAB-OVERHAUL-PLAN.md`](plans/LAB-OVERHAUL-PLAN.md). A worked skeleton is
+[`workshops/assets/template/content/lab/lab1.md`](../workshops/assets/template/content/lab/lab1.md): copy it.
+
+**Blocks.** Everything is plain Markdown plus `<!-- dojo-reveal: Title -->` ... `<!-- /dojo-reveal -->` blocks
+(rendered as click-to-open sections; the reveal tags must sit on their own lines).
+
+| Block | Rule |
+|---|---|
+| **Header** | Goal, the 3-6 skills the lab builds, its fading level, and "Starting here? `dojo prep N`". |
+| **Fast lane** | A callout that lets an experienced student do the stage's task without the steps, and says how to check it (`dojo sensei check` or a `dojo check`). |
+| **Warm-up** | 1-3 no-notes questions on the *previous* lab, answers in a reveal. Lab 1 asks what students already use. |
+| **The idea** | A short mental model with a diagram, only what this lab needs. Syntax goes where it is used, not here. |
+| **Stages** | Steps grouped under the workshop's fixed stage headings (the same labels in every lab). Keep 5-10 steps, 8-20 minutes. |
+| **Predict** | "**Your turn:** predict ...", the answer in a reveal. Key steps only. |
+| **Investigate** | "Why did that happen?" after a surprising result, the answer in a reveal. |
+| **Modify** | At least one step where the student changes something that already works. |
+| **Decide** | At least one point where the student compares two approaches, picks one and checks the choice. |
+| **Check question** | One every 10-15 minutes, multiple choice. Each wrong answer is a known misconception, and the reveal names it. |
+| **Hints** | A goal step gets up to three reveals: a nudge, the concept or command name, the exact command. |
+| **Break-fix** | Where it fits: a seeded mistake, diagnosed by reproduce, read, hypothesise, test, verify. |
+| **Troubleshooting** | The "You see \| Cause / fix" table (feeds `dojo sensei why`). |
+| **Exit** | Three questions: what did you predict wrong; what would you check first next time; where would you use this at work. |
+| **Bonus** | A challenge (`dojo challenge start cN`) or a stretch task. |
+
+**Fading levels.** Fade by *skill*, not lab number: a skill first used in lab 4 starts at L1.
+
+| Level | Steps look like |
+|---|---|
+| **L1 worked** | Full commands and expected output; predict and why prompts on key steps. |
+| **L2 partly faded** | The last step of each stage is a goal; its command sits in a hint reveal. |
+| **L3 goal only** | A goal, success criteria and a check to run; every command is behind hints. |
+
+**Rules that follow from the blocks.**
+- A faded step never shows its command outside a hint reveal, and an answer never sits outside a reveal.
+- Sensei's `ask` skips reveal blocks and challenge sections, so answers hidden on the page stay hidden there.
+- Milestones, `dojo check` and bots match *outcomes*, so any valid route to a faded goal must pass.
+- Update everything a lab touches together: milestones (`achievements/labs/`), fast bots, `lab-prep`, practice
+  repos, the troubleshooting table, and the lab index, cheat sheet and facilitator guide.
+- A lab is done when the `--test --fast` bots finish and earn every core milestone, `dojo prep N` reproduces its
+  starting state, and a screenshot shows reveals working with no overflow.
+
 - Each lab is self-contained, with a goal, numbered steps, expected output, checkpoints, and a **"You see | Cause / fix"**
   table whose first cell is the backticked message (Sensei's `why` derives its error table from these).
 - **Always tag code fences with a language** (`bash`, `sh`, `hcl`, `yaml`, `text` for output). The lab reader uses

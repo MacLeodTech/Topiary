@@ -35,11 +35,14 @@ cd sample-training-repo
 ```
 
 <ul class="lab-links">
-<li><a href="assets/lab-reader.html?file=lab1.md.txt">Lab 1</a><span class="topic">Core workflow: clone → branch → edit → commit → push → PR, and the wrong-branch rescue</span></li>
-<li><a href="assets/lab-reader.html?file=lab2.md.txt">Lab 2</a><span class="topic">Reviewing changes and undoing mistakes</span></li>
-<li><a href="assets/lab-reader.html?file=lab3.md.txt">Lab 3</a><span class="topic">Stashing: switching gears without committing</span></li>
-<li><a href="assets/lab-reader.html?file=lab4.md.txt">Lab 4</a><span class="topic">Investigating history: log, blame, show, find a leaked secret</span></li>
-<li><a href="assets/lab-reader.html?file=lab5.md.txt">Lab 5</a><span class="topic">Merge conflicts and safely undoing a shared change</span></li>
+<li><a href="assets/lab-reader.html?file=lab1.md.txt">Lab 1</a><span class="topic">Core workflow: clone, branch, commit, push, PR, setup</span></li>
+<li><a href="assets/lab-reader.html?file=lab2.md.txt">Lab 2</a><span class="topic">Review, the right undo, add -p, amend, .gitignore</span></li>
+<li><a href="assets/lab-reader.html?file=lab3.md.txt">Lab 3</a><span class="topic">Stashing: stash vs WIP commit vs new branch</span></li>
+<li><a href="assets/lab-reader.html?file=lab4.md.txt">Lab 4</a><span class="topic">History: case INC-204 with log, blame, -S, tags, bisect</span></li>
+<li><a href="assets/lab-reader.html?file=lab5.md.txt">Lab 5</a><span class="topic">Conflicts, reset vs revert, reflog</span></li>
+<li><a href="assets/lab-reader.html?file=lab6.md.txt">Lab 6</a><span class="topic">Merge, rebase, cherry-pick, what pull does</span></li>
+<li><a href="assets/lab-reader.html?file=lab7.md.txt">Lab 7</a><span class="topic">Optional: rebase -i, fixup, force-with-lease</span></li>
+<li><a href="assets/lab-reader.html?file=lab8.md.txt">Lab 8</a><span class="topic">Optional: worktree, submodule, hooks, sparse clones</span></li>
 <li><a href="assets/lab-reader.html?file=cheat-sheet.md.txt">Cheat sheet</a><span class="topic">Every command, plain text</span></li>
 <li><a href="assets/lab-reader.html?file=tmux-guide.md.txt">tmux guide</a><span class="topic">Splitting panes, switching focus (VS Code setup)</span></li>
 <li><a href="assets/lab-reader.html?file=zellij-guide.md.txt">Zellij guide</a><span class="topic">The terminal workspace: panes, file list, editor</span></li>

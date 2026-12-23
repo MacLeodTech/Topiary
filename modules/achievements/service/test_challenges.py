@@ -198,6 +198,21 @@ class C1Hotfix(Base):
         r = self.check("ben", "c1")
         self.assertFalse(r["passed"])
 
+    def test_a_failed_check_lists_every_criterion_with_pass_or_fail(self):
+        r = self.check("amy", "c1")          # no PR yet: all three criteria are looked at, the last already holds
+        self.assertFalse(r["passed"])
+        self.assertEqual(len(r["criteria"]), 3)
+        self.assertEqual([c["passed"] for c in r["criteria"]], [False, False, True])
+        self.assertTrue(all(c["label"] for c in r["criteria"]))
+        self.assertTrue(r["criteria"][0]["message"])
+        self.assertEqual(r["message"], r["criteria"][0]["message"])   # older callers still read the first failure
+
+    def test_a_passing_check_lists_every_criterion_as_passed(self):
+        self.solve_c1("amy")
+        r = self.check("amy", "c1")
+        self.assertTrue(r["passed"])
+        self.assertTrue(all(c["passed"] for c in r["criteria"]))
+
     def test_pass_scores_and_first_blood(self):
         self.solve_c1("amy")
         r = self.check("amy", "c1")
@@ -522,7 +537,7 @@ class TwoStep(unittest.TestCase):
             self.ok = {"one": True, "two": False}
             self.restart = False
 
-        def verify(self, ch, user, seed=None, step_at=None):
+        def verify(self, ch, user, seed=None, step_at=None, **_):
             step = ch["verify"][0]["step"]
             assert (step_at is not None) == (step == "two")
             return {"passed": self.ok[step], "message": f"{step} failed", "restart": self.restart}

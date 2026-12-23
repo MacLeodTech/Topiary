@@ -98,14 +98,20 @@ class ShellEvents(unittest.TestCase):
         idx = lg.build_index(load(), lg.Config())
         m = mt.Matcher(idx)
         # a rejected push after a good commit: the push is rejected, the commit is not "nothing"
-        got = m.match(shell('git commit -m "x"; git push', 1, in_repo=True))
-        self.assertIn("f-rejected", got)
+        got = m.match(shell('git commit -m "x"; git push --force-with-lease', 1, in_repo=True))
+        self.assertIn("l7-stale", got)
         self.assertNotIn("f-nothing", got)
         # the push failed but the line ends on echo: no failure is known for anyone
-        got = m.match(shell("git push; echo $?", 0, in_repo=True))
-        self.assertNotIn("f-rejected", got)
+        got = m.match(shell("git push --force-with-lease; echo $?", 0, in_repo=True))
+        self.assertNotIn("l7-stale", got)
         # a pipe still counts as a success for the command before it
-        self.assertIn("l4-log", m.match(shell("git log --oneline | head", 0, in_repo=True)))
+        self.assertIn("l4-log", m.match(shell("git log --oneline --all | head", 0, in_repo=True)))
+
+    def test_rescue_accepts_moving_main_without_reset(self):
+        m = mt.Matcher(lg.build_index(load(), lg.Config()))
+        self.assertIn("l1-rescue", m.match(shell("git branch -f main origin/main", 0, in_repo=True, branch="notes-x")))
+        self.assertIn("l1-rescue", m.match(shell("git reset --hard origin/main", 0, in_repo=True, branch="main")))
+        self.assertNotIn("l1-rescue", m.match(shell("git branch -f feature origin/main", 0, in_repo=True, branch="main")))
 
     def test_cheats_and_other_sources_are_not_matched(self):
         idx = lg.build_index(load(), lg.Config())
@@ -208,7 +214,7 @@ class RecordedSequences(unittest.TestCase):
 
     def test_labs_in_order_unlock_every_milestone(self):
         ledger = None
-        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5"):
+        for lab in ("lab1", "lab2", "lab3", "lab4", "lab5", "lab6", "lab7", "lab8", "lab9"):
             with self.subTest(lab=lab):
                 ledger = self.replay(SEQUENCES[lab], ledger)
         all_milestones = {m["id"] for m in catalog.milestones(load())}
@@ -221,7 +227,8 @@ class RecordedSequences(unittest.TestCase):
 
     def test_funny_unlocks(self):
         ledger = self.replay(SEQUENCES["funny"])
-        funny = {f["id"] for f in load()["funny"]}
+        funny = {f["id"] for f in load()["funny"] if not f.get("retired")}
+        # f-amend, f-detached and f-rejected are retired: Labs 2, 4, 6 and 7 now teach them, so l2-amend, l4-detach and l7-stale fire instead.
         self.assertEqual(funny - ledger.unlocked_ids("amy"), set())
 
 

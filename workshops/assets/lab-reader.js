@@ -237,12 +237,90 @@
     }, 1500);
   }
 
+  // Prediction boxes. A paragraph that opens with a bold "Predict" or "Check yourself" gets a
+  // small text box under it. What the student types is kept in this browser's localStorage only
+  // (never sent anywhere) and is shown back above the next answer reveal, so the guess is on
+  // the page when the answer opens. Student text is only ever set with .value / .textContent.
+  var PREDICT_START = /^(predict|check yourself)/i;
+
+  function storeKey(file, n) { return 'dojo-predict:' + location.pathname + ':' + file + ':' + n; }
+
+  function readSaved(key) {
+    try { return localStorage.getItem(key) || ''; } catch (e) { return ''; }
+  }
+
+  function writeSaved(key, value) {
+    try {
+      if (value) localStorage.setItem(key, value); else localStorage.removeItem(key);
+    } catch (e) { /* storage refused: the box still works for this page view */ }
+  }
+
+  function nextReveal(from) {
+    for (var el = from.nextElementSibling; el; el = el.nextElementSibling) {
+      if (el.classList.contains('lab-reveal')) return el;
+      if (el.tagName === 'P' && el.firstElementChild && el.firstElementChild.tagName === 'STRONG' &&
+          PREDICT_START.test(el.textContent.trim())) return null;
+      if (/^H[1-4]$/.test(el.tagName)) return null;
+    }
+    return null;
+  }
+
+  function addPredictBoxes(container, file) {
+    var paras = container.querySelectorAll('p');
+    var n = 0;
+    for (var i = 0; i < paras.length; i++) {
+      var p = paras[i];
+      var first = p.firstElementChild;
+      if (!first || first.tagName !== 'STRONG' || !PREDICT_START.test(p.textContent.trim())) continue;
+      if (p.closest('.lab-reveal')) continue;
+      var key = storeKey(file, n++);
+      var box = document.createElement('textarea');
+      box.className = 'lab-predict';
+      box.rows = 2;
+      box.maxLength = 500;
+      box.placeholder = 'Your answer (optional, kept only in this browser)';
+      box.setAttribute('aria-label', 'Your answer, kept only in this browser');
+      box.value = readSaved(key);
+      box.addEventListener('input', (function (k, b) {
+        return function () { writeSaved(k, b.value.trim()); };
+      })(key, box));
+      p.parentNode.insertBefore(box, p.nextSibling);
+      // Several paragraphs can precede one reveal; the box nearest the reveal owns it.
+      var rev = nextReveal(box);
+      if (rev) rev._predictBox = box;
+    }
+    var reveals = container.querySelectorAll('details.lab-reveal');
+    for (var j = 0; j < reveals.length; j++) {
+      if (reveals[j]._predictBox) reveals[j].addEventListener('toggle', onRevealToggle);
+    }
+  }
+
+  function onRevealToggle(event) {
+    var det = event.currentTarget;
+    var old = det.querySelector('.lab-predict-echo');
+    if (old) old.parentNode.removeChild(old);
+    if (!det.open) return;
+    var text = det._predictBox.value.trim();
+    if (!text) return;
+    var echo = document.createElement('p');
+    echo.className = 'lab-predict-echo';
+    var label = document.createElement('strong');
+    label.textContent = 'You wrote: ';
+    var said = document.createElement('span');
+    said.textContent = text;
+    echo.appendChild(label);
+    echo.appendChild(said);
+    var body = det.querySelector('.lab-reveal-body');
+    body.insertBefore(echo, body.firstChild);
+  }
+
   function render(markdownSource, file, isStudent) {
     var md = window.markdownit({ html: false, linkify: true, breaks: false, highlight: highlight });
     var reveals = [];
     contentEl.innerHTML = md.render(dropChallengeMarkers(markReveals(markdownSource, reveals)));
     fillReveals(contentEl, reveals, md);
     addCopyButtons(contentEl);
+    addPredictBoxes(contentEl, file);
     rewriteLabLinks(contentEl);
     drawMermaid(contentEl);
     var heading = contentEl.querySelector('h1');

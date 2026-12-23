@@ -27,6 +27,7 @@ import urllib.request
 STOP = set("""a an and are as at be but by can do does for from how i if in is it its me my of on or so that the
 their them then there these this to up was we what when where which who why will with you your should would could
 have has had not no yes get got make made use using run running want need like into out about""".split())
+REVEAL_BLOCK = re.compile(r"^[ \t]*<!--[ \t]*dojo-reveal:.*?-->[ \t]*\n.*?^[ \t]*<!--[ \t]*/dojo-reveal[ \t]*-->[ \t]*$", re.M | re.S)
 SKIP_HEADINGS = re.compile(r"challenge|capstone", re.I)
 TABLE_HEAD = re.compile(r"^(you see|if you see|if it says|symptom|error|message|problem|what you see)", re.I)
 PLACEHOLDER = re.compile(r"\.\.\.|…|<[^>]*>")
@@ -71,6 +72,11 @@ def _block(level, heading, text, lines=120, chars=6000):
 
 
 # -- search the labs ---------------------------------------------------------------------------
+def _lab_file(name):
+    """`lab3.md` -> `lab3`: the id the achievements progress uses for a lab."""
+    return str(name or "").rsplit(".", 1)[0]
+
+
 class LabIndex:
     def __init__(self, lab_dir):
         self.sections = []
@@ -88,6 +94,9 @@ class LabIndex:
                 self.df[t] = self.df.get(t, 0) + 1
 
     def _add(self, name, text):
+        # Click-to-reveal blocks hold answers and hints; keeping them out of the index stops
+        # `dojo sensei ask` from handing a student the answer to a prediction or a hint tier.
+        text = REVEAL_BLOCK.sub("", text)
         entries, fence = [], False  # every heading of the file: [level, heading, body lines]
         for line in text.splitlines():
             if line.lstrip().startswith("```"):
@@ -120,8 +129,11 @@ class LabIndex:
                                   "head_tf": {t: 1 for t in tokens(heading)}, "len": max(1, sum(tf.values())),
                                   "level": level, "full": "\n\n".join(full)})
 
-    def search(self, query, limit=3):
-        """Best sections for `query`: [{file, lab, heading, snippet, score}], [] when nothing fits well."""
+    def search(self, query, limit=3, prefer=""):
+        """Best sections for `query`: [{file, lab, heading, snippet, score, current}], [] when nothing fits well.
+
+        `prefer` is the lab id the student is on ("lab3"): its sections score a little higher, so the same words
+        point at the lab in front of them first. It never hides another lab's section."""
         q = tokens(query)
         if not q or not self.sections:
             return []
@@ -137,13 +149,16 @@ class LabIndex:
                 idf = math.log(1 + n / (1 + self.df.get(t, 0)))
                 score += idf * ((1 + math.log(1 + tf)) / (1 + s["len"] / 400.0) + 2.5 * ht)
             if hit:
+                if prefer and _lab_file(s["file"]) == prefer:
+                    score *= 1.35
                 scored.append((hit / len(set(q)), score, s))
         scored = [x for x in scored if x[0] >= 0.5]  # at least half the words of the question
         scored.sort(key=lambda x: (-x[0], -x[1]))
         # the best match gets the most room; the others are shorter so the answer stays on one screen or two
         return [{"file": s["file"], "lab": s["lab"], "heading": s["heading"], "snippet": _clip(s["text"]),
                  "markdown": _block(s["level"], s["heading"], s["full"], *((120, 6000) if rank == 0 else (40, 2000))),
-                 "score": round(sc, 2)} for rank, (_, sc, s) in enumerate(scored[:limit])]
+                 "score": round(sc, 2), "current": bool(prefer) and _lab_file(s["file"]) == prefer}
+                for rank, (_, sc, s) in enumerate(scored[:limit])]
 
 
 # -- ready-made answers ------------------------------------------------------------------------
@@ -177,13 +192,16 @@ class Answers:
                 pass
         return cls(entries)
 
-    def find(self, question):
-        """The entry whose patterns hit the question most (the most patterns, then the earliest), or None."""
-        best, score = None, 0
+    def find(self, question, prefer=""):
+        """The entry whose patterns hit the question most (the most patterns, then the earliest), or None.
+
+        On a tie the entry that points at `prefer` (the student's current lab, "lab3") wins over an earlier one."""
+        best, score = None, (0, 0)
         for e in self.items:
             n = sum(1 for r in e["rx"] if r.search(question))
-            if n > score:
-                best, score = e, n
+            key = (n, 1 if prefer and _lab_file(e.get("where")) == prefer else 0)
+            if n and key > score:
+                best, score = e, key
         return {k: best.get(k, "") for k in ("id", "title", "markdown", "where", "section")} if best else None
 
 
@@ -276,6 +294,189 @@ class Patterns:
         if not best:
             return None
         return {k: best.get(k, "") for k in ("id", "title", "explain", "fix", "where", "section")}
+
+
+PROMPT = re.compile(r"[\w.-]{1,64}@[\w.-]{1,128}:[^\n$#%]{0,300}[$#%]\s+(\S.*)$")
+PROMPT_PLAIN = re.compile(r"^\s*[$%]\s+(\S.*)$")
+
+
+def last_command(text):
+    """The last command typed in a terminal's output, for `dojo sensei explain` with no arguments.
+
+    Looks upward from the bottom for a prompt line (`user@host:dir$ git push`, or a bare `$ git push`) and
+    returns what follows it. Sensei's own commands are skipped, as is a prompt with nothing typed after it."""
+    for line in reversed(str(text or "").splitlines()[-200:]):
+        line = line[:1000]      # a screen line is never longer; this bounds the work on pasted junk
+        m = PROMPT.search(line) or PROMPT_PLAIN.match(line)
+        if not m:
+            continue
+        cmd = m.group(1).strip()
+        if cmd and not re.match(r"(dojo\s+sensei|sensei)\b", cmd):
+            return cmd
+    return ""
+
+
+# -- explain a command ---------------------------------------------------------------------------
+class Commands:
+    """`dojo sensei explain git rebase -i HEAD~3`: a workshop's own table of commands (`sensei/commands.json`),
+    matched by the longest run of leading words, with a line for each flag or word it knows. No model, no guessing."""
+    def __init__(self, items):
+        self.items = [dict(c, words=str(c["cmd"]).split()) for c in items
+                      if isinstance(c, dict) and c.get("cmd") and c.get("explain")]
+
+    @classmethod
+    def load(cls, files=()):
+        items = []
+        for path in files:
+            try:
+                with open(path, encoding="utf-8") as f:
+                    items += json.load(f).get("commands", [])
+            except (OSError, ValueError, AttributeError):
+                pass
+        return cls(items)
+
+    def explain(self, line):
+        words = str(line).split()[:30]
+        best = None
+        for c in self.items:
+            n = len(c["words"])
+            if words[:n] == c["words"] and (best is None or n > len(best["words"])):
+                best = c
+        if not best:
+            return None
+        rest = words[len(best["words"]):]
+        flags = best.get("flags") or {}
+        parts = []
+        for w in rest:
+            key = w if w in flags else (w.split("=")[0] if w.split("=")[0] in flags else None)
+            if key:
+                parts.append({"word": key, "explain": flags[key]})
+        return {"cmd": best["cmd"], "explain": best["explain"], "parts": parts, "undo": best.get("undo", "")}
+
+
+# -- topics, suggestions and the questions Sensei could not answer -----------------------------------
+def suggest(query, answers, limit=3):
+    """"Did you mean": the ready answers whose title (or id) shares a word with the question, best first."""
+    q = set(tokens(query))
+    scored = []
+    for e in (answers.items if answers else []):
+        t = set(tokens(e.get("title", "") + " " + str(e.get("id", "")).replace("-", " ")))
+        n = len(q & t)
+        if n:
+            scored.append((-n, e.get("title") or e.get("id", ""), e))
+    scored.sort(key=lambda x: (x[0], x[1]))
+    return [{"id": e.get("id", ""), "title": e.get("title", "")} for _, _, e in scored[:limit]]
+
+
+def topics(answers, patterns, commands, hints=None):
+    """What Sensei can help with in this workshop, for `dojo sensei topics`."""
+    return {"answers": [{"id": e.get("id", ""), "title": e.get("title", "")} for e in (answers.items if answers else [])],
+            "errors": sorted({p.get("title", "") for p in (patterns.items if patterns else []) if p.get("title")}),
+            "commands": sorted({c["cmd"] for c in (commands.items if commands else [])})}
+
+
+class Missed:
+    """Questions `ask`, `why` and `explain` could not answer, counted, so the facilitator sees what the FAQ lacks.
+    Each also remembers the lab its askers were on. Saved to `path` (when given) so a Sensei restart keeps it.
+    The text is the student's own: the page shows it with textContent."""
+    MAX = 200
+
+    def __init__(self, path=None):
+        self.lock = threading.Lock()
+        self.items, self.path = {}, path
+        if path and os.path.exists(path):
+            try:
+                with open(path) as f:
+                    for e in json.load(f).get("items", []):
+                        self.items[(e["kind"], e["text"].lower())] = {
+                            "kind": e["kind"], "text": e["text"], "count": int(e["count"]),
+                            "users": set(map(str, e.get("users", []))),
+                            "labs": {str(k): int(v) for k, v in e.get("labs", {}).items()}}
+            except (OSError, ValueError, KeyError, TypeError, AttributeError):
+                self.items = {}
+
+    def _save(self):
+        if not self.path:
+            return
+        rows = [dict(e, users=sorted(e["users"])) for e in self.items.values()]
+        try:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"items": rows}, f)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
+    def record(self, kind, text, user="", lab=""):
+        text = " ".join(str(text).split())[:200]
+        if not text:
+            return
+        key = (kind, text.lower())
+        with self.lock:
+            e = self.items.get(key)
+            if e is None:
+                if len(self.items) >= self.MAX:
+                    return
+                e = self.items[key] = {"kind": kind, "text": text, "count": 0, "users": set(), "labs": {}}
+            e["count"] += 1
+            if user:
+                e["users"].add(user)
+            if lab:
+                e["labs"][lab] = e["labs"].get(lab, 0) + 1
+            self._save()
+
+    def top(self, n=30):
+        with self.lock:
+            rows = [{"kind": e["kind"], "text": e["text"], "count": e["count"], "students": len(e["users"]),
+                     "lab": max(e["labs"], key=lambda k: (e["labs"][k], k), default="")}
+                    for e in self.items.values()]
+        rows.sort(key=lambda r: (-r["students"], -r["count"], r["text"]))
+        return rows[:n]
+
+    def clear(self):
+        with self.lock:
+            self.items.clear()
+            self._save()
+
+    def stubs(self, n=60):
+        """What the class asked that Sensei could not answer, as drafts a facilitator can finish and paste into the
+        workshop's own `sensei/answers.json`, `patterns.json` or `commands.json`.
+
+        Each draft is incomplete on purpose: an answer has an empty `markdown` and a command an empty `explain`,
+        and Sensei skips those until someone writes them, so a pasted draft never shows students a blank."""
+        with self.lock:
+            rows = sorted(self.items.values(), key=lambda e: (-len(e["users"]), -e["count"], e["text"]))[:n]
+            rows = [dict(e, users=set(e["users"]), labs=dict(e["labs"])) for e in rows]
+        out, used = {"answers": [], "patterns": [], "commands": []}, set()
+
+        def slug(text, kind):
+            base = "-".join(re.findall(r"[a-z0-9]+", text.lower())[:5]) or kind
+            name, k = base, 2
+            while name in used:
+                name, k = "%s-%d" % (base, k), k + 1
+            used.add(name)
+            return name
+
+        for e in rows:
+            lab = max(e["labs"], key=lambda k: (e["labs"][k], k), default="")
+            note = {"_asked": e["count"], "_students": len(e["users"])}
+            if e["kind"] == "ask":
+                words = [w for w in re.findall(r"[a-z0-9]{3,}", e["text"].lower()) if w not in STOP][:3]
+                rx = r"\b" + r"\b.*\b".join(re.escape(w) for w in words) + r"\b" if words else re.escape(e["text"])
+                out["answers"].append(dict(id=slug(e["text"], "answer"), title=e["text"][:80], match=[rx], markdown="",
+                                           where=(lab + ".md") if lab else "", section="", examples=[e["text"]], **note))
+            elif e["kind"] == "why":
+                out["patterns"].append(dict(id=slug(e["text"], "pattern"), regex=re.escape(e["text"][:80]), title=e["text"][:80],
+                                            explain="", fix="", where=(lab + ".md") if lab else "", section="",
+                                            examples=[e["text"]], **note))
+            elif e["kind"] == "explain":
+                cmd = []
+                for w in e["text"].split():
+                    if w.startswith("-") or "/" in w or "~" in w or len(cmd) >= 3:
+                        break
+                    cmd.append(w)
+                out["commands"].append(dict(cmd=" ".join(cmd) or e["text"], explain="", flags={}, undo="", **note))
+        return out
 
 
 # -- the raise-a-hand queue --------------------------------------------------------------------
@@ -414,7 +615,129 @@ class HelpDesk:
 LEVELS = {"failing": 0, "stalled": 1, "quiet": 2}
 
 
-def stuck(students, helping=(), stuck_minutes=10):
+# -- tiered hints (`dojo sensei hint`) ------------------------------------------------------
+HINT_REVEAL = re.compile(r"^[ \t]*<!--[ \t]*dojo-reveal:[ \t]*(.+?)[ \t]*-->[ \t]*\n(.*?)^[ \t]*<!--[ \t]*/dojo-reveal[ \t]*-->[ \t]*$",
+                         re.M | re.S)
+HINT_TITLE = re.compile(r"^hint\b", re.I)
+HINT_FIRST = re.compile(r"^hint(\s*1\b|\s*:|\s*$)", re.I)
+GOAL_LINE = re.compile(r"^\*\*Goal:?\*\*:?\s*(.+)$")
+
+
+class HintIndex:
+    """The labs' own hint ladders, served one tier at a time. A ladder is the run of reveals titled
+    "Hint 1 ...", "Hint 2 ...", "Hint 3 ..." (or a single "Hint ...") under a goal. Each is read from the
+    lab files; nothing is stored. A group = {id, file, lab_id, heading, goal, tiers: [{title, body}]}."""
+
+    def __init__(self, lab_dir):
+        self.groups = []
+        if lab_dir and os.path.isdir(lab_dir):
+            for name in sorted(os.listdir(lab_dir)):
+                if name.endswith(".md") and not name.startswith("."):
+                    try:
+                        with open(os.path.join(lab_dir, name), encoding="utf-8") as f:
+                            self._add(name, f.read())
+                    except OSError:
+                        pass
+
+    def _add(self, name, text):
+        lab_id, heading, goal, fence, cur, pos, n = name[:-3], "", "", False, None, 0, 0
+        for m in HINT_REVEAL.finditer(text):
+            for line in text[pos:m.start()].splitlines():
+                if line.lstrip().startswith("```"):
+                    fence = not fence
+                    continue
+                if fence:
+                    continue
+                h = re.match(r"^#{2,3}\s+(.*\S)\s*$", line)
+                g = GOAL_LINE.match(line.strip())
+                if h:
+                    heading, goal, cur = h.group(1), "", None
+                elif g:
+                    goal = re.sub(r"\s*\*\*Done when:?\*\*.*$", "", g.group(1)).strip()
+            pos = m.end()
+            title, body = m.group(1).strip(), m.group(2).strip("\n")
+            if not HINT_TITLE.match(title):
+                cur = None
+                continue
+            if cur is None or HINT_FIRST.match(title):
+                n += 1
+                cur = {"id": "%s:%d" % (lab_id, n), "file": name, "lab_id": lab_id, "heading": heading,
+                       "goal": goal, "tiers": []}
+                self.groups.append(cur)
+            cur["tiers"].append({"title": title, "body": body})
+
+    def for_lab(self, lab_id):
+        return [g for g in self.groups if g["lab_id"] == lab_id]
+
+    def find(self, ref, lab_id=None):
+        """A group by id ("lab7:2"), by its number in the lab ("2", with lab_id), or None."""
+        ref = (ref or "").strip().lower()
+        if re.fullmatch(r"\d+", ref) and lab_id:
+            mine = self.for_lab(lab_id)
+            return mine[int(ref) - 1] if 0 < int(ref) <= len(mine) else None
+        return next((g for g in self.groups if g["id"] == ref), None)
+
+
+class HintDesk:
+    """Which hint tier each student has reached, per ladder. Saved to `path` (when given) so a restart keeps it."""
+
+    def __init__(self, clock=time.time, path=None):
+        self.clock, self.state, self.lock, self.path = clock, {}, threading.Lock(), path
+        if path and os.path.exists(path):
+            try:
+                with open(path) as f:
+                    d = json.load(f).get("state", {})
+                self.state = {str(u): {str(g): dict(v) for g, v in st.items()} for u, st in d.items()}
+            except (OSError, ValueError, AttributeError, TypeError):
+                self.state = {}
+
+    def _save(self):
+        if not self.path:
+            return
+        try:
+            tmp = self.path + ".tmp"
+            with open(tmp, "w") as f:
+                json.dump({"state": self.state}, f)
+            os.replace(tmp, self.path)
+        except OSError:
+            pass
+
+    def next(self, user, group):
+        """The next tier for this student on this ladder: (tier number from 1, tier, total, finished)."""
+        with self.lock:
+            st = self.state.setdefault(user, {})
+            have = st.get(group["id"], {"tier": 0})["tier"]
+            total = len(group["tiers"])
+            tier = min(have + 1, total)
+            st[group["id"]] = {"tier": tier, "at": self.clock(), "heading": group["heading"], "total": total,
+                               "lab": group.get("lab_id", "")}
+            self._save()
+            return tier, group["tiers"][tier - 1], total, tier >= total
+
+    def deep(self, minutes=15):
+        """{user: {heading, minutes}} for students whose latest hint was the last tier of a ladder, within `minutes`."""
+        now, out = self.clock(), {}
+        with self.lock:
+            for user, st in self.state.items():
+                last = max(st.values(), key=lambda v: v["at"], default=None)
+                if last and last["tier"] >= last["total"] and now - last["at"] <= minutes * 60:
+                    out[user] = {"heading": last["heading"], "minutes": int((now - last["at"]) // 60)}
+        return out
+
+    def summary(self):
+        """Per ladder, how many students asked for a hint and how many reached the last tier, hardest first:
+        [{lab, heading, students, last}]."""
+        agg = {}
+        with self.lock:
+            for st in self.state.values():
+                for gid, v in st.items():
+                    a = agg.setdefault(gid, {"lab": v.get("lab", ""), "heading": v["heading"], "students": 0, "last": 0})
+                    a["students"] += 1
+                    a["last"] += 1 if v["tier"] >= v["total"] else 0
+        return sorted(agg.values(), key=lambda a: (-a["last"], -a["students"], a["lab"], a["heading"]))
+
+
+def stuck(students, helping=(), stuck_minutes=10, hints=None):
     """Who to look at, worst first: [{user, level, why: [..], percent, hand}].
 
     `students` is the achievements service's activity snapshot (times and exit codes, never commands).
@@ -444,6 +767,9 @@ def stuck(students, helping=(), stuck_minutes=10):
             flag("stalled", "no new milestone for %d min" % (since // 60))
         if idle >= 15 * 60:
             flag("quiet", "no command for %d min" % (idle // 60))
+        deep = (hints or {}).get(user)
+        if deep and idle < 15 * 60:
+            flag("stalled", "asked for the last hint on \"%s\" %d min ago" % (deep["heading"], deep["minutes"]))
         if level:
             out.append({"user": user, "level": level, "why": why, "percent": a.get("percent", 0),
                         "hand": user in helping})
@@ -504,5 +830,7 @@ def current_lab(progress):
     if now:
         cur = {"title": now["title"], "done": [m["title"] for m in now["milestones"] if m["done"]],
                "missing": [{"title": m["title"], "when": m["when"]} for m in now["milestones"] if not m["done"]]}
+    if cur and now:
+        cur["id"] = now.get("id", "")
     return {"labs": labs, "current": cur, "percent": progress["percent"], "complete": progress["complete"],
             "done": progress["done"], "total": progress["total"]}

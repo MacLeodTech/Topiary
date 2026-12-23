@@ -12,21 +12,24 @@
       "verb": "pr_exists",
       "repo": "{user}/challenge-repo",
       "base": "main",
-      "state": "merged"
+      "state": "merged",
+      "label": "A pull request into main has been merged"
     },
     {
       "verb": "file_contains",
       "repo": "{user}/challenge-repo",
       "ref": "main",
       "path": "CHANGELOG.md",
-      "regex": "^- {feature_a}\\s*$"
+      "regex": "^- {feature_a}\\s*$",
+      "label": "CHANGELOG.md on main has the first feature's line"
     },
     {
       "verb": "file_contains",
       "repo": "{user}/challenge-repo",
       "ref": "main",
       "path": "CHANGELOG.md",
-      "regex": "^- {feature_b}\\s*$"
+      "regex": "^- {feature_b}\\s*$",
+      "label": "CHANGELOG.md on main has the second feature's line"
     },
     {
       "verb": "file_contains",
@@ -34,37 +37,43 @@
       "ref": "main",
       "path": "CHANGELOG.md",
       "regex": "^(<<<<<<<|=======|>>>>>>>)",
-      "absent": true
+      "absent": true,
+      "label": "CHANGELOG.md has no leftover conflict markers"
     },
     {
       "verb": "file_contains",
       "repo": "{user}/challenge-repo",
       "ref": "main",
       "path": "config/settings.yaml",
-      "regex": "^timeout_seconds:\\s*30\\s*$"
+      "regex": "^timeout_seconds:\\s*30\\s*$",
+      "label": "config/settings.yaml on main sets timeout_seconds to 30"
     },
     {
       "verb": "file_absent",
       "repo": "{user}/challenge-repo",
       "ref": "main",
-      "path": "debug.log"
+      "path": "debug.log",
+      "label": "debug.log is not committed on main"
     },
     {
       "verb": "file_contains",
       "repo": "{user}/challenge-repo",
       "ref": "main",
       "path": ".gitignore",
-      "regex": "^/?(\\*\\.log|debug\\.log)\\s*$"
+      "regex": "^/?(\\*\\.log|debug\\.log)\\s*$",
+      "label": ".gitignore ignores log files"
     },
     {
       "verb": "history_preserved",
       "repo": "{user}/challenge-repo",
-      "branch": "main"
+      "branch": "main",
+      "label": "History is intact (nothing rewritten)"
     },
     {
       "verb": "no_direct_push",
       "repo": "{user}/challenge-repo",
-      "branch": "main"
+      "branch": "main",
+      "label": "Nobody pushed straight to main"
     }
   ],
   "isolation": "the merge lands in the student's own repo, so it can't conflict with anyone. Fully solo; no facilitator.",

@@ -63,3 +63,5 @@ button.start { background: var(--good); }
 .student-list button { background: var(--card); color: var(--fg); border: 1px solid var(--line); }
 .student-list button.picked { background: var(--accent); color: #fff; border-color: var(--accent); }
 .incident-card .row { justify-content: space-between; }
+.ok { color: var(--good, #2e7d32); font-weight: 600; }
+.behind { color: #b26a00; font-weight: 600; }

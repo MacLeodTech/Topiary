@@ -342,6 +342,10 @@ class Ledger:
                                                     self.config.completion_percent)
         return done, total, pct, complete or bool(self.users.get(user, {}).get("complete_override"))
 
+    def required_missing(self, user):
+        """Titles of the `required` milestones this student still lacks (empty for most workshops)."""
+        return [m["title"] for m in cat.required_missing(self.catalog, self.unlocked_ids(user))]
+
     def set_complete(self, user, on, now, by="facilitator"):
         """Facilitator override: count this student as complete (or take it back)."""
         u = self.users.get(user)

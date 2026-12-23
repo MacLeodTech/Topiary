@@ -293,7 +293,8 @@ class Store:
                 "name": self.names.name_for(user), "user": user, "workshop": self.catalog["title"],
                 "score": L.score(user), "rank": rank, "of": len(board),
                 "completion": {"done": done, "total": total, "percent": pct, "complete": complete,
-                               "needed": -(-total * self.config.completion_percent // 100)},
+                               "needed": -(-total * self.config.completion_percent // 100),
+                               "required_missing": L.required_missing(user)},
                 "recent": [{"id": r["id"], "title": r["title"], "kind": r["kind"], "points": r["points"],
                             "joke": L._find(r["id"]).get("joke", ""),
                             "when": L._find(r["id"]).get("when", ""), "at": r["at"]} for r in L.recent(user)],
@@ -347,7 +348,8 @@ class Store:
             capstone = any(x["kind"] == "capstone" for x in unlocks)
             return {"workshop": self.catalog["title"], "board_name": self.names.name_for(user), "user": user,
                     "score": L.score(user), "rank": row["rank"], "of": len(L.users),
-                    "completion": {"done": done, "total": total, "percent": pct, "complete": complete},
+                    "completion": {"done": done, "total": total, "percent": pct, "complete": complete,
+                                   "required_missing": L.required_missing(user)},
                     "tier": ("capstone" if capstone else "complete") if complete else None,
                     "signature": self.signature, "class_date": self.class_date,
                     "unlocks": unlocks, "moments": L.moments(user), "cheats": cheats}
@@ -1010,7 +1012,8 @@ class Store:
                     return got
                 budget -= 1
                 try:
-                    res = runner.verify(ch, user, seed) if seed is not None else runner.verify(ch, user)
+                    res = (runner.verify(ch, user, seed, all_criteria=False) if seed is not None
+                           else runner.verify(ch, user, all_criteria=False))
                 except NotCheckable:
                     continue
                 except unavailable:
@@ -1132,7 +1135,7 @@ class Store:
                                 "hints": self.ledger.hints_used(user, cid), "points": pts})
             self._save()
         return {"passed": res["passed"], "already": pts is None and res["passed"], "points": pts,
-                "message": res["message"]}
+                "message": res["message"], "criteria": res.get("criteria", [])}
 
     def challenge_space(self, user, cid, action, runner, unavailable=()):
         """Start (create if missing) or reset (delete and re-create) the student's challenge
@@ -1188,12 +1191,25 @@ class Store:
                                  "override": bool(L.users[u].get("complete_override")),
                                  "unlocks": len(L.visible_unlocked(u)),
                                  "moments": [m["title"] for m in L.moments(u)],
-                                 "cheats": [i for i, x in L.visible_unlocked(u).items() if x["cheat"]]})
-            out = {"students": students, "log": L.log[-100:], "forged": self.forged[-50:],
+                                 "cheats": [i for i, x in L.visible_unlocked(u).items() if x["cheat"]],
+                                 "by_lab": self._by_lab(u)})
+            out = {"students": students, "labs": self._lab_columns(), "log": L.log[-100:], "forged": self.forged[-50:],
                   "checks": self.checks[-100:], "anonymous": self.anonymous}
         out["target_status"] = self.target_statuses()     # each acquires the lock itself
         out["mttp"] = self.mttp_summary()
         return out
+
+    def _lab_columns(self):
+        """The class progress grid's columns: each lab with its milestone count (caller holds the lock)."""
+        return [{"id": lab["id"], "title": lab.get("title", ""),
+                 "total": sum(1 for m in lab["milestones"] if cat.is_active(m))}
+                for lab in self.ledger.catalog["labs"]]
+
+    def _by_lab(self, user):
+        """{lab id: milestones this student has unlocked} (caller holds the lock)."""
+        have = self.ledger.unlocked_ids(user)
+        return {lab["id"]: sum(1 for m in lab["milestones"] if cat.is_active(m) and m["id"] in have)
+                for lab in self.ledger.catalog["labs"]}
 
     def export_rows(self):
         """One row per student for the facilitator's progress export (CSV/JSON): rank, score,

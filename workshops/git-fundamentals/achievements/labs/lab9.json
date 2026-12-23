@@ -1,0 +1,17 @@
+{
+  "milestones": [
+    {
+      "id": "l9-quiz",
+      "title": "Show What You Learned",
+      "joke": "Same ten questions, a different you.",
+      "core": true,
+      "when": "shell: `dojo quiz post` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "dojo quiz post",
+        "exit": 0
+      },
+      "required": true
+    }
+  ]
+}

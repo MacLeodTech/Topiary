@@ -9,7 +9,29 @@
       .then(function (r) { return r.json().then(function (d) { if (!r.ok) { throw new Error(d.error || r.status); } return d; }); });
   }
   function clear(el) { while (el.firstChild) { el.removeChild(el.firstChild); } }
+  function median(a) { var b = a.slice().sort(function (x, y) { return x - y; }); return b.length ? b[Math.floor(b.length / 2)] : 0; }
+  function drawGrid(d) {
+    var labs = d.labs || [], head = document.createElement('tr');
+    clear($('grid-head')); clear($('grid'));
+    ['Student'].concat(labs.map(function (l) { return l.id.replace('lab', 'Lab '); })).forEach(function (t) {
+      var th = document.createElement('th'); th.textContent = t; head.appendChild(th);
+    });
+    $('grid-head').appendChild(head);
+    var med = {};
+    labs.forEach(function (l) { med[l.id] = median(d.students.map(function (s) { return (s.by_lab || {})[l.id] || 0; })); });
+    d.students.forEach(function (s) {
+      var tr = document.createElement('tr');
+      tr.appendChild(cell(s.user));
+      labs.forEach(function (l) {
+        var n = (s.by_lab || {})[l.id] || 0;
+        var td = cell(n + '/' + l.total, n >= l.total ? 'ok' : (n < med[l.id] ? 'behind' : ''));
+        td.title = l.title; tr.appendChild(td);
+      });
+      $('grid').appendChild(tr);
+    });
+  }
   function draw(d) {
+    drawGrid(d);
     clear($('rows'));
     d.students.forEach(function (s) {
       var tr = document.createElement('tr');

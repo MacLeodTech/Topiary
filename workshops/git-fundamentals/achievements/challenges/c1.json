@@ -14,7 +14,8 @@
       "repo": "{user}/challenge-repo",
       "base": "main",
       "state": "open_or_merged",
-      "title_has": "hotfix"
+      "title_has": "hotfix",
+      "label": "A pull request into main (opened from another branch) with \"hotfix\" in its title"
     },
     {
       "verb": "pr_files",
@@ -23,12 +24,14 @@
       "files": [
         "roster/team.yaml"
       ],
-      "title_has": "hotfix"
+      "title_has": "hotfix",
+      "label": "The pull request changes only roster/team.yaml"
     },
     {
       "verb": "no_direct_push",
       "repo": "{user}/challenge-repo",
-      "branch": "main"
+      "branch": "main",
+      "label": "Nobody pushed straight to main"
     }
   ],
   "isolation": "own repo, own branch, no merge into a shared `main`. Nothing needs a facilitator.",

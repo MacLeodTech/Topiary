@@ -10,6 +10,7 @@ shipped work in [`RELEASES.md`](../../RELEASES.md); plans carry the design, deci
 | [`CLOUD-POLICY-AS-CODE-PLAN.md`](CLOUD-POLICY-AS-CODE-PLAN.md) | The cloud-policy-as-code workshop |
 | [`SRX-MIST-PLAN.md`](SRX-MIST-PLAN.md) | SRX firewalls with Terraform and a simulated Mist provider |
 | [`NETLAB-PLAN.md`](NETLAB-PLAN.md) | Per-student firewall pods for learning Ansible |
+| [`LAB-OVERHAUL-PLAN.md`](LAB-OVERHAUL-PLAN.md) | Rewriting every workshop's labs around the research in `docs/workshop-best-practices.md`; git-fundamentals first (decisions LO-D1..D5) |
 
 Frozen plans for shipped work are in [`../archive/`](../archive/); read them, don't update them.
 Session delivery notes for the git-fundamentals pack stay with that pack

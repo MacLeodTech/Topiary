@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Quiz</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="card">
+  <h2>Pre/post quiz <span class="dim" id="title"></span></h2>
+  <p class="dim">Students run <code>dojo quiz pre</code> at the start and <code>dojo quiz post</code> at the end. The same questions both times.</p>
+  <p id="headline"><strong>Waiting for answers.</strong></p>
+  <p>Export: <a href="api/export">CSV</a> <span id="msg" class="dim"></span></p>
+</div>
+<div class="card">
+  <h3>By question (% right)</h3>
+  <table><thead><tr><th>Question</th><th>Before</th><th>After</th></tr></thead><tbody id="qs"></tbody></table>
+</div>
+<div class="card">
+  <h3>By student</h3>
+  <table><thead><tr><th>Student</th><th>Before</th><th>After</th><th>Gain</th><th></th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+<script src="admin.js"></script>
+</body>
+</html>

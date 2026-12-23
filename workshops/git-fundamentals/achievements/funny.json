@@ -56,7 +56,9 @@
         "exit": 0,
         "branch": "HEAD",
         "branch_before_not": "HEAD"
-      }
+      },
+      "retired": true,
+      "note": "Retired: Lab 2 and Lab 4 now teach this on purpose (l2-amend, l4-detach), so it is no longer a surprise."
     },
     {
       "id": "f-amend",
@@ -70,7 +72,9 @@
           "--amend"
         ],
         "exit": 0
-      }
+      },
+      "retired": true,
+      "note": "Retired: Lab 2 and Lab 4 now teach this on purpose (l2-amend, l4-detach), so it is no longer a surprise."
     },
     {
       "id": "f-force",
@@ -82,11 +86,10 @@
         "cmd": "git push",
         "flags": [
           "--force",
-          "-f",
-          "--force-with-lease",
-          "--force-if-includes"
+          "-f"
         ]
-      }
+      },
+      "note": "Plain --force only: Lab 7 teaches --force-with-lease on purpose (l7-lease)."
     },
     {
       "id": "f-rejected",
@@ -97,7 +100,9 @@
         "source": "shell",
         "cmd": "git push",
         "exit": 1
-      }
+      },
+      "retired": true,
+      "note": "Retired: Labs 6 and 7 deliberately get a push rejected (fetch first, non-fast-forward, stale info), so it is no longer a surprise."
     },
     {
       "id": "f-leak",

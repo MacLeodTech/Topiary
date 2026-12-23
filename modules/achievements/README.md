@@ -24,7 +24,7 @@ workshops/<name>/achievements/
 modules/achievements/catalog/shared.json   cheating tiers and cross-workshop unlocks
 ```
 
-- **Item** (a milestone or a funny unlock): `id`, `title`, `joke`, `when` (text for humans), `core` (milestones only),
+- **Item** (a milestone or a funny unlock): `id`, `title`, `joke`, `when` (text for humans), `core` (milestones only), optional `required` (a core milestone the certificate needs whatever the percentage, e.g. a post-quiz; `completion` is the percentage **and** every required milestone),
   optional `points` (else the kind's default: milestone 10, funny 0, challenge 100, capstone 300), optional `note`,
   `retired`, `enabled`, and `match`, the structured trigger (`{"source": "shell", "cmd": "git commit", "exit": 0}`).
   An empty `match` produces a warning (the item is listed but never fires), or an error in a workshop whose
@@ -122,7 +122,7 @@ with Forgejo, plus its own sha256: the service hashes the same file, so an edite
 Identity headers next to a token that belong to someone else cost -1 ("cheat-identity").
 A prompt hook in `/etc/zsh/zshrc` runs `dojo-check --echo` at most every 5 s and prints new
 unlocks in colour once; the echo never marks an unlock delivered, so the browser still toasts it.
-`dojo check ID` asks the service to check a challenge; `dojo challenge start|reset ID` (a link to
+`dojo check ID` asks the service to check a challenge (every `verify` assertion runs, and the reply's `criteria` lists each one's `label` (optional key on the assertion, else the verb) with PASS or FAIL, so a student sees what already holds; `message` stays the first failure's); `dojo challenge start|reset ID` (a link to
 the same file, so the hash matches) builds the student's own challenge repo and clones it into
 `~/lab`.
 

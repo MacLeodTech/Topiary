@@ -434,6 +434,25 @@ class Enabled(unittest.TestCase):
         self.assertEqual(cat.completion(c, {"m1", "m2"}, 80)[:2], (1, 2))
         self.assertEqual(cat.disabled_ids(c), {"m2"})
 
+    def test_a_required_milestone_blocks_completion_until_it_is_held(self):
+        self.w.write("labs/lab1.json", {"milestones": [item("m1"), item("m2"), item("m3"), item("m4"), item("q", required=True)]})
+        c, _ = self.w.load()
+        self.assertEqual(self.w.problems(), [])
+        # 4 of 5 is 80%: complete without a required milestone, not complete with one missing
+        self.assertEqual(cat.completion(c, {"m1", "m2", "m3", "m4"}, 80)[:3], (4, 5, 80))
+        self.assertFalse(cat.completion(c, {"m1", "m2", "m3", "m4"}, 80)[3])
+        self.assertEqual([m["id"] for m in cat.required_missing(c, {"m1"})], ["q"])
+        self.assertTrue(cat.completion(c, {"m1", "m2", "m3", "q"}, 80)[3])
+        self.assertFalse(cat.completion(c, {"q"}, 80)[3])
+
+    def test_required_needs_core_and_a_bool_and_a_milestone(self):
+        self.w.write("labs/lab1.json", {"milestones": [item("m1", core=False, required=True), item("m2", required="yes")]})
+        self.w.write("challenges/c1.json", challenge(required=True))
+        problems = self.w.problems()
+        self.assertTrue(any("m1: a 'required' milestone must also be 'core'" in p for p in problems), problems)
+        self.assertTrue(any("m2: 'required' must be true or false" in p for p in problems), problems)
+        self.assertTrue(any("challenges/c1.json: unknown field 'required'" in p for p in problems), problems)
+
     def test_off_must_be_a_bool_on_items_and_challenges(self):
         self.w.write("labs/lab1.json", {"milestones": [item("m1", enabled="no")]})
         self.w.write("challenges/c1.json", challenge(enabled=0))

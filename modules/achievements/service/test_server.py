@@ -338,7 +338,7 @@ class StoreTests(unittest.TestCase):
         me = self.s.me("a")
         self.assertEqual([m["id"] for m in me["moments"]], ["f-wrongdir"])
         self.assertEqual(me["completion"]["percent"], 0)
-        self.assertEqual(me["completion"]["needed"], 19)   # 80% of git-fundamentals' 23 core milestones
+        self.assertEqual(me["completion"]["needed"], 23)   # 80% of git-fundamentals' 28 core milestones (Labs 1-6 and the post-quiz; Labs 7-8 are bonus)
         self.assertEqual(me["score"], 0)
 
     def test_state_survives_a_restart(self):
@@ -368,6 +368,16 @@ class StoreTests(unittest.TestCase):
         self.s.admin_reset("a")
         self.assertEqual(self.s.admin_state()["students"], [])
         self.assertEqual([e["action"] for e in self.s.admin_state()["log"]], ["award", "reset"])
+
+    def test_admin_state_has_a_per_lab_progress_grid(self):
+        self.s.event(None, self.ev("a", "l1-clone"))
+        st = self.s.admin_state()
+        labs = {l["id"]: l for l in st["labs"]}
+        self.assertTrue(labs and all(l["total"] > 0 for l in labs.values()))
+        by = st["students"][0]["by_lab"]
+        self.assertEqual(set(by), set(labs))
+        self.assertEqual(sum(by.values()), 1)
+        self.assertLessEqual(by["lab1"], labs["lab1"]["total"])
 
     def test_export_rows(self):
         self.s.event(None, self.ev("a", "l1-clone"))

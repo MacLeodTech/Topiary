@@ -160,17 +160,58 @@
       "title": "Wrong Branch, Right Fix",
       "joke": "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know.",
       "core": true,
-      "when": "shell: `git reset --hard` while on `main` (exit 0)",
+      "when": "shell: `git reset --hard` while on `main`, or `git branch -f main` (exit 0)",
+      "match": {
+        "any": [
+          {
+            "source": "shell",
+            "cmd": "git reset",
+            "flags": [
+              "--hard"
+            ],
+            "branch": [
+              "main",
+              "master"
+            ],
+            "exit": 0
+          },
+          {
+            "source": "shell",
+            "cmd": "git branch",
+            "flags": [
+              "-f",
+              "--force"
+            ],
+            "regex": "git branch (-f|--force) main\\b",
+            "exit": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "l1-inside",
+      "title": "Under the Hood",
+      "joke": "A commit is a snapshot, not a diff. Who knew.",
+      "core": false,
+      "when": "shell: `git cat-file -p` (exit 0)",
       "match": {
         "source": "shell",
-        "cmd": "git reset",
+        "cmd": "git cat-file",
         "flags": [
-          "--hard"
+          "-p"
         ],
-        "branch": [
-          "main",
-          "master"
-        ],
+        "exit": 0
+      }
+    },
+    {
+      "id": "l1-init",
+      "title": "From Scratch",
+      "joke": "An empty repo and a dream.",
+      "core": false,
+      "when": "shell: `git init` (exit 0)",
+      "match": {
+        "source": "shell",
+        "cmd": "git init",
         "exit": 0
       }
     }

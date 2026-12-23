@@ -15,7 +15,8 @@
     $('who').textContent = 'You are ' + d.name;
     $('fill').style.width = c.percent + '%';
     $('fill').className = 'fill' + (c.complete ? ' done' : '');
-    $('completion').textContent = c.done + ' of ' + c.total + ' steps (' + c.percent + '%), ' + c.needed + ' needed to complete';
+    $('completion').textContent = c.done + ' of ' + c.total + ' steps (' + c.percent + '%), ' + c.needed + ' needed to complete' +
+      (c.required_missing && c.required_missing.length ? ', and you must also earn: ' + c.required_missing.join(', ') : '');
     $('banner').className = c.complete ? 'banner' : 'banner hidden';
     $('recent-card').className = d.recent.length ? 'card' : 'card hidden';
     fill($('recent'), d.recent.slice(0, 10), function (tr, r) {

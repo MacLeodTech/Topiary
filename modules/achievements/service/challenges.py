@@ -151,27 +151,40 @@ class Runner:
         return out
 
     # -- checking ----------------------------------------------------------------------
-    def verify(self, ch, user, seed=None, step_at=None):
-        """{passed, message}. Raises NotCheckable, or the plug-in's Unavailable."""
+    def verify(self, ch, user, seed=None, step_at=None, all_criteria=True):
+        """{passed, message, criteria}. Raises NotCheckable, or the plug-in's Unavailable.
+
+        A student's check runs every assertion (to show which criteria are met). The background sweep passes
+        all_criteria=False: it only needs pass/fail, so it stops at the first failure, as it always did, and a
+        watched challenge never costs a Forgejo read per sweep."""
         assertions = ch.get("verify")
         if not assertions:
             raise NotCheckable(f"{ch['id']} can't be checked yet")
         vals = self.values(ch, user)
         ctx = {"user": user, "seed": seed or {}, "now": self.clock(), "challenge": ch["id"], "step_at": step_at}
+        # Every assertion runs, not just up to the first failure, so a student sees which criteria they
+        # already meet and which not. `message` stays the first failure's (older callers read only that).
+        criteria, first = [], None
         for a in assertions:
             if a.get("verb") not in self.verbs:
                 raise NotCheckable(f"{ch['id']}: no verifier '{a.get('verb')}' in this run")
-            args = fill_args({k: v for k, v in a.items() if k not in ("verb", "restart")}, vals)
+            args = fill_args({k: v for k, v in a.items() if k not in ("verb", "restart", "label")}, vals)
             # Isolation (A20): a check reads only the checking student's own space.
             for repo in repos_in(args):
                 if not repo.startswith(user + "/"):
                     raise NotCheckable(f"{ch['id']}: assertion reads {repo}, not the student's own space")
             fn, _ = self.verbs[a["verb"]]
             passed, message = fn(self.api, args, ctx)
-            if not passed:
+            label = self.render(ch, user, a.get("label") or a["verb"].replace("_", " "))
+            criteria.append({"label": label, "passed": bool(passed), "message": "" if passed else str(message)})
+            if not passed and first is None:
                 # restart (step 2 only): this failure can't be fixed from here, so step 1 starts over
-                return {"passed": False, "message": message, "restart": bool(a.get("restart"))}
-        return {"passed": True, "message": "passed"}
+                first = {"passed": False, "message": message, "restart": bool(a.get("restart"))}
+                if not all_criteria:
+                    break
+        if first:
+            return dict(first, criteria=criteria)
+        return {"passed": True, "message": "passed", "criteria": criteria}
 
     # -- seeding -----------------------------------------------------------------------
     def seed(self, ch, user, reset=False):

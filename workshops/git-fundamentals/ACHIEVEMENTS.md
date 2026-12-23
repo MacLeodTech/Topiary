@@ -23,8 +23,8 @@ module, not in a workshop.
 
 ## Completion
 
-**Every lab is mandatory** (decided). `core` is every lab milestone, so the certificate and the "Workshop complete"
-banner come at 80% of them, and the student's home page shows a running completion percentage. Challenges, the capstone
+**Labs 1 to 6 are mandatory** (decided); Labs 7 and 8 are optional, so their milestones are bonuses. `core` is every milestone of Labs 1 to 6 plus taking the post-quiz (`dojo quiz post`) at the end (28 in all). The certificate and the "Workshop complete"
+banner come at 80% of them (23) **and** the post-quiz, which is marked `required` so a class cannot skip the one measure of what it learned; the score does not matter, only that it was taken, and the student's home page shows a running completion percentage. Challenges, the capstone
 and the funny unlocks are optional bonuses and never count toward completion. `l1-merged` counts too: the Sensei bot
 merges the roster PR. Lab 1 step 9 has the student commit on `main` on purpose before moving it off again, so the
 whole class earns the `f-main` funny unlock there (worth nothing); `l1-rescue` is the milestone for putting `main`
@@ -64,7 +64,9 @@ structured `verify` assertion mentions `{user}`.
 | l1-prune | Tidy Desk | "Pruned the stale branches. Marie Kondo would nod." | 10 | yes | shell: `git fetch --prune` or `git fetch -p` |
 | l1-cleanup | Deleted Without Regrets | "Safe delete, no drama." | 10 | yes | shell: `git branch -d` (exit 0) |
 | l1-merged | Merged, Baby! | "Someone approved your work. Frame it." | 10 | yes | forgejo: PR merged |
-| l1-rescue | Wrong Branch, Right Fix | "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know." | 10 | yes | shell: `git reset --hard` while on `main` (exit 0) |
+| l1-rescue | Wrong Branch, Right Fix | "Committed on `main`, moved the work to a branch, put `main` back. Nobody need ever know." | 10 | yes | shell: `git reset --hard` while on `main`, or `git branch -f main` (exit 0) |
+| l1-inside | Under the Hood | "A commit is a snapshot, not a diff. Who knew." | 10 | no | shell: `git cat-file -p` (exit 0) |
+| l1-init | From Scratch | "An empty repo and a dream." | 10 | no | shell: `git init` (exit 0) |
 
 ## Lab 2: reviewing and undoing before you commit
 
@@ -73,6 +75,9 @@ structured `verify` assertion mentions `{user}`.
 | l2-restore | The Undo Button | "Ctrl+Z, but it's git." | 10 | yes | shell: `git restore <file>` (exit 0) |
 | l2-unstage | Never Mind | "Staged it, regretted it, unstaged it. Growth." | 10 | yes | shell: `git restore --staged` or `git reset` (exit 0) |
 | l2-ignore | Ignorance Is Bliss | "Some files are better left unseen." | 10 | yes | shell: a command that writes `.gitignore` |
+| l2-untrack | Out of Sight, Not Off Disk | "Stopped tracking the file without deleting it. Surgical." | 10 | no | shell: `git rm --cached` (exit 0) |
+| l2-patch | Surgical Strike | "Staged half a file, on purpose." | 10 | no | shell: `git add -p` or `--patch` (exit 0) |
+| l2-amend | Second Thoughts | "Replaced the last commit. Nobody pushed yet, so nobody knows." | 10 | no | shell: `git commit --amend` (exit 0) |
 
 ## Lab 3: stashing
 
@@ -80,15 +85,20 @@ structured `verify` assertion mentions `{user}`.
 |---|---|---|---|---|---|
 | l3-stash | Hide the Evidence | "Sweeping uncommitted work under the rug." | 10 | yes | shell: `git stash` (exit 0) |
 | l3-pop | Back From the Dead | "Your edit is back. Nobody noticed it was gone." | 10 | yes | shell: `git stash pop` or `git stash apply` (exit 0) |
+| l3-stash-pick | Pick a Stash | "Two on the shelf and you took the older one by name." | 10 | no | shell: `git stash pop` or `git stash apply` with a `stash@{N}` name (exit 0) |
 
 ## Lab 4: investigating history
 
 | ID | Title | Joke | Pts | Core | When |
 |---|---|---|---|---|---|
-| l4-log | Historian | "Reading the group chat of the repo." | 10 | yes | shell: `git log` (exit 0) |
+| l4-log | Historian | "Reading the group chat of the repo." | 10 | yes | shell: `git log` with `--all`, `--merges`, `--author`, `--since` or `--grep` (exit 0) |
 | l4-show | Crime Scene Investigator | "One commit, every detail." | 10 | yes | shell: `git show` (exit 0) |
 | l4-blame | The Blame Game | "Someone wrote this line. Now you know who." | 10 | yes | shell: `git blame` (exit 0) |
 | l4-compare | Spot the Difference | "Two branches walk into a diff." | 10 | yes | shell: `git diff <a>..<b>` or `git log <a>..<b>` |
+| l4-pickaxe | The Pickaxe | "Searched history for the text itself. Digging pays off." | 10 | no | shell: `git log -S<text>` or `-G<regex>` (exit 0) |
+| l4-tag | Flag Planter | "A label that never moves." | 10 | no | shell: `git tag <name>` creating a tag (exit 0) |
+| l4-detach | Time Tourist | "Looked at the past without touching it." | 10 | no | shell: a `git switch` or `git checkout` that leaves HEAD detached (exit 0) |
+| l4-bisect | Binary Detective | "Found the culprit in log N steps." | 10 | no | shell: `git bisect start` or `git bisect run` (exit 0) |
 
 ## Lab 5: merge conflicts and undoing a change
 
@@ -98,6 +108,47 @@ structured `verify` assertion mentions `{user}`.
 | l5-resolved | The Peacemaker | "You picked a side. Or both. Diplomat." | 10 | yes | shell: `git commit` completes a merge (conflict resolved) |
 | l5-revert | Time Traveller | "Undid a commit the polite way." | 10 | yes | shell: `git revert` (exit 0) |
 | l5-reset | Nuclear Option | "Used reset. Hopefully on purpose." | 10 | yes | shell: `git reset --hard` on a branch other than `main` (exit 0) |
+| l5-reflog | Memory Lane | "Looked at where HEAD has been. It remembers everything." | 10 | no | shell: `git reflog` (exit 0) |
+
+## Lab 6: how branches combine
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l6-merge | Join Forces | "Two lines of work, one history." | 10 | yes | shell: `git merge` succeeds on a branch other than `main` (exit 0) |
+| l6-rebase | Replay | "Same changes, new parent. Nobody noticed." | 10 | yes | shell: `git rebase <branch>` (exit 0) |
+| l6-cherry | Cherry Picker | "Took the one good commit and left the rest." | 10 | yes | shell: `git cherry-pick` (exit 0) |
+| l6-pull-choice | Reconciled | "Told git how to reconcile. Git was relieved." | 10 | yes | shell: `git pull --rebase` or `--no-rebase` (exit 0) |
+| l6-rebase-fix | Rebase Rescue | "Conflict mid-rebase, and you finished it anyway." | 10 | no | shell: `git rebase --continue` (exit 0) |
+
+## Lab 7: tidying history and pushing it safely
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l7-interactive | Spring Cleaning | "Rewrote history before anyone saw the mess." | 10 | no | shell: `git rebase -i` (exit 0) |
+| l7-fixup | Fixer Upper | "Made a fix and told git which commit it belongs to." | 10 | no | shell: `git commit --fixup` (exit 0) |
+| l7-autosquash | Auto Pilot | "Let git arrange the fixups." | 10 | no | shell: `git rebase -i --autosquash` (exit 0) |
+| l7-orig-head | Rewind | "Undid a rewrite. ORIG_HEAD remembered." | 10 | no | shell: `git reset --hard ORIG_HEAD` (exit 0) |
+| l7-lease | On a Lease | "Forced a push, politely." | 10 | no | shell: `git push --force-with-lease` (exit 0) |
+| l7-stale | Stale Info | "The lease refused. A teammate's work lives." | 10 | no | shell: `git push --force-with-lease` rejected (non-zero exit) |
+
+## Lab 8: the team toolkit
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l8-alias | Shortcut | "Typed it once, never again." | 10 | no | shell: `git config` that sets an `alias.` (exit 0) |
+| l8-worktree | Second Desk | "Two branches, two folders, one repo." | 10 | no | shell: `git worktree add` (exit 0) |
+| l8-submodule | Repo in a Repo | "Pinned another repo at one exact commit." | 10 | no | shell: `git submodule add` (exit 0) |
+| l8-submodule-update | Fill It In | "Submodule folders do not fill themselves." | 10 | no | shell: `git submodule update` (exit 0) |
+| l8-hook | Gatekeeper | "A script now stands between you and a bad commit." | 10 | no | shell: makes a hook executable, or sets `core.hooksPath` |
+| l8-shallow | Travelling Light | "Cloned the latest and left the history behind." | 10 | no | shell: `git clone --depth` (exit 0) |
+| l8-sparse | Only What I Need | "Checked out one folder of many." | 10 | no | shell: `git sparse-checkout` (exit 0) |
+| l8-clean | Sweep Up | "Dry run first. Good habit." | 10 | no | shell: `git clean` (exit 0) |
+
+## Lab 9: the wrap-up: the post-quiz
+
+| ID | Title | Joke | Pts | Core | When |
+|---|---|---|---|---|---|
+| l9-quiz | Show What You Learned | "Same ten questions, a different you." | 10 | yes, required | shell: `dojo quiz post` (exit 0) |
 
 ## Funny unlocks (0 points, any time; shown in the student's Moments table)
 
@@ -106,10 +157,7 @@ structured `verify` assertion mentions `{user}`.
 | f-wrongdir | Lost in Translation | "fatal: not a git repository. Check your `pwd`." | 0 | shell: any `git` command exits 128 with "not a git repository" |
 | f-nothing | Empty Handed | "Nothing to commit. Existential." | 0 | shell: `git commit` exits 1 with nothing staged |
 | f-main | Living Dangerously | "You committed straight to `main`. The facilitator saw that." | 0 | shell: `git commit` (exit 0) while on `main` |
-| f-detached | Off With Your Head | "Detached HEAD. You're fine. Probably." | 0 | shell: `git checkout <hash>` or `--detach` |
-| f-amend | Amend and Pretend | "Rewrote your last commit like it never happened." | 0 | shell: `git commit --amend` (exit 0) |
 | f-force | With Great Power | "You tried `--force`. Growth opportunity." | 0 | shell: `git push --force` (or `-f`), any exit |
-| f-rejected | Rejected! | "The server said no. It's not personal." | 0 | shell: `git push` exits non-zero, "rejected" |
 | f-leak | Metal Detector | "You swept every commit and found buried treasure. Sadly, it was a credential." | 0 | shell: `gitleaks git` (or `detect`) exits 1, meaning it found a leak |
 
 (The cheating and "bumped into your neighbour" unlocks are shared across every workshop, so they live with the module, not here.)
@@ -171,4 +219,4 @@ Get a clean release onto `main`. How you do it is up to you, as long as the end 
 
 ## Totals (computed)
 
-23 core milestones (230 points) of 23 milestones (230) · 8 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 730 points.
+28 core milestones (280 points) of 54 milestones (540) · 5 funny unlocks (0 points each) · 2 challenges (200) · capstone 300 · plus first blood and class-clear bonuses. Everything: 1040 points.

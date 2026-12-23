@@ -1,0 +1,202 @@
+{
+ "patterns": [
+  {
+   "id": "gf-unstaged",
+   "regex": "cannot (pull with rebase|rebase): You have unstaged changes|cannot (pull|rebase): Your index contains uncommitted changes",
+   "title": "rebase or pull refused: unsaved edits in the way",
+   "explain": "Rebasing rewrites commits, and git won't do that on top of edits it would have to carry along.",
+   "fix": "Commit the edit, or park it with `git stash`, then repeat the command and `git stash pop` afterwards.",
+   "where": "lab3.md",
+   "section": "Stage: Record it, or set it aside",
+   "examples": [
+    "error: cannot pull with rebase: You have unstaged changes.",
+    "error: cannot rebase: You have unstaged changes."
+   ]
+  },
+  {
+   "id": "gf-stash-kept",
+   "regex": "The stash entry is kept in case you need it again",
+   "title": "stash pop hit a conflict",
+   "explain": "The stash and the branch changed the same lines, so the pop stopped halfway and git kept the stash as a safety net.",
+   "fix": "Resolve the markers like any merge conflict, `git add` the file, then `git stash drop` to remove the entry you just applied.",
+   "where": "lab3.md",
+   "section": "Stage: Undo safely",
+   "examples": [
+    "CONFLICT (content): Merge conflict in roster/team.yaml\nThe stash entry is kept in case you need it again."
+   ]
+  },
+  {
+   "id": "gf-could-not-apply",
+   "regex": "could not apply [0-9a-f]{6,}",
+   "title": "a rebase or cherry-pick stopped on a conflict",
+   "explain": "Git replays commits one at a time and one of them touches the same lines as the new base. It stopped so you can decide.",
+   "fix": "Fix the marked file, `git add` it, then `git rebase --continue` (or `git cherry-pick --continue`). To back out completely: `--abort`.",
+   "where": "lab6.md",
+   "section": "Stage: Rebase",
+   "examples": [
+    "error: could not apply 3fa91c2... Add Dana to the roster"
+   ]
+  },
+  {
+   "id": "gf-branch-exists",
+   "regex": "A branch named '.*' already exists|fatal: a branch named",
+   "title": "that branch name is taken",
+   "explain": "You already made a branch with this name, maybe in an earlier attempt.",
+   "fix": "Use it (`git switch name`), pick another name, or delete the old one if it is yours and finished (`git branch -d name`).",
+   "where": "lab1.md",
+   "section": "Stage: Make the change",
+   "examples": [
+    "fatal: a branch named 'amy-roster' already exists",
+    "fatal: A branch named 'amy-roster' already exists."
+   ]
+  },
+  {
+   "id": "gf-stale-lease",
+   "regex": "stale info|\\(stale info\\)",
+   "title": "--force-with-lease refused to overwrite",
+   "explain": "Someone pushed to that branch since you last fetched. The lease did its job: a plain `--force` would have erased their work.",
+   "fix": "`git fetch`, look at `git log origin/<branch>` to see what they added, rebase onto it, then push again with `--force-with-lease`.",
+   "where": "lab7.md",
+   "section": "Stage: Share it safely",
+   "examples": [
+    "! [rejected]        tidy -> tidy (stale info)\nerror: failed to push some refs"
+   ]
+  },
+  {
+   "id": "gf-ignored-add",
+   "regex": "paths are ignored by one of your \\.gitignore",
+   "title": "git add skipped an ignored file",
+   "explain": "`.gitignore` says that file is not for git, which is exactly what you asked for when you added the rule.",
+   "fix": "If you meant to keep the file out, you are done. If it should be tracked, remove the rule (or `git add -f` once, only when you are sure).",
+   "where": "lab2.md",
+   "section": "Stage: Keep local-only files out",
+   "examples": [
+    "The following paths are ignored by one of your .gitignore files:\nsecrets.env\nhint: Use -f if you really want to add them."
+   ]
+  },
+  {
+   "id": "gf-remote-exists",
+   "regex": "remote origin already exists",
+   "title": "origin is already set",
+   "explain": "This repo already has a remote called origin, usually from a clone.",
+   "fix": "See it with `git remote -v`. To change it: `git remote set-url origin <url>`.",
+   "where": "lab1.md",
+   "section": "Your own machine: config, init and remotes",
+   "examples": [
+    "error: remote origin already exists."
+   ]
+  },
+  {
+   "id": "gf-dest-exists",
+   "regex": "destination path '.*' already exists and is not an empty directory",
+   "title": "clone target folder already exists",
+   "explain": "You've cloned into this folder before, or something else lives there.",
+   "fix": "`cd` into the existing clone and carry on, or clone into a different name: `git clone <url> other-name`.",
+   "where": "lab1.md",
+   "section": "Stage: Get up to date",
+   "examples": [
+    "fatal: destination path 'sample-training-repo' already exists and is not an empty directory."
+   ]
+  },
+  {
+   "id": "gf-ssh",
+   "regex": "Permission denied \\(publickey\\)|Host key verification failed",
+   "title": "git tried SSH",
+   "explain": "The lab uses HTTPS URLs and your Forgejo token; there is no SSH key on this machine.",
+   "fix": "Check `git remote -v`. Use the `http://...` clone URL from Forgejo, not the one starting `git@`.",
+   "where": "lab1.md",
+   "section": "Stage: Get up to date",
+   "examples": [
+    "git@forgejo:training/sample-training-repo.git: Permission denied (publickey)."
+   ]
+  },
+  {
+   "id": "gf-403",
+   "regex": "returned error: 403|403 Forbidden",
+   "title": "the server said you're not allowed",
+   "explain": "Forgejo knows who you are but this action isn't open to you: another person's repo, or a protected branch.",
+   "fix": "Push to your own branch in the training repo and open a pull request. `git remote -v` shows which repo you are talking to.",
+   "where": "lab1.md",
+   "section": "Stage: Share it",
+   "examples": [
+    "fatal: unable to access 'http://forgejo/x.git/': The requested URL returned error: 403"
+   ]
+  },
+  {
+   "id": "gf-merge-unfinished",
+   "regex": "You have not concluded your merge|MERGE_HEAD exists|unresolved conflict|Pulling is not possible because you have unmerged",
+   "title": "an earlier merge is still open",
+   "explain": "A conflicted merge was never finished, so git won't start another operation on top of it.",
+   "fix": "Finish it: fix the files, `git add`, `git commit`. Or give up: `git merge --abort`.",
+   "where": "lab5.md",
+   "section": "Stage: Cause a conflict",
+   "examples": [
+    "fatal: You have not concluded your merge (MERGE_HEAD exists).",
+    "error: Pulling is not possible because you have unmerged files.",
+    "fatal: Exiting because of an unresolved conflict."
+   ]
+  },
+  {
+   "id": "gf-merge-nothing",
+   "regex": "There is no merge to abort",
+   "title": "no merge to abort",
+   "explain": "You aren't in the middle of a merge, so there is nothing to cancel. The conflict may already be finished, or it was a rebase.",
+   "fix": "`git status` says which operation is open. For a rebase use `git rebase --abort`.",
+   "where": "lab5.md",
+   "section": "Stage: Cause a conflict",
+   "examples": [
+    "fatal: There is no merge to abort (MERGE_HEAD missing)."
+   ]
+  },
+  {
+   "id": "gf-bisect-start",
+   "regex": "You need to start by \"git bisect start\"",
+   "title": "bisect not started",
+   "explain": "`good`, `bad` and `run` only work inside a bisect session.",
+   "fix": "`git bisect start`, then `git bisect bad` and `git bisect good <commit>`.",
+   "where": "lab4.md",
+   "section": "Stage: Mark it and travel back",
+   "examples": [
+    "You need to start by \"git bisect start\""
+   ]
+  },
+  {
+   "id": "gf-submodule",
+   "regex": "no submodule mapping found|Submodule .* not initialized|submodule update --init|is not a git repository.*submodule",
+   "title": "submodule not set up",
+   "explain": "A submodule is a pointer; the code arrives only after `init` and `update`.",
+   "fix": "`git submodule update --init` (after a clone: `git clone --recurse-submodules`).",
+   "where": "lab8.md",
+   "section": "Stage: A repo inside a repo",
+   "examples": [
+    "fatal: no submodule mapping found in .gitmodules for path 'libs/x'",
+    "Submodule path 'vendor': not initialized"
+   ]
+  },
+  {
+   "id": "gf-hook-blocked",
+   "regex": "pre-commit: found|pre-commit hook (failed|declined)|hook .*(failed|declined)",
+   "title": "a hook stopped your commit",
+   "explain": "A script in `.git/hooks` ran before the commit and exited non-zero. That is its job.",
+   "fix": "Read what it printed and fix that. In this lab only, `git commit --no-verify` skips it; at work, ask why the check is there first.",
+   "where": "lab8.md",
+   "section": "Stage: A check before every commit",
+   "examples": [
+    "pre-commit: found 'DO NOT COMMIT' in the staged changes",
+    "error: pre-commit hook failed"
+   ]
+  },
+  {
+   "id": "gf-rebase-todo",
+   "regex": "Stopped at [0-9a-f]{6,}",
+   "title": "a rebase paused for you",
+   "explain": "Interactive rebase stops when a step is `edit` or `reword`, or when a conflict needs you.",
+   "fix": "`git status` tells you what it wants. Then `git rebase --continue`, or `git rebase --abort` to undo it all.",
+   "where": "lab7.md",
+   "section": "Stage: Squash and drop",
+   "examples": [
+    "Stopped at 3fa91c2...  Add Dana\nYou can amend the commit now"
+   ]
+  }
+ ]
+}

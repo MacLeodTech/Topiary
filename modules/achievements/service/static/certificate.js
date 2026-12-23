@@ -30,7 +30,8 @@
     doc = d;
     if (!d.tier) {
       $('gate').textContent = 'Not yet: the certificate unlocks at workshop completion (' + d.completion.done + ' of ' +
-        d.completion.total + ' core milestones so far). Keep going.';
+        d.completion.total + ' core milestones so far). ' +
+        (d.completion.required_missing && d.completion.required_missing.length ? 'You must also earn: ' + d.completion.required_missing.join(', ') + '. ' : '') + 'Keep going.';
       show('gate', true); return;
     }
     $('opt-board').textContent = 'My leaderboard name (' + d.board_name + ')';

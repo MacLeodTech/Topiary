@@ -44,3 +44,5 @@ input.narrow { width: 6rem; }
 .help { border-top: 1px solid var(--line); padding: .5rem 0; }
 .help pre { max-height: 14rem; overflow: auto; white-space: pre-wrap; }
 .help input { width: 60%; max-width: 28rem; }
+
+#stubs { width: 100%; font-family: monospace; box-sizing: border-box; }

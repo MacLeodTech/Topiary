@@ -1,7 +1,9 @@
-# Git Fundamentals: Session 1
+# Git Fundamentals
 
-A lunch-and-learn of about 100 minutes (a 30-minute talk, about 65 minutes of labs and a short wrap-up): version control fundamentals + a hands-on lab,
-for engineering and IT operations staff with mixed git experience.
+A two-session lunch-and-learn: version control fundamentals + eight hands-on labs, for engineering and IT operations staff with mixed git experience.
+Session 1 is a talk and Labs 1 to 2 (about 80 minutes); session 2 is a recap and Labs 3 to 6 (about 90), with Labs 7 and 8 optional. Times are estimates until a dry run.
+
+Every lab asks students to predict, decide or modify before it shows the answer. Around the labs: **Sensei** (the class helper: `dojo sensei ask`, `explain`, `why`, `hint`, `hand`), **achievements** (28 core milestones, a leaderboard, and a certificate at 80% that also requires taking the post-quiz), a pre/post **quiz**, and a feedback form. The facilitator's guide is [`FACILITATOR.md`](FACILITATOR.md).
 
 ## Two delivery modes
 
@@ -17,13 +19,13 @@ lab mechanics and facilitator setup.
 ## Running the local lab
 
 ```sh
-cd ../../engine
-cp .env.example .env    # first time only: account/secret settings
-./dojo git-fundamentals
+./dojo setup                 # first time only
+./dojo git-fundamentals      # from the repository root
+./dojo stop                  # when you are done
 ```
 
 `dojo` picks this workshop's identity (content dir, Forgejo org/repo) from
-[`workshop.env`](workshop.env). See [`workshops/README.md`](../README.md)
+[`workshop.env`](workshop.env) (which also lists the modules it uses: `lab-prep sensei feedback quiz`; achievements come from the pack's own `achievements/`). See [`workshops/README.md`](../README.md)
 for how workshop selection works, and how to run a different workshop
 (e.g. `./dojo dns-as-code`) instead.
 
@@ -43,18 +45,8 @@ See [`delivery-azure-devops/README.md`](delivery-azure-devops/README.md) for
 the full checklist. That path predates the local-lab engine and needs a
 manually created Azure Repos project. Nothing in `engine/` applies to it.
 
-## Session Roadmap
-
-| # | Session | Format | Status |
-| - | ------- | ------ | ------ |
-| 1 | Git Fundamentals: What/Why/How + Hands-on Lab | ~100 min | This workshop |
-| 2 | Branching Workflows & Pull Requests in Practice | 45-60 min | Future |
-| 3 | Team Git Conventions + DNS-as-Code Repo Walkthrough | 45-60 min | [`workshops/dns-as-code/`](../dns-as-code/) |
-| 4 | Handling Conflicts, Rebasing, and "Oh No" Recovery | 45-60 min | Future |
-| 5 | Automating Checks: Pre-commit Hooks & CI Pipelines | 45-60 min | Future |
-
 ## Delivery notes
 
 - Keep the talk conceptual and light on typed commands, and save typing for the lab.
-- Provide a printed/shared cheat sheet ([Azure edition's copy](delivery-azure-devops/cheat-sheet.md) works for either mode).
+- Provide a printed/shared cheat sheet: [`content/lab/cheat-sheet.md`](content/lab/cheat-sheet.md) (every command from the eight labs, with a line on how each works) or the one-page deck [`content/slides/cheat-sheet.md`](content/slides/cheat-sheet.md). The Azure edition has [its own](delivery-azure-devops/cheat-sheet.md).
 - Record the session if possible.

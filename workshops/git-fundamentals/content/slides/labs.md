@@ -17,8 +17,8 @@ footer: '[&larr; Labs](lab-index.md) &nbsp;|&nbsp; Git Fundamentals | Lab Overvi
 
 ## What each lab covers, before you dive in
 
-Five short, self-contained labs. Lab 1 is the whole
-workflow end to end. Labs 2-5 go deeper on one topic each. Do them in order.
+Eight short, self-contained labs. Lab 1 is the whole
+workflow end to end. Labs 2-6 go deeper on one topic each; Labs 7-8 are optional. Do them in order.
 
 <p class="nav">Keep <code>cheat-sheet.md</code> open in another tab while you work.</p>
 
@@ -40,15 +40,18 @@ Nothing to set up yourself.
 
 ---
 
-## The five labs
+## The eight labs
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
-| **1** | Core workflow: clone → branch → edit → commit → push → PR, and the wrong-branch rescue | ~20 min |
-| 2 | Reviewing changes and undoing mistakes before you commit | ~10 min |
-| 3 | Stashing: switching gears without committing | ~8 min |
-| 4 | Investigating history: log, blame, show, finding a leaked secret | ~15 min |
-| 5 | Merge conflicts and safely undoing a shared change | ~12 min |
+| **1** | Core workflow: clone → branch → commit → push → PR, wrong-branch rescue | ~30 min |
+| 2 | Reviewing changes, undoing mistakes, `add -p`, `--amend` | ~16 min |
+| 3 | Stashing: switching gears without committing | ~12 min |
+| 4 | History: log, blame, show, a leaked secret, tags, bisect | ~25 min |
+| 5 | Merge conflicts, undoing a shared change, finding a lost commit with `reflog` | ~20 min |
+| 6 | Combining branches: merge, rebase, cherry-pick, `pull` | ~20 min |
+| 7 | Tidy history with `rebase -i`, then `--force-with-lease` (optional) | ~25 min |
+| 8 | Team toolkit: alias, worktree, submodule, hooks, shallow clones (optional) | ~25 min |
 
 ---
 
@@ -72,30 +75,56 @@ Nothing to set up yourself.
 <span><b>6</b><br>push → PR</span>
 </div>
 
-Clone the repo, branch, edit a file, review with `status`/`diff`, stage
+Predict what each command will do, then run it. Clone the repo, branch, edit a file, review with `status`/`diff`, stage
 and commit, push, and open a pull request into `main`. Then the mistake
 everyone makes once: committing on `main` and moving it to a branch.
 
 ---
 
-## Labs 2-5: in order
+## Labs 2-4: in order
 
 <div class="cards">
 <div>
 <h3>Lab 2: Review &amp; Undo</h3>
-<p>Catch and undo a mistake before it's ever committed.</p>
+<p>Choose the right undo, stage part of a file, amend a commit, then ignore a secret file and fix a tracked one.</p>
 </div>
 <div>
 <h3>Lab 3: Stashing</h3>
-<p>Switch branches mid-change without committing half-done work.</p>
+<p>Find out why Git refuses to switch, then pick between stash, a WIP commit and a new branch.</p>
 </div>
 <div>
 <h3>Lab 4: History</h3>
-<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, investigate a real-looking history, branches and a leaked secret included.</p>
+<p><code>log</code>, <code>blame</code>, <code>show</code>, <code>gitleaks</code>, work a support ticket (INC-204) from a real-looking history: who, when, why and a leaked secret. Then tags, detached HEAD and bisect.</p>
 </div>
+</div>
+
+---
+
+## Labs 5-6: in order
+
+<div class="cards">
 <div>
 <h3>Lab 5: Merge Conflicts</h3>
-<p>Two branches collide. Resolve it, then safely undo a shared change.</p>
+<p>Try a conflict before it's explained, choose reset or revert, undo a pushed change, and rescue a lost commit with <code>reflog</code>.</p>
+</div>
+<div>
+<h3>Lab 6: Combining Branches</h3>
+<p>Fast-forward, merge commit and rebase side by side, copy one commit with cherry-pick, and see what <code>git pull</code> really does.</p>
+</div>
+</div>
+
+---
+
+## Labs 7-8: optional
+
+<div class="cards">
+<div>
+<h3>Lab 7: Tidy &amp; Share</h3>
+<p><code>rebase -i</code> to squash, reword and drop, <code>--fixup</code> with <code>--autosquash</code>, undo with <code>ORIG_HEAD</code>, then <code>--force-with-lease</code>.</p>
+</div>
+<div>
+<h3>Lab 8: Team Toolkit</h3>
+<p>Aliases, <code>worktree</code>, <code>submodule</code>, a pre-commit hook, shallow and sparse clones, and <code>git clean</code>.</p>
 </div>
 </div>
 
@@ -105,8 +134,8 @@ everyone makes once: committing on `main` and moving it to a branch.
 
 - `git status` is your best friend: it always tells you where you are
   and what to do next.
-- Nothing here can break the shared `main` branch: you're always on your
-  own branch, and merges go through a reviewed pull request.
+- Nothing here can break the shared `main` branch: your changes reach it only
+  through a reviewed pull request.
 - Stuck more than a minute or two? Ask the facilitator.
 
 ---

@@ -15,7 +15,7 @@ footer: '[&larr; Hub](index.md) &nbsp;|&nbsp; Git Fundamentals | Cheat Sheet'
 
 # Cheat Sheet
 
-## Every command from Labs 1-5, in one place
+## Every command from Labs 1-8, in one place
 
 Keep this open in a split pane or another tab while you work. You don't
 need to memorize any of it.
@@ -33,14 +33,17 @@ git pull                     # get the latest from the remote
 ```
 
 `clone` downloads every commit and branch, not just the current snapshot.
-`pull` fetches and merges new commits: run it whenever you start work.
+`pull` is `fetch` plus a merge or rebase: run it whenever you start work.
+
+**New machine, once:** `git config --global user.name "..."`, `user.email`,
+`init.defaultBranch main`. **New repo:** `git init`, `git remote add origin <url>`.
 
 ---
 
 ## Branch, review, commit, push
 
 ```sh
-git checkout -b <branch-name>   # create + switch, one step
+git switch -c <branch-name>     # create + switch, one step
 
 git status                      # what changed?
 git diff                        # exact line-by-line changes, unstaged
@@ -48,6 +51,7 @@ git diff                        # exact line-by-line changes, unstaged
 git add <filename>              # stage one file
 git add .                       # stage everything changed
 git commit -m "message"         # save a snapshot of what's staged
+git cat-file -p HEAD            # look inside a commit: tree, parent, author
 
 git push -u origin <branch-name>   # first push from this branch
 git push                           # every push after that
@@ -62,7 +66,7 @@ Then open a pull request in Forgejo into `main`.
 ```sh
 git branch                        # list local branches
 git branch -a                     # list remote branches too
-git checkout <branch-name>        # switch to an existing branch
+git switch <branch-name>          # switch to an existing branch
 git branch -d <branch-name>       # delete a merged branch
 git branch -D <branch-name>       # delete a branch, even unmerged
 git log --oneline                 # history, one line per commit
@@ -77,6 +81,9 @@ git log --oneline --graph --all   # same, with a branch/merge graph
 git restore <filename>            # discard uncommitted changes to a file
 git restore .                     # discard ALL uncommitted changes
 git restore --staged <filename>   # unstage a file, keep the edit
+git add -p <filename>             # stage only some hunks of a file
+git rm --cached <filename>        # stop tracking a file, keep it on disk
+git ls-files <filename>           # is it tracked? (prints it if so)
 ```
 
 `restore` only touches uncommitted work, and it's destructive with no
@@ -118,6 +125,52 @@ git revert <commit-hash>
 
 ---
 
+## Combining branches
+
+```sh
+git merge <branch>        # fast-forward, or a merge commit if both moved
+git rebase <branch>       # replay MY commits on top: new hashes, straight line
+git cherry-pick <commit>  # copy one commit here
+git fetch                 # download only
+git pull --rebase         # fetch, then replay mine on top of the server's
+git pull --no-rebase      # fetch, then merge
+```
+
+Rebase your own unpushed work. Merge anything shared.
+
+---
+
+## Lost it? Tidy it? Share it
+
+```sh
+git reflog                        # every place HEAD has been
+git switch -c rescued HEAD@{1}    # bring a lost commit back
+git rebase -i <base>              # pick reword squash fixup drop edit
+git commit --fixup <hash>         # then: git rebase -i --autosquash <base>
+git reset --hard ORIG_HEAD        # undo a rebase
+git push --force-with-lease       # safe push after a rewrite
+```
+
+Rewrite only commits nobody else has. The lease refuses if a teammate pushed first.
+
+---
+
+## Team toolkit
+
+```sh
+git config --global alias.lg "log --oneline --graph"
+git worktree add ../hotfix main       # second checkout
+git submodule add <url> <path>        # repo inside a repo
+git submodule update --init           # empty folder? run this
+git clone --recurse-submodules <url>
+git config core.hooksPath .githooks   # shared hooks
+git clone --depth 1 <url>             # shallow clone
+git sparse-checkout set <folder>      # only some folders
+git clean -n                          # preview, then -fd
+```
+
+---
+
 ## Merge conflicts
 
 ```text
@@ -144,6 +197,9 @@ To bail out entirely: `git merge --abort`
 <div class="two-column small">
 
 ```sh
+git bisect start / bad / good / run
+git tag v1.0 [<commit>]
+git switch --detach v1.0
 git log --oneline --graph --all
 git log --author=<name> --since=<date>
 git show <commit-hash>
@@ -160,6 +216,9 @@ git diff <branch-1>..<branch-2>
 - `-S`: commits that added or removed text
 - `gitleaks`: scan all commits for secrets
 - `diff a..b`: everything that differs
+- `bisect`: binary-search for the breaking commit
+- `tag`: a label that never moves
+- `--detach`: look at an old commit
 
 </div>
 
@@ -174,10 +233,14 @@ git commit --amend --no-edit
 ```
 
 **"push rejected... remote contains work"**
-`git pull` (resolve a conflict if one comes up), then push again.
+`git fetch`, then `git pull --rebase` (or `--no-rebase`), then push again.
 
 **"detached HEAD state"**
-`git checkout main` (or any branch name) gets you back onto a branch.
+`git switch main` gets you back. Made commits? `git switch -c <name>` first.
+
+**"I lost a commit"**: `git reflog`, then `git switch -c rescued <hash>`.
+**"push rejected after a rebase"**: `git push --force-with-lease`.
+**"my submodule folder is empty"**: `git submodule update --init`.
 
 ---
 
@@ -190,12 +253,19 @@ git commit --amend --no-edit
 - **Branch:** an independent line of work.
 - **Remote:** the shared Forgejo copy: usually `origin`.
 - **Stage:** what goes into the next commit.
-- **Merge:** combine one branch's changes into another.
+- **Merge:** combine branches: fast-forward or a merge commit.
+- **Rebase:** replay commits on a new base (new hashes).
 - **PR:** a proposal to merge, reviewed first.
 - **Conflict:** git can't auto-merge; needs a human decision.
 - **Revert:** a new commit undoing an earlier one: safe.
 - **Reset:** moves your branch pointer back: only safe pre-push.
 - **HEAD:** the commit you're currently on.
+- **Reflog:** local log of where HEAD has been.
+- **Worktree:** a second checkout of the repo.
+- **Submodule:** a repo pinned inside a repo.
+- **Hook:** a script git runs, e.g. before a commit.
+- **Lease:** push only if the server is as you last saw it.
+- **Shallow:** a clone with limited history.
 
 </div>
 

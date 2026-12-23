@@ -4,11 +4,15 @@
 
   dojo sensei help             this text
   dojo sensei ask "question"   search this workshop's labs (what do I run to undo a push?)
+  dojo sensei topics           everything I can answer, explain or recognise in this workshop
   dojo sensei why              explain the last error on your screen, if it is one Sensei knows
+  dojo sensei explain git ...  what a command and its flags do (dojo sensei explain git rebase -i HEAD~3)
   dojo sensei hand "message"   raise your hand: the facilitator sees your message and your last screen of output
   dojo sensei inbox            replies to your hand-raises
   (dojo sensei notify, popup and watch are run for you: they announce the facilitator's replies; you don't call them)
   dojo sensei reply N "text"   answer the facilitator on request N (it goes back to the top of their queue)
+  dojo sensei hint             the goals in your current lab that have hints
+  dojo sensei hint N           the next hint on goal N (a nudge, then the steps, then the exact commands)
   dojo sensei check            your progress: which steps of the current lab are done and what's next
   dojo sensei status           where your pull request stands with Sensei
   dojo sensei review           which pull request to review next (peer review unlocks your own approval)
@@ -197,14 +201,18 @@ def ask(argv):
         if doc["found"]:
             print("\n  More in the labs:")
             for f in doc["found"]:
-                print("    %s  >  %s" % (f["file"], f["heading"]))
+                print("    %s  >  %s%s" % (f["file"], f["heading"], "   (your lab)" if f.get("current") else ""))
         return 0
     if not doc["found"]:
         say(doc["message"])
+        if doc.get("suggest"):
+            print("  Did you mean:")
+            for s in doc["suggest"]:
+                print('    dojo sensei ask "%s"' % s["title"])
         return 1
     say("here is where the labs cover that:")
     for f in doc["found"]:
-        print("\n  %s  >  %s" % (f["file"], f["heading"]))
+        print("\n  %s  >  %s%s" % (f["file"], f["heading"], "   (your lab)" if f.get("current") else ""))
         if f.get("markdown") and render(f["markdown"]):
             continue
         print("    " + clip(f["snippet"]))
@@ -230,6 +238,54 @@ def why():
         print("  What to do:    " + clip(m["fix"], 600))
     if m.get("where"):
         print("  The lab:       %s%s" % (m["where"], ("  >  " + m["section"]) if m.get("section") else ""))
+    return 0
+
+
+def topics():
+    code, doc = call("/api/student/topics", {})
+    if code != 200:
+        return fail(doc)
+    say("what I can help with in this workshop")
+    if doc.get("answers"):
+        print("\n  Ask me (dojo sensei ask \"...\"):")
+        for a in doc["answers"]:
+            print("    - " + a["title"])
+    if doc.get("commands"):
+        print("\n  I can explain these commands (dojo sensei explain <command>):")
+        print("    " + clip(", ".join(doc["commands"]), 900))
+    if doc.get("errors"):
+        print("\n  I recognise these errors (dojo sensei why, right after you see one):")
+        for e in doc["errors"]:
+            print("    - " + e)
+    print("\n  Also: dojo sensei hint (stuck on a step), dojo sensei check (your progress), dojo sensei hand \"...\" (call the facilitator).")
+    return 0
+
+
+def explain(argv):
+    line = " ".join(argv).strip()
+    text = ""
+    if not line:  # no command given: explain the last one typed in this terminal
+        text = screen()
+        if not text:
+            print('usage: dojo sensei explain git rebase -i HEAD~3   (or no command, inside the terminal tab, for your last one)')
+            return 2
+    code, doc = call("/api/student/explain", {"cmd": line, "text": text})
+    if code != 200:
+        return fail(doc)
+    m = doc.get("match")
+    if not m:
+        if text and doc.get("cmd"):
+            say("your last command was: %s" % doc["cmd"])
+        say(doc["message"])
+        return 1
+    if text:
+        say("your last command was: %s" % doc.get("cmd", ""))
+    say(m["cmd"])
+    print("  " + clip(m["explain"], 600))
+    for p in m.get("parts", []):
+        print("  %-12s %s" % (p["word"], clip(p["explain"], 400)))
+    if m.get("undo"):
+        print("  To undo:     " + clip(m["undo"], 400))
     return 0
 
 
@@ -347,6 +403,33 @@ def reply(argv):
     return 0
 
 
+def hint(argv):
+    lab = _opt(argv, "--lab", "")
+    rest = [a for a in argv if a != "--lab" and a != lab]
+    ref = " ".join(rest).strip()
+    code, doc = call("/api/student/hint", {"ref": ref, "lab": lab})
+    if code != 200:
+        return fail(doc)
+    if doc.get("message"):
+        say(doc["message"])
+        return 1
+    if "goals" in doc:
+        say("goals with hints in %s (pick one: `dojo sensei hint N`):" % doc["lab"])
+        for g in doc["goals"]:
+            print("  %d. %s%s" % (g["n"], g["heading"], ("  -  " + clip(g["goal"].replace("**", ""), 110)) if g["goal"] else ""))
+        print("\n  Each call gives the next tier, up to %d. Try the goal yourself between hints." % max(g["tiers"] for g in doc["goals"]))
+        return 0
+    say("%s  (hint %d of %d)" % (doc["heading"], doc["tier"], doc["tiers"]))
+    print("  " + doc["title"] + "\n")
+    if not render(doc["markdown"]):
+        print(doc["markdown"])
+    if doc["last"]:
+        print("\n  That was the last hint. Still stuck? `dojo sensei hand \"...\"` asks the facilitator.")
+    else:
+        print("\n  Try it first. `dojo sensei hint %s%s` again for the next one." % (ref, (" --lab " + lab) if lab else ""))
+    return 0
+
+
 def check():
     code, doc = call("/api/student/check", {})
     if code != 200:
@@ -379,6 +462,10 @@ def main(argv):
         return ask(argv[2:])
     if cmd == "why":
         return why()
+    if cmd == "topics":
+        return topics()
+    if cmd == "explain":
+        return explain(argv[2:])
     if cmd == "hand":
         return hand(argv[2:])
     if cmd == "inbox":
@@ -391,6 +478,8 @@ def main(argv):
         return watch()
     if cmd == "reply":
         return reply(argv[2:])
+    if cmd == "hint":
+        return hint(argv[2:])
     if cmd == "check":
         return check()
     if cmd == "status":

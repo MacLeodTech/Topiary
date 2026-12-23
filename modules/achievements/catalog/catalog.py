@@ -28,7 +28,7 @@ CHALLENGE_RE = re.compile(r"^c[0-9]+$")
 
 # Fields each JSON object may carry. Anything else is an error, so a typo is caught
 # instead of silently ignored.
-ITEM_FIELDS = {"id", "title", "joke", "points", "core", "when", "match", "note", "retired", "enabled"}
+ITEM_FIELDS = {"id", "title", "joke", "points", "core", "required", "when", "match", "note", "retired", "enabled"}
 CHALLENGE_FIELDS = {
     "id", "title", "after", "space", "goal", "constraints", "seed", "verify_text", "verify",
     "hints", "answer", "isolation", "facilitator", "points", "badge_tier", "retired", "enabled",
@@ -309,6 +309,13 @@ def _check_item(item, kind, where, ids, problems, warnings, sources, require_mat
         problems.append(f"{where}: 'core' only applies to milestones")
     if kind == "milestone" and not isinstance(item.get("core"), bool):
         problems.append(f"{where}: milestones need 'core' (true or false)")
+    if "required" in item:
+        if kind != "milestone":
+            problems.append(f"{where}: 'required' only applies to milestones")
+        elif not isinstance(item["required"], bool):
+            problems.append(f"{where}: 'required' must be true or false")
+        elif item["required"] and item.get("core") is not True:
+            problems.append(f"{where}: a 'required' milestone must also be 'core'")
     match = item.get("match")
     if match is None or match == {}:
         if item.get("retired") or not is_enabled(item):
@@ -582,15 +589,21 @@ def core_milestones(catalog):
     return [m for m in milestones(catalog) if m["core"]]
 
 
+def required_missing(catalog, unlocked_ids):
+    """The `required` milestones (core ones a workshop insists on whatever the percentage) not yet unlocked."""
+    return [m for m in core_milestones(catalog) if m.get("required") is True and m["id"] not in unlocked_ids]
+
+
 def completion(catalog, unlocked_ids, percent=80):
     """(done, total, percent_done, complete) for a set of unlocked ids.
 
     Only `core` milestones count. `complete` is true at `percent` of them (rounded up, so
-    80% of 33 is 27, never 26).
+    80% of 33 is 27, never 26) and with every `required` milestone held: a workshop marks one
+    (git-fundamentals' post-quiz) when the percentage alone would let a student skip it.
     """
     core = [m["id"] for m in core_milestones(catalog)]
     total = len(core)
     done = sum(1 for cid in core if cid in unlocked_ids)
     need = -(-total * percent // 100)
     pct = 100 if total == 0 else done * 100 // total
-    return done, total, pct, total > 0 and done >= need
+    return done, total, pct, total > 0 and done >= need and not required_missing(catalog, unlocked_ids)

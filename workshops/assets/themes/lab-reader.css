@@ -204,3 +204,25 @@ body {
 }
 .lab-content .lab-reveal[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 12px; }
 .lab-content .lab-reveal-body > :last-child { margin-bottom: 16px; }
+
+.lab-content textarea.lab-predict {
+  background: var(--panel);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  box-sizing: border-box;
+  color: inherit;
+  display: block;
+  font: inherit;
+  margin: -4px 0 16px;
+  padding: 8px 12px;
+  resize: vertical;
+  width: 100%;
+}
+.lab-content textarea.lab-predict:focus { border-color: var(--accent); outline: none; }
+.lab-content .lab-predict-echo {
+  border-left: 3px solid var(--accent);
+  font-style: italic;
+  margin: 0 0 12px;
+  padding-left: 12px;
+  white-space: pre-wrap;
+}
