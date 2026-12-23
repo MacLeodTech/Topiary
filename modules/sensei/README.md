@@ -72,6 +72,10 @@ the Lab 1 roster PR) and merges the good ones. Listed in a workshop's `MODULES=`
   are never touched.
 - Needs `git`, so it has its own small image (`Dockerfile`). Tests: `python3 -B -m unittest test_roster test_bot`.
 
+## Pattern examples (regression tests)
+
+A `patterns.json` entry may carry `"examples": ["real output", ...]`; a unit test checks each is recognised (by that entry, or by the lab's own table, which covers the same message).
+
 ## Answer examples (regression tests)
 
 Each entry in `answers.json` can carry `"examples": ["a question that must reach this answer", ...]`.

@@ -169,7 +169,7 @@ Each step ends with a commit on the overhaul branch. Steps marked **[you]** need
    real `nano`/`vim` `rebase -i` flow, and a browser look at the new Pass 2 pieces: prediction boxes, `dojo quiz
    pre/post` typed by hand, the Quiz tab, the progress grid, `dojo sensei hint`, the radar's last-hint flag, the Sensei tab's missed-question and hint-use cards, `dojo sensei topics`/`explain`, the new slide 3 and Lab 1 "meet Sensei" warm-up.
    Then replace the guessed times (`workshop.env`, READMEs, `docs/workshops.md`, FACILITATOR), and decide the
-   deferred nits: time in lab headers, splitting Labs 1 and 6.
+   deferred nits: time in lab headers (done 2026-12-23, as estimates), splitting Labs 1 and 6 (decided against for now; the dry run decides).
 
 ## Done means (per lab)
 

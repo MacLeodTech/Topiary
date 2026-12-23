@@ -6,6 +6,8 @@
 
 **Level:** L1 for discarding and unstaging, L2 for `.gitignore` (a goal with hints).
 
+**Time:** about 16 minutes (an estimate until the class dry run).
+
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 2` to set that up; it's safe to run even if you did Lab 1. Work from your `sample-training-repo` clone, on `main`. Nothing here is pushed, and you undo every edit before the end.
 
 > **Fast lane.** Know `git restore`? Skip the steps: make an edit and discard it, stage another edit and unstage it, and add a `.gitignore` that hides `*.log`. When `dojo sensei check` shows *Restored*, *Unstaged* and *Ignored* as earned, jump to the [decide task](#decide-which-undo).

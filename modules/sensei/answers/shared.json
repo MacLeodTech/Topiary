@@ -237,6 +237,172 @@
     "what is the quiz",
     "how do I take the quiz"
    ]
+  },
+  {
+   "id": "what-next",
+   "title": "What do I do next? Where am I in the lab?",
+   "match": [
+    "\\bwhat (do i|should i|now|next)\\b.*\\b(next|now|do)\\b",
+    "\\bwhat'?s next\\b",
+    "\\bwhere (am i|was i|are we|do i start)\\b.*\\b(lab|step|workshop|up to)?",
+    "\\b(which|what) (step|lab|stage) (am i|should i)\\b",
+    "\\bnext step\\b"
+   ],
+   "markdown": "## Finding your place\n\n- `dojo sensei check` lists the current lab's milestones, which are done, and the lab step each one needs. The first one still undone is your next step.\n- The lab page has a *In this lab* list near the top: follow it in order.\n- Stuck on that step: `dojo sensei hint` gives a nudge first.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "what do I do next",
+    "what's next",
+    "which step am I on"
+   ]
+  },
+  {
+   "id": "caught-up",
+   "title": "I missed a lab or I'm behind",
+   "match": [
+    "\\b(missed|skipped|behind|catch(ing)? up|fell behind|late)\\b.*\\b(lab|class|session|everyone|others|rest of)\\b",
+    "\\b(start|jump|skip) (at|to|ahead|from) (lab|step)\\b",
+    "\\bjoined late\\b",
+    "\\bi'?m (so )?far behind\\b",
+    "\\bcatch(ing)? up\\b(?!.*\\b(git|branch|remote|main)\\b)"
+   ],
+   "markdown": "## Catching up\n\n- Run `dojo prep N` for the lab you are starting at (for example `dojo prep 4`). It builds that lab's starting point and is safe to run even if you did the earlier labs.\n- Labs 2 to 8 do not depend on Lab 1's commit.\n- Behind the class? Do the *Fast lane* box at the top of the lab: it is the shortest route to the same milestones.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "I missed the last lab",
+    "I'm behind, how do I catch up",
+    "can I start at lab 4"
+   ]
+  },
+  {
+   "id": "terminal-stuck",
+   "title": "The terminal is stuck or never finishes",
+   "match": [
+    "\\b(frozen|hung|hangs|freez(es|ing)|not responding|never (ends|finish(es)?|returns))\\b",
+    "\\bwon'?t (stop|exit|return)\\b",
+    "\\b(dquote|quote)>",
+    "\\bprompt (shows|is|says) >\\b",
+    "\\bhow (do i |to )?(stop|cancel|kill|interrupt)\\b.*\\b(command|process|program)"
+   ],
+   "markdown": "## When a command won't finish\n\n- `Ctrl+C` stops a running command. Press it once, then again if nothing happens.\n- A prompt that shows `>` or `dquote>` means a quote was never closed. `Ctrl+C`, then retype the command.\n- A screen of text with `:` or `(END)` at the bottom is a pager: press `q`.\n- A full-screen editor: see *I'm stuck in an editor*.\n- Still frozen after that: `dojo sensei hand \"terminal frozen\"`.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "my terminal is frozen",
+    "the command never finishes",
+    "prompt shows dquote>"
+   ]
+  },
+  {
+   "id": "copy-paste",
+   "title": "Copying and pasting in the terminal",
+   "match": [
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\b(copy|paste|pasting|copying)\\b",
+    "\\bctrl\\+?v\\b.*\\b(work|paste)",
+    "\\bclear (the )?(screen|terminal)\\b"
+   ],
+   "markdown": "## Copy and paste\n\n- **Paste:** `Ctrl+Shift+V` (or `Cmd+V` on a Mac). Plain `Ctrl+V` may not work in a terminal.\n- **Copy:** select the text, then `Ctrl+Shift+C` (or `Cmd+C`). `Ctrl+C` on its own stops a running command rather than copying.\n- **Clear the screen:** `clear`, or `Ctrl+L`.\n- Pasting an error into `dojo sensei why` is fine, but `dojo sensei why` with nothing after it reads your last screen for you.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "how do I paste in the terminal",
+    "how do I copy text",
+    "how do I clear the screen"
+   ]
+  },
+  {
+   "id": "where-am-i",
+   "title": "Which folder and which branch am I in?",
+   "match": [
+    "^(?!.*\\b(git|commits?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\bwhich (folder|directory)\\b.*\\b(am i|i'?m|is this)\\b",
+    "\\bwhere am i\\b.*\\b(folder|directory|branch|repo)\\b",
+    "\\bwhat (folder|directory) am i\\b",
+    "\\bwhat branch am i\\b",
+    "\\bwhich branch am i\\b",
+    "\\bpwd\\b",
+    "\\b(current|present) (folder|directory|dir)\\b"
+   ],
+   "markdown": "## Where am I?\n\n- Folder: `pwd`. Your lab work lives under `~/lab`; the sample repo is `~/lab/sample-training-repo`.\n- Branch: `git branch --show-current`.\n- Both, plus what has changed: `git status`.\n- `cd ~/lab/sample-training-repo` gets you back to the repo from anywhere.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "which folder am I in",
+    "what branch am I on",
+    "how do I see my current directory"
+   ]
+  },
+  {
+   "id": "open-file",
+   "title": "How do I open or edit a file?",
+   "match": [
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\b(open|edit|change|modify|create|make)\\b.*\\b(a |the )?(file|yaml|team\\.yaml|readme)\\b",
+    "\\bwhich editor\\b",
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\bhow (do i |to )?(edit|write)\\b.*\\b(file|text|line)\\b"
+   ],
+   "markdown": "## Editing a file\n\n- **VS Code:** click the file in the explorer on the left, edit, `Ctrl+S`.\n- **Terminal:** `e roster/team.yaml` (`Ctrl+S` saves, `Ctrl+Q` quits) or `nano roster/team.yaml` (`Ctrl+O`, `Enter`, `Ctrl+X`).\n- Check what you changed before committing: `git diff`.\n- Stuck inside an editor: see *I'm stuck in an editor*.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "how do I open a file",
+    "how do I edit team.yaml",
+    "which editor should I use"
+   ]
+  },
+  {
+   "id": "shell-basics",
+   "title": "Basic terminal commands: cd, ls, mkdir, rm",
+   "match": [
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\b(cd|ls|mkdir|rm|cat|touch|mv|cp)\\b.*\\b(command|do|mean|use)\\b",
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\bhow (do i |to )?(change|go to|list|make|create|delete|remove|rename|move|copy) (a )?(folder|directory|file|files)\\b",
+    "\\bbasic (terminal|shell|linux|bash) commands?\\b",
+    "^(?!.*\\b(git|commits?|branch(es)?|stag(e|ing)|tags?|remote|repo|stash|rebase|merge|cherry)\\b).*\\bwhat does (cd|ls|mkdir|rm|cat|pwd|touch|mv|cp) do\\b"
+   ],
+   "markdown": "## Terminal basics\n\n| Do this | Type |\n|---|---|\n| Where am I | `pwd` |\n| List files (all, with details) | `ls -la` |\n| Go into a folder / up one | `cd folder` / `cd ..` |\n| Make a folder | `mkdir name` |\n| Show a file | `cat file` |\n| New empty file | `touch file` |\n| Move or rename | `mv old new` |\n| Delete a file | `rm file` (gone for good, no bin) |\n| Delete a folder and what's in it | `rm -r folder` (be sure) |\n\nTab completes names, and the Up arrow brings back an earlier command.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "what does ls do",
+    "how do I make a folder",
+    "how do I delete a file",
+    "basic terminal commands"
+   ]
+  },
+  {
+   "id": "lost-work",
+   "title": "I closed the tab or lost my terminal",
+   "match": [
+    "\\b(closed|lost|refreshed|reloaded|disconnected|reconnect|came back|crashed)\\b.*\\b(tab|terminal|browser|window|session|connection|work)\\b",
+    "\\b(terminal|session|connection)\\b.*\\b(disconnected|dropped|gone|closed|reset)\\b"
+   ],
+   "markdown": "## After a closed tab or a dropped connection\n\nYour files live on the lab server, not in your browser, so closing the tab does not delete them.\n\n1. Open the terminal again.\n2. `cd ~/lab/sample-training-repo`, then `git status` and `git branch --show-current` to see where you left off.\n3. `dojo sensei check` shows which milestones you've earned.\n\nIf the terminal won't open or your folder is empty: `dojo sensei hand \"lost my terminal\"`.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "I closed my browser tab",
+    "my terminal disconnected",
+    "I lost my session"
+   ]
+  },
+  {
+   "id": "what-can-sensei",
+   "title": "What can Sensei do?",
+   "match": [
+    "\\bwhat (can|does) (sensei|you|this)\\b",
+    "\\b(who|what) is sensei\\b",
+    "\\bhow (do i |to )?use sensei\\b",
+    "\\b(list|show) (the )?(commands|help)\\b",
+    "\\bsensei help\\b"
+   ],
+   "markdown": "## What Sensei can do\n\n- `dojo sensei ask \"...\"`: a question in your own words.\n- `dojo sensei explain <command>`: what a command and its flags do, and how to undo it.\n- `dojo sensei why`: reads your last screen and explains the error.\n- `dojo sensei hint`: a nudge, then the steps, then the exact command, one tier at a time.\n- `dojo sensei check`: your milestones for this lab.\n- `dojo sensei topics`: everything Sensei knows.\n- `dojo sensei hand \"...\"`: calls the facilitator.",
+   "where": "",
+   "section": "",
+   "examples": [
+    "what can sensei do",
+    "how do I use sensei",
+    "show the commands"
+   ]
   }
  ]
 }

@@ -188,6 +188,20 @@ step_lab3_stash() {
   run_cmd "git diff"
   run_cmd "git stash list"
   run_cmd "git restore roster/team.yaml"
+  # Decide: try the other two options on the same edit, then clean up as the lab says.
+  run_cmd "echo '- name: Work In Progress' >> roster/team.yaml"
+  run_cmd "git commit -am 'WIP'" || return 1
+  run_cmd "git switch main" || return 1
+  run_cmd "git switch '$branch'" || return 1
+  run_cmd "git reset HEAD~1"
+  run_cmd "git status --short"
+  local wip; wip="$(branch_name "wip")"
+  run_cmd "git switch -c '$wip'" || return 1
+  run_cmd "git commit -am 'WIP'" || return 1
+  run_cmd "git switch main" || return 1
+  run_cmd "git switch '$branch'" || return 1
+  run_cmd "git branch -D '$wip'"
+  run_cmd "git restore roster/team.yaml"
   # Modify: two stashes, take the older one by name.
   run_cmd "echo 'first edit' >> README.md"
   run_cmd "git stash" || return 1

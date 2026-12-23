@@ -10,9 +10,9 @@ The session slides cover the *why*. This lab is the *how*: eight self-contained 
 
 | Lab | Topic | Time |
 | --- | ----- | ---- |
-| [lab1.md](lab1.md) | The core workflow: clone → branch → edit → commit → push → pull request, what a commit contains, rescuing commits made on the wrong branch, and setting git up on your own machine | ~25 min |
+| [lab1.md](lab1.md) | The core workflow: clone → branch → edit → commit → push → pull request, what a commit contains, rescuing commits made on the wrong branch, and setting git up on your own machine | ~30 min |
 | [lab2.md](lab2.md) | Reviewing changes, choosing the right undo, staging part of a file (`add -p`), fixing the last commit (`--amend`), ignoring secrets | ~16 min |
-| [lab3.md](lab3.md) | Stashing: stash vs WIP commit vs new branch | ~8 min |
+| [lab3.md](lab3.md) | Stashing: stash vs WIP commit vs new branch | ~12 min |
 | [lab4.md](lab4.md) | Investigating history: work case INC-204 with log, show, blame and `-S` (practice repo from `lab-history`), then tags, detached HEAD and `bisect` | ~25 min |
 | [lab5.md](lab5.md) | Merge conflicts, reset vs revert, undoing a pushed change, finding a lost commit with `reflog` | ~20 min |
 | [lab6.md](lab6.md) | How branches combine: fast-forward, merge commit, rebase, cherry-pick, and what `git pull` really does | ~20 min |

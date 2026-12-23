@@ -6,6 +6,8 @@
 
 **Level:** L1 throughout. Each stage is short and stands alone: it is a tour, not a test. Do them in order; the later ones reuse the folder you build in stage 2.
 
+**Time:** about 25 minutes (an estimate until the class dry run).
+
 > **Starting here?** Run `dojo prep 8` first. It is safe to run even if you did the earlier labs. Everything you create lives under `~/lab/toolkit` and you delete it at the end. No lab here touches the shared server.
 
 > **Fast lane.** Know all of these? Do the [decide task](#decide-which-tool) and skim the "know it exists" table. When `dojo sensei check` shows *Shortcut*, *Second Desk*, *Repo in a Repo* and *Gatekeeper* as earned, you are done.

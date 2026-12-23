@@ -98,6 +98,38 @@ class Support(unittest.TestCase):
                     with self.subTest(answer=e["id"], question=q):
                         self.assertEqual((a.find(q) or {}).get("id"), e["id"])
 
+    def test_terminal_and_class_answers_do_not_steal_git_questions(self):
+        """The broad everyday answers (copy, paste, behind, edit a file) must leave real git questions to the git answers."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        a = support.Answers.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "answers.json"),
+                                  os.path.join(here, "answers", "shared.json")])
+        everyday = {"what-next", "caught-up", "terminal-stuck", "copy-paste", "where-am-i", "open-file", "shell-basics",
+                    "lost-work", "what-can-sensei"}
+        for q in ["how do I copy a commit to another branch", "I skipped a commit in the rebase", "my branch is behind origin",
+                  "how do I delete a file from git", "how do I move a file in git", "how do I create a file and commit it",
+                  "what branch is this commit on", "how do I edit an old commit", "how do I copy a file from another branch",
+                  "what does git rm do", "the remote is ahead and my branch is behind"]:
+            with self.subTest(question=q):
+                self.assertNotIn((a.find(q) or {}).get("id"), everyday)
+
+    def test_every_pattern_examples_still_match_that_pattern(self):
+        """Real error output each pattern must recognise, with the lab-derived and shared tables loaded as on the server."""
+        here = os.path.dirname(os.path.abspath(__file__))
+        shared = os.path.join(here, "patterns", "shared.json")
+        wsdir = os.path.join(here, "..", "..", "workshops")
+        mine = [(d, os.path.join(wsdir, d, "sensei", "patterns.json")) for d in sorted(os.listdir(wsdir))]
+        for d, path in [("", shared)] + [m for m in mine if os.path.exists(m[1])]:
+            with open(path, encoding="utf-8") as f:
+                entries = json.load(f)["patterns"]
+            lab_dir = os.path.join(wsdir, d, "content", "lab") if d else None
+            table = support.Patterns.load(lab_dir, [path, shared])
+            for e in entries:
+                for text in e.get("examples", []):
+                    with self.subTest(pattern=e["id"], text=text):
+                        got = (table.match("$ git something\n" + text + "\n") or {}).get("id", "")
+                        # the lab's own "You see" table (ids like lab6.md:25) may already cover the same message
+                        self.assertTrue(got == e["id"] or (":" in got and got.startswith("lab")), got)
+
     def test_git_fundamentals_answers_route_the_questions_its_labs_invite(self):
         here = os.path.dirname(os.path.abspath(__file__))
         a = support.Answers.load([os.path.join(here, "..", "..", "workshops", "git-fundamentals", "sensei", "answers.json"),

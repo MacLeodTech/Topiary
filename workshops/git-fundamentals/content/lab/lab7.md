@@ -6,6 +6,8 @@
 
 **Level:** L1 for the first interactive rebase, L2 for the fix-up and the undo (goals with hints), L2 for the safe push.
 
+**Time:** about 25 minutes (an estimate until the class dry run).
+
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 7` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone. Everything you create here is local, except one throwaway branch in step 7 that you delete at the end. You never touch `main`.
 
 > **Fast lane.** Already squash and force-push with confidence? Make a `tidy` branch with four messy commits, squash and drop with `git rebase -i`, make a `--fixup` commit and fold it in with `--autosquash`. When `dojo sensei check` shows *Spring Cleaning*, *Fixer Upper* and *On a Lease* as earned, jump to the [decide task](#decide-rewrite-or-leave-it).

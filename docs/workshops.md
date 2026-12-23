@@ -7,7 +7,7 @@ series.
 | # | Pack | Title | Length | Labs | Modules |
 |---|---|---|---|---|---|
 | 0 | `dojo-introduction` | Dojo Introduction | ~35 min | none (tour) | runner-pool, dojo-cloud, dns-ui, dns-gate, sensei, feedback |
-| 1 | `git-fundamentals` | Git Training Lab | ~100 min | 5 | lab-prep, sensei, feedback |
+| 1 | `git-fundamentals` | Git Training Lab | 2 sessions, ~80 + ~90 min | 5 | lab-prep, sensei, feedback, quiz |
 | 2 | `dns-as-code` | DNS as Code Lab | ~2 h | 6 | lab-prep, runner-pool, dns-ui, dns-gate, sensei, feedback |
 | 3 | `cert-autorenewal` | Certificate Autorenewal Lab | ~1¾ h | 5 | lab-prep, dns-ui, dns-gate, sensei, feedback |
 | 4 | `tofu-basics` | OpenTofu Basics Lab | ~2¼ h | 11 (0-10) | lab-prep, dojo-cloud, sensei, feedback |

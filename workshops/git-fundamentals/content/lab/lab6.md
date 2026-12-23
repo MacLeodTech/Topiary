@@ -6,6 +6,8 @@
 
 **Level:** L1 for merge and rebase, L2 for the rebase conflict and cherry-pick (goals with hints), L2 for the diverged pull.
 
+**Time:** about 20 minutes (an estimate until the class dry run).
+
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 6` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone. Everything you create here is local, except one throwaway branch in step 7 that you delete at the end. You never change `main`: you practise on a copy called `trunk`.
 
 > **Fast lane.** Know merge, rebase and cherry-pick? Make a practice `trunk`, fast-forward one branch into it, rebase another onto it and cherry-pick a commit. When `dojo sensei check` shows *Join Forces*, *Replay* and *Cherry Picker* as earned, jump to the [decide task](#decide-merge-or-rebase) and then do step 7.

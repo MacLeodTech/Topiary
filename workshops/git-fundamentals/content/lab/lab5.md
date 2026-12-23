@@ -6,6 +6,8 @@
 
 **Level:** the conflict opener is a goal with hints (L3); the explanation after it and the undo tools are worked examples (L1), with the revert-the-revert task at L2.
 
+**Time:** about 20 minutes (an estimate until the class dry run).
+
 > **Starting here?** This lab needs the sample repo cloned. Run `dojo prep 5` to set that up; it's safe to run even if you did the earlier labs. Work from your `sample-training-repo` clone, on `main`. This lab creates its own throwaway branches and deletes them again.
 
 > **Fast lane.** Resolved conflicts before? Cause one on Alice's role, resolve it, and undo a commit with `git revert`. When `dojo sensei check` shows *Conflict*, *Resolved* and *Reverted* as earned, jump to the [decide task](#decide-which-undo).

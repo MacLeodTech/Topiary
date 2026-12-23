@@ -6,6 +6,8 @@
 
 **Level:** L1 for each new command, then the case is mostly your own (hints sit under each question). The branch comparison is L2.
 
+**Time:** about 25 minutes (an estimate until the class dry run).
+
 > **Starting here?** Run `dojo prep 4`. It builds the practice repo below by running `lab-history` for you, and it's safe to run even if you did the earlier labs.
 
 > **Fast lane.** Know `log`, `blame` and `-S`? Open the case file and answer the five questions without the hints. When `dojo sensei check` shows *Log*, *Show* and *Blame* as earned, jump to [Decide: which command?](#decide-which-command).

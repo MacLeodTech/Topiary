@@ -6,6 +6,8 @@
 
 **Level:** L1 (worked steps with predictions). Steps 7 to 9 are L2: goals with hints instead of a script.
 
+**Time:** about 30 minutes (an estimate until the class dry run).
+
 > **Starting here?** Lab 1 starts from nothing, so there is nothing to prepare. Do the warm-up and begin at step 1.
 
 > **Fast lane.** Use git every day? Skip the steps: clone the sample repo, make a branch with your name on it, add yourself to `roster/team.yaml`, commit, push and open a pull request. When `dojo sensei check` shows *Cloned Around* through *PR opened* as earned, jump to [step 9](#9-break-fix-you-committed-on-main).
