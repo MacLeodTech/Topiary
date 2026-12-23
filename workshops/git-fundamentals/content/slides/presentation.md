@@ -48,22 +48,6 @@ This runs as two sessions: session 1 is the talk plus Labs 1 and 2, session 2 op
 
 ---
 
-## Stuck? Sensei is in your terminal
-
-```bash
-dojo sensei ask "how do I undo git add"   # a how-to answer
-dojo sensei explain git rebase -i HEAD~3  # what a command does, and its undo
-dojo sensei why                           # paste an error, get cause and fix
-dojo sensei hint                          # a nudge, not the answer
-dojo sensei topics                        # everything it can answer
-```
-
-> Try it before you raise a hand. If it can't help, `dojo sensei hand` asks the facilitator, and your question helps us improve the answers.
-
-<!-- Do not demo all five. Show `ask` once with a question someone shouted out earlier, then tell them Lab 1 has a two-minute warm-up that tries each. -->
-
----
-
 <!-- _class: section-title -->
 
 # Part 1
@@ -573,6 +557,22 @@ Help: [cheat-sheet.md](cheat-sheet.md) is available here as well as within the l
 > Getting it wrong costs nothing. Skipping the prediction is the only way to waste a lab.
 
 <!-- Say this out loud before the labs start. The usual failure is students pasting the revealed command without trying. Walk the room and ask "what did you expect?" rather than "what did you type?". Lab 5 opens with a conflict BEFORE any explanation: let them struggle for about five minutes. -->
+
+---
+
+## Stuck? Sensei is in your terminal
+
+```bash
+dojo sensei ask "how do I undo git add"   # a how-to answer
+dojo sensei explain git rebase -i HEAD~3  # what a command does, and its undo
+dojo sensei why                           # paste an error, get cause and fix
+dojo sensei hint                          # a nudge, not the answer
+dojo sensei topics                        # everything it can answer
+```
+
+> Try it before you raise a hand. If it can't help, `dojo sensei hand` asks the facilitator, and your question helps us improve the answers.
+
+<!-- Last slide before the labs, on purpose: students meet Sensei at the moment they are about to need it, not before they know why git matters. Do not demo all five. Show `ask` once with a question someone shouted out earlier, then tell them Lab 1 has a short warm-up that tries each. -->
 
 ---
 

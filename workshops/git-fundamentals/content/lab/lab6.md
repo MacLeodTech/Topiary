@@ -12,6 +12,8 @@
 
 > **Fast lane.** Know merge, rebase and cherry-pick? Make a practice `trunk`, fast-forward one branch into it, rebase another onto it and cherry-pick a commit. When `dojo sensei check` shows *Join Forces*, *Replay* and *Cherry Picker* as earned, jump to the [decide task](#decide-merge-or-rebase) and then do step 7.
 
+> **Short on time?** Do steps 1 to 4, 6 and 7 and the *Decide* task. Leave step 5 (a rebase that hits a conflict) and step 8 for later.
+
 ---
 
 ## Warm-up

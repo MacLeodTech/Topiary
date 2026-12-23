@@ -12,6 +12,8 @@
 
 > **Fast lane.** Know `log`, `blame` and `-S`? Open the case file and answer the five questions without the hints. When `dojo sensei check` shows *Historian*, *Crime Scene Investigator* and *The Blame Game* as earned, jump to [Decide: which command?](#decide-which-command).
 
+> **Short on time?** Work ticket questions 1 to 3, the *Decide* task and the *Compare* stage. Leave the leaked-credential question, tags, detached HEAD and `bisect` for later; they earn bonus milestones only.
+
 ---
 
 ## Warm-up

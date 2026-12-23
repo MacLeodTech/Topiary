@@ -12,6 +12,8 @@
 
 > **Fast lane.** Use git every day? Skip the steps: clone the sample repo, make a branch with your name on it, add yourself to `roster/team.yaml`, commit, push and open a pull request. When `dojo sensei check` shows *Cloned Around* through *Pull Request Pending* as earned, jump to [step 9](#9-break-fix-you-committed-on-main).
 
+> **Short on time?** Steps 1 to 8 are the whole everyday workflow, so do those, then step 9 if you can. Leave *Inside a commit*, *Your own machine* and the bonus for later: none of them is needed for Lab 2.
+
 > **Two-minute quiz first.** Run `dojo quiz pre` and answer ten questions. Guess freely: it is not graded, nobody is ranked, and "I don't know yet" is the point. You take the same quiz again at the end of Lab 6 and see what changed.
 
 ---
@@ -275,6 +277,8 @@ After `git commit`, where does your commit exist?
 - B. On Forgejo, because that's where the repo lives
 - C. On both your machine and Forgejo
 - D. Nowhere yet, it's only staged
+
+**Pair up.** Pick one, then spend a minute comparing with a neighbour (or say it aloud in the chat). If you differ, defend your pick in one sentence before you open the answer.
 
 <!-- dojo-reveal: Answer -->
 

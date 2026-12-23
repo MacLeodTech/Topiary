@@ -15,7 +15,7 @@ Decided 2026-12-12: run it as two sittings. The times are guesses (pre-overhaul 
 
 | Block | Minutes | What |
 | ----- | ------- | ---- |
-| **Session 1** Talk | ~30 (the *These labs ask you to think* slide closes it) | Why version control, the everyday workflow, pull requests. |
+| **Session 1** Talk | ~30 (the *These labs ask you to think* and *Stuck? Sensei is in your terminal* slides close it) | Why version control, the everyday workflow, pull requests. |
 | Lab 1 | ~30 | The core workflow: clone → branch → edit → commit → push → PR. Adds themselves to `roster/team.yaml`. Step 9 is a short drill: commit on `main` by mistake, move the commit to a branch, reset `main`. Ends with *Inside a commit* and a short section on `git config`, `git init` and `git remote` for their own machines |
 | Lab 2 | ~16 | Reviewing and undoing before you commit: restore, unstage, `git add -p`, `commit --amend`, `.gitignore`, and the secret that wouldn't ignore |
 | **Session 2** Recap | ~5 | The deck's *Session 2 opener* slide: four cold-recall questions in pairs. Gaps tell you what to revisit |
@@ -71,7 +71,9 @@ anyway** and **comment**. Challenge PRs are never touched.
 ## During the session
 
 **What you can see.** `/admin` tabs: Roster (every student's live terminal), VS Code, Terminal, Forgejo,
-Slides, and **Sensei** (roster-PR status). The status strip (facilitator only; students never see service
+Slides, **Sensei** (roster PRs, raised hands, the stuck radar, the questions Sensei could not answer, where the class
+asked for hints), **Quiz** (before and after, per question), **Achievements** (class progress by lab, awards, the log)
+and **Feedback**. The status strip (facilitator only; students never see service
 health) is one chip per service: green **Ready**, yellow **Starting**, red **Down** (hover for the reason).
 
 - **Lagging student:** `dojo prep <N>` in their terminal sets up what lab N needs from the earlier ones.
@@ -84,8 +86,36 @@ health) is one chip per service: green **Ready**, yellow **Starting**, red **Dow
   the class to try first. A student asking "what do I type?" is the cue to point at the first hint tier.
 - **Lab 4 is a case.** Each student has a `CASE.md` ticket (INC-204) in the practice repo and writes answers to
   `~/lab/case-notes.txt`. Alice's commit count differs with or without merges (6 vs 8); both are right if they say which.
-- **Achievements** (if `ACHIEVEMENTS_ENABLED`): toasts on every surface, a class leaderboard on the landing
-  page and an `/admin` tab. Off by default; nothing extra loads when off.
+- **Achievements** (`ACHIEVEMENTS_ENABLED`, on by default): toasts on every surface, a class leaderboard on the
+  landing page and an `/admin` tab. The certificate comes at 80% of the 27 core milestones (Labs 1 to 6). It
+  measures commands run, not understanding: for that, read the **Quiz** tab (pre/post) and the Decide and Exit answers.
+- **Short on time?** Every lab has a *Short on time?* box under its fast lane: the steps to keep, still earning every
+  core milestone. Tell a student who is falling behind to follow it, not to rush the predictions.
+
+### Running the thinking moments
+
+The labs only teach if students commit to an answer before the reveal. The page cannot make them, so you do.
+Three moves, in this order, every lab:
+
+1. **Before** the first predict or Decide task: "Write it down before you open anything." A line in the prediction
+   box counts. Walk the room and ask "what did you expect?", not "what did you type?".
+2. **Pair up** (every Decide task, and Lab 1's check question): one minute with a neighbour, then cold-call two
+   pairs who *disagreed*. A disagreement teaches more than agreement, so ask for it: "Who picked something different?"
+3. **After** the reveal: ask the one question under the whole set, then move on. Do not re-explain the answer.
+
+| Lab | Pair-up task | The question to ask the room afterwards |
+| --- | ------------ | --------------------------------------- |
+| 1 | Check question: where does a commit exist after `git commit`? | "What does `git push` add?" The usual wrong answer is C (on both): they treat a commit as a save to the server |
+| 2 | Decide: which undo? | "Do I still want this edit?" If yes, never discard it |
+| 3 | Decide: stash, WIP commit or branch | Each pair finishes "I'd use ___ when ___" and one is read out |
+| 4 | Decide: which command? | Item 6 (a check started failing somewhere in 40 commits, no text to search for): who said `bisect`, and why not `log -S`? |
+| 5 | Decide: which undo? (after the opening conflict) | "Has anyone else got it?" Then ask who has reset something they had already pushed |
+| 6 | Decide: merge or rebase | Item 2 (a teammate pulled your branch): why merge? "Rebase your own unpushed work, merge everything shared" |
+| 7 | Decide: rewrite or leave it | Item 3 (a branch you and two teammates push to): who said rewrite, and what does it break for the others? Then item 2: why not fix a typo already on `main`? |
+| 8 | Decide: which tool | Item 3 (`console.log` caught before the commit exists): a hook, but why back it with CI? Because `--no-verify` skips it |
+
+If the room goes quiet, skip the pair-up rather than the prediction: a student who predicted silently has still
+done the work. The **Sensei** tab's *Where the class needs hints* card tells you afterwards which tasks they leaned on.
 
 **Updating content mid-session.** Slide and lab files are bind-mounted: edits to `content/slides/` show up
 immediately; a new file in `content/lab/` reaches students' `~/lab` on their next terminal restart, and a

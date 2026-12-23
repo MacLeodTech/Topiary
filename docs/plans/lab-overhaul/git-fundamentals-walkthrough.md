@@ -79,8 +79,8 @@ Evidence: **never seen** by a person; a scripted browser pass found no hint leak
 ### 1.2 Slides (`/slides/presentation.md`)
 
 - [ ] Open at slide 1 and walk to the end with the arrow keys. Note any slide that overflows, clips, or has unreadable code.
-- [ ] **Slide 3, "Stuck? Sensei is in your terminal"**: the code block fits 16:9, no horizontal scrollbar, the longest line is not clipped (it was close to the edge).
-- [ ] The "These labs ask you to think" slide closes the talk; the "Session 2 opener" and "Before you go" slides exist (FACILITATOR depends on these names).
+- [ ] **"Stuck? Sensei is in your terminal"** (the last slide before the labs, after "These labs ask you to think"): the code block fits 16:9, no horizontal scrollbar, the longest line is not clipped (it was close to the edge).
+- [ ] The "These labs ask you to think" and Sensei slides close the talk; the "Session 2 opener" and "Before you go" slides exist (FACILITATOR depends on these names).
 - [ ] Code colouring: bash commands and flags are coloured; `text` blocks are plain.
 - [ ] Presenter keys work (`F` for full screen, `P` for notes if enabled). Print/PDF view is not needed.
 - [ ] Open the same URL on a phone-width window (375px): readable or at least not broken.
@@ -89,6 +89,8 @@ Evidence: **never seen** by a person; a scripted browser pass found no hint leak
 
 - [ ] The labs index lists Labs 1 to 8, in order. **The times agree everywhere a student can see them**: each lab's header, the table on the `labs.md` slide, `lab/README.md` in the terminal, and the labs index page. (`labs.md` still had the old 25 and 8 minutes until now; check for any other stale copy.) Labs 7 and 8 are marked optional.
 - [ ] Open each lab: the page renders, headings link, there is no raw Markdown or HTML visible, and the `<!-- dojo-reveal -->` markers are not shown as text.
+- [ ] **"Short on time?" boxes**: each of Labs 1 to 8 has one under its fast lane. Follow it once in a lab you have not done: the steps it names are enough to earn every core milestone for that lab (Labs 1 to 6; 7 and 8 have no core milestones), and nothing it skips is needed later.
+- [ ] **Pair-up prompts**: Lab 1's check question and every Decide task say "Pair up" before the answers; FACILITATOR's *Running the thinking moments* table names the question to ask afterwards. Does the table match what happened in the room?
 - [ ] **Reveals**: every "Hint", "What you should see" and "Compare your line" block is closed on load, opens on click, and closes again.
 - [ ] **No hint leaks**: with every reveal closed, read the whole lab. No faded step (Level L2/L3) shows its exact command outside a reveal. This is the main thing a script cannot judge.
 - [ ] **Prediction boxes**: where a step says "Predict", a text box appears. Type something, reload the page: the text is still there. Open the reveal: your text stays and the answer shows. Open the same lab in a second tab: the box is independent per lab and per step.
@@ -203,7 +205,7 @@ Use real student wording. Where I give a sentence in quotes, type it, then try y
 
 ### 4.1 Taught up front
 
-- [ ] Slide 3 shows the commands; the Lab 1 **"Warm-up: meet Sensei"** runs `topics`, `ask`, `explain`, `hint` in that order and the commands all work as the warm-up says.
+- [ ] The Sensei slide (last before the labs) shows the commands; the Lab 1 **"Warm-up: meet Sensei"** runs `topics`, `ask`, `explain`, `hint` in that order and the commands all work as the warm-up says.
 - [ ] The warm-up's questions and reveal table make sense to someone who has never used Sensei. Time it; it is new in Lab 1 and the likeliest cause of Lab 1 running long.
 
 ### 4.2 `ask`
@@ -413,7 +415,7 @@ The only lab content to read here is where the lab leans on a service. The wordi
 
 | Lab | Check |
 |---|---|
-| 1 | The warm-up and slide 3 agree with what Sensei actually does. Step 7: the PR link in the push output works. Step 9 break-fix: the milestone fires. The "Your own machine" section: `git init`, `git remote add`, `git config` in `~/lab/scratch` leave the sample repo alone, and `rm -rf ~/lab/scratch` cleans up. The `~/.git-credentials` bonus shows mode `-rw-------`. |
+| 1 | The warm-up and the Sensei slide agree with what Sensei actually does. Step 7: the PR link in the push output works. Step 9 break-fix: the milestone fires. The "Your own machine" section: `git init`, `git remote add`, `git config` in `~/lab/scratch` leave the sample repo alone, and `rm -rf ~/lab/scratch` cleans up. The `~/.git-credentials` bonus shows mode `-rw-------`. |
 | 2 | `git add -p` works in the terminal (interactive prompts survive tmux). The secret-in-a-file section: ignoring does not untrack a tracked file; students see the difference. |
 | 3 | The Decide task: the WIP-commit and new-branch options (bot now covers them) clean up as the lab says (`git reset HEAD~1`, `git branch -D wip`). The two-stash modify: `stash@{1}` quoting works in the shell you use (zsh may need quotes). |
 | 4 | `dojo prep 4` builds the practice repo; the five case questions are answerable only from it. `git bisect` run, then `bisect reset`. Detached HEAD: students are told how to get back. The bonus c2 does not leak. |

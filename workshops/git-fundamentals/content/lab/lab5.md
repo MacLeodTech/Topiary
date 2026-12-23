@@ -12,6 +12,8 @@
 
 > **Fast lane.** Resolved conflicts before? Cause one on Alice's role, resolve it, and undo a commit with `git revert`. When `dojo sensei check` shows *Conflict Zone*, *The Peacemaker* and *Time Traveller* as earned, jump to the [decide task](#decide-which-undo).
 
+> **Short on time?** Do *Cause a conflict*, *What just happened*, the *Decide* task, then the `reset` and `revert` sections. Leave the `reflog` section and the break-fix for later.
+
 ---
 
 ## Warm-up

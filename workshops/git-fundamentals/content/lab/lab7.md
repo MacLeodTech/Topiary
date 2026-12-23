@@ -12,6 +12,8 @@
 
 > **Fast lane.** Already squash and force-push with confidence? Make a `tidy` branch with four messy commits, squash and drop with `git rebase -i`, make a `--fixup` commit and fold it in with `--autosquash`. When `dojo sensei check` shows *Spring Cleaning*, *Fixer Upper* and *On a Lease* as earned, jump to the [decide task](#decide-rewrite-or-leave-it).
 
+> **Short on time?** Do steps 1 to 4 (squash, drop, reword) and steps 7 and 8 (push a rewrite safely). Leave the `--fixup` stage and the `ORIG_HEAD` undo for later.
+
 ---
 
 ## Warm-up

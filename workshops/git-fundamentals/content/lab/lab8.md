@@ -12,6 +12,8 @@
 
 > **Fast lane.** Know all of these? Do the [decide task](#decide-which-tool) and skim the "know it exists" table. When `dojo sensei check` shows *Shortcut*, *Second Desk*, *Repo in a Repo* and *Gatekeeper* as earned, you are done.
 
+> **Short on time?** Pick two stages that match your work (for example hooks and shallow clones), then do the *Decide* task and skim *Know it exists*.
+
 ---
 
 ## Warm-up

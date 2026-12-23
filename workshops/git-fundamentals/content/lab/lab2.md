@@ -12,6 +12,8 @@
 
 > **Fast lane.** Know `git restore`? Skip the steps: make an edit and discard it, stage another edit and unstage it, and add a `.gitignore` that hides `*.log`. When `dojo sensei check` shows *The Undo Button*, *Never Mind* and *Ignorance Is Bliss* as earned, jump to the [decide task](#decide-which-undo).
 
+> **Short on time?** Do steps 1 to 3 and the *Decide: which undo?* task. Leave *Shape the commit* (`add -p` and `--amend`) and the break-fix for later; the milestones they earn are bonuses.
+
 ---
 
 ## Warm-up

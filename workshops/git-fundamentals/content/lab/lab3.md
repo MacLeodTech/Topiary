@@ -12,6 +12,8 @@
 
 > **Fast lane.** Know `git stash`? Make an edit, stash it, switch to `main` and back, then pop it. When `dojo sensei check` shows *Hide the Evidence* and *Back From the Dead* as earned, jump to the [decide task](#decide-stash-wip-commit-or-branch).
 
+> **Short on time?** Do steps 1 to 6 and the *Decide* task. Leave *Modify: two stashes* and the break-fix for later.
+
 ---
 
 ## Warm-up
